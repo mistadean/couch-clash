@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5fb6ff">
+<title>Boomtown · Couch Clash</title>
+<style>
+@font-face{font-family:Body;src:url(fonts/DMSans_400Regular.ttf);font-weight:400}
+@font-face{font-family:Body;src:url(fonts/DMSans_700Bold.ttf);font-weight:700}
+@font-face{font-family:Display;src:url(fonts/Display.ttf)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#5fb6ff;font-family:Body,system-ui,sans-serif;color:#13233d}
+#app,#app canvas,.labels{position:fixed;inset:0}
+.labels{pointer-events:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:clamp(14px,2.2vw,32px)}
+.brand{position:absolute;left:clamp(14px,2.2vw,32px);top:clamp(14px,2.2vw,32px);display:flex;flex-direction:column;gap:6px}
+.brand h1{font-family:Display,Body;font-size:clamp(28px,3.4vw,54px);letter-spacing:.01em;line-height:.9;color:#fff;
+  text-shadow:0 3px 0 #e8543e,0 6px 0 #a7311f,0 10px 22px rgba(30,40,80,.35)}
+.brand .meta{display:flex;gap:8px;align-items:center}
+.pill{background:rgba(255,255,255,.88);backdrop-filter:blur(8px);border-radius:999px;padding:6px 14px;font-weight:700;font-size:clamp(12px,1vw,16px);box-shadow:0 4px 14px rgba(20,40,90,.15)}
+.pill.dark{background:#13233d;color:#fff}
+#board{position:absolute;right:clamp(14px,2.2vw,32px);top:clamp(14px,2.2vw,32px);width:clamp(220px,19vw,300px);height:250px}
+#board .row{position:absolute;left:0;right:0;height:54px;display:grid;grid-template-columns:10px 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;
+  padding:8px 16px 8px 12px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:16px;box-shadow:0 6px 18px rgba(20,40,90,.16);
+  transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+#board .row i{grid-row:1/3;width:10px;height:38px;border-radius:6px;background:var(--c)}
+#board .row span{font-weight:700;font-size:clamp(14px,1.15vw,19px)}
+#board .row small{grid-column:2;font-size:12px;color:#5a6a86}
+#board .row b{grid-column:3;grid-row:1/3;font-family:Display,Body;font-size:clamp(16px,1.4vw,23px);font-variant-numeric:tabular-nums}
+#board .row.lead{outline:3px solid var(--c);outline-offset:-3px}
+#board .row.lead span::after{content:" ★";color:var(--c)}
+#news{position:absolute;left:50%;top:clamp(14px,2.2vw,32px);transform:translate(-50%,-140%);text-align:center;background:#13233d;color:#fff;
+  padding:14px 28px 16px;border-radius:20px;box-shadow:0 12px 30px rgba(10,20,50,.35);max-width:min(560px,46vw)}
+#news h2{font-family:Display,Body;font-size:clamp(20px,2.1vw,34px);color:#ffd447;letter-spacing:.01em}
+#news p{font-size:clamp(13px,1.05vw,17px);opacity:.9;margin-top:4px}
+#news small{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+#news.in{animation:newsIn 6.5s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes newsIn{0%{transform:translate(-50%,-140%)}8%,88%{transform:translate(-50%,0)}100%{transform:translate(-50%,-140%)}}
+#toast{position:absolute;left:50%;bottom:clamp(20px,4vh,48px);transform:translate(-50%,180%);background:#fff;border-radius:999px;padding:12px 26px;
+  font-size:clamp(15px,1.3vw,21px);box-shadow:0 10px 26px rgba(10,20,50,.25);border:4px solid var(--c);white-space:nowrap}
+#toast b{color:var(--c);filter:brightness(.8)}
+#toast.in{animation:toastIn 2.6s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes toastIn{0%{transform:translate(-50%,180%)}12%,85%{transform:translate(-50%,0)}100%{transform:translate(-50%,180%)}}
+.sign{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.95);border-radius:10px;padding:4px 10px 4px 6px;font-weight:700;font-size:clamp(10px,.8vw,14px);
+  box-shadow:0 3px 10px rgba(20,40,90,.22);white-space:nowrap}
+.sign b{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.district{font-family:Display,Body;font-size:clamp(11px,.95vw,16px);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 2px 6px rgba(10,30,60,.55);opacity:.85}
+.sale{font-size:clamp(9px,.7vw,12px);font-weight:700;color:#fff;background:rgba(19,35,61,.7);border-radius:6px;padding:2px 7px;letter-spacing:.04em}
+.plus{font-family:Display,Body;font-size:clamp(14px,1.25vw,22px);-webkit-text-stroke:5px #fff;paint-order:stroke fill;text-shadow:0 3px 8px rgba(0,0,0,.25)}
+.foot{position:absolute;left:clamp(14px,2.2vw,32px);bottom:clamp(14px,2.2vw,32px);font-size:12px;color:#fff;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+#loading{position:fixed;inset:0;display:grid;place-content:center;gap:16px;text-align:center;background:linear-gradient(#5fb6ff,#ffe9cc);transition:opacity .8s;z-index:5}
+#loading.done{opacity:0;pointer-events:none}
+#loading h1{font-family:Display,Body;font-size:56px;color:#fff;text-shadow:0 4px 0 #e8543e,0 8px 0 #a7311f}
+#loading div{width:260px;height:10px;border-radius:9px;background:rgba(255,255,255,.5);overflow:hidden;justify-self:center}
+#loading i{display:block;height:100%;width:0;background:#13233d;transition:width .2s}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="hud">
+  <div class="brand"><h1>BOOMTOWN</h1><div class="meta"><span class="pill dark" id="week">Week 1</span><span class="pill" id="phase">Opening</span></div></div>
+  <div id="news"><small>Morning news</small><h2></h2><p></p></div>
+  <div id="board"></div>
+  <div id="toast"></div>
+  <div class="foot">Couch Clash · Boomtown look test</div>
+</div>
+<div id="loading"><h1>BOOMTOWN</h1><div><i></i></div><p>Building the city…</p></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

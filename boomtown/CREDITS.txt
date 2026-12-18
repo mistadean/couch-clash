@@ -1,0 +1,3 @@
+3D models: Kenney (kenney.nl) City Kit, Platformer Kit and Racing Kit starter kits, MIT licence.
+Fonts: DM Sans and Montserrat, SIL Open Font Licence (see fonts/).
+Engine: three.js, MIT licence.
