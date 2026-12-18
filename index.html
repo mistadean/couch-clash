@@ -7494,112 +7494,196 @@ function bgGradient(c1, c2) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 }
+// ---------- Netflix-style lobby: hero banner for the selected game, shelves of covers, join panel always on screen ----------
+const COVER_MODES = ['cup', 'goal', 'sumo', 'tile', 'shit', 'big2', 'cards', 'odd', 'draw', 'troll'];
+const COVER = { big: {}, thumb: {} };
+function coverImg(mode, big) {
+  if (!COVER_MODES.includes(mode)) return null;
+  const bag = big ? COVER.big : COVER.thumb;
+  if (!bag[mode]) { const im = new Image(); im.decoding = 'async'; im.src = 'assets/covers/' + (big ? '' : 'thumb/') + mode + '.webp'; bag[mode] = im; }
+  const im = bag[mode]; return im.complete && im.naturalWidth ? im : null;
+}
+COVER_MODES.forEach(m => coverImg(m, false)); // thumbnails are small: load them all up front
+const LOBBY_CATS = [
+  ['party', 'Arcade', TOY.grape, 'lastParty', ['cup', 'goal', 'sumo', 'tile']],
+  ['cards', 'Cards', '#ff9a5a', 'lastCards', ['shit', 'big2', 'cards']],
+  ['social', 'Party', TOY.sun, 'lastSocial', ['odd', 'draw', 'bomb', 'heist']],
+  ['strat', 'Strategy', TOY.coral, 'lastStrat', ['troll', 'dice', 'turf', 'robo', 'arms', 'night', 'haul', 'syd']],
+  ['talk', 'Talk', '#ff8fb5', 'lastTalk', ['whosaid', 'likely', 'hot', 'meld', 'lie']],
+  ['active', 'Active', TOY.mint, 'lastActive', ['qdraw', 'shake', 'head', 'says']],
+  ['more', 'Lab', '#9aa3c7', 'lastMore', ['arena', 'smash', 'duel', 'tag', 'race', 'raid', 'fort', 'fortE', 'gems', 'zones', 'ball', 'train']],
+];
+const lobbyBase = k => k === 'fortE' ? 'fort' : k;
+function lobbyTitle(k) {
+  if (k === 'cup') return 'Party Cup';
+  if (k === 'fortE') return 'Fort Frenzy · Endless';
+  const g = GAMES[k]; if (g && g.title) return g.title;
+  return (MODE_NAMES[k] || k).replace(/^[^A-Za-z0-9]+\s*/, '');
+}
+function lobbyHow(k) {
+  if (k === 'cup') return 'Goal Guard, Ice Sumo and Tile Takeover back to back. Win games to score points. Most points takes the cup!';
+  const g = GAMES[lobbyBase(k)]; return (g && g.how) || '';
+}
+function lobbyEmoji(k) { const n = MODE_NAMES[lobbyBase(k)] || ''; const m = n.match(/^([^A-Za-z0-9\s]+)\s/); return m ? m[1] : '🎮'; }
+function lobbyPick(cat, k) {
+  host[cat[3]] = k;
+  if (k === 'fortE' || k === 'fort') { host.fortEndless = k === 'fortE'; lsSet('cc_fort_endless', host.fortEndless ? '1' : ''); }
+  const m = lobbyBase(k), c = MODE_CAT[m];
+  if (c === 'fight') host.lastFight = m; if (c === 'coop') host.lastCoop = m; if (c === 'team') host.lastTeam = m;
+  host.mode = m; SFX.pop(); broadcastPhase();
+}
+function lobbyLines(t, maxW, px, max) { // word-wrap into at most `max` lines, with an ellipsis if it runs over
+  font(px, 500); const out = []; let line = '';
+  for (const w of t.split(' ')) { const test = line ? line + ' ' + w : w; if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test; }
+  if (line) out.push(line);
+  if (out.length > max) { out.length = max; let l = out[max - 1]; while (ctx.measureText(l + '…').width > maxW && l.length > 4) l = l.slice(0, -1); out[max - 1] = l.replace(/[\s,.;:]+$/, '') + '…'; }
+  return out;
+}
+function drawHeroArt(k, alpha) {
+  if (!k || alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = alpha;
+  const img = coverImg(lobbyBase(k), true);
+  if (img) { const z = 1.035 + Math.sin(host.t * 0.12) * 0.015, w = W * z, h = H * z; ctx.drawImage(img, (W - w) / 2 + Math.sin(host.t * 0.09) * 8, (H - h) / 2, w, h); }
+  else { // no cover yet: a moody gradient in the game's colour with its icon
+    const g = GAMES[lobbyBase(k)], acc = (g && g.accent) || '#5b6bd6';
+    bgGradient(shade(acc, -0.5), '#0a1236');
+    const rg = ctx.createRadialGradient(W * 0.68, H * 0.32, 20, W * 0.68, H * 0.32, 520); rg.addColorStop(0, shade(acc, -0.05).replace('rgb', 'rgba').replace(')', ',.55)')); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    ctx.font = '230px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.globalAlpha = alpha * 0.9; ctx.fillText(lobbyEmoji(k), W * 0.66 + Math.sin(host.t * 0.8) * 6, H * 0.34 + Math.sin(host.t * 1.1) * 8);
+  }
+  ctx.restore();
+}
 function drawLobby() {
-  skyScene();
-  // logo
-  drawLogo(222, 118, 360, -0.03);
-  for (let i = 0; i < 4; i++) sparkle(60 + i * 120 + Math.sin(host.t * 2 + i) * 10, 40 + (i % 2) * 150, 7 + Math.abs(Math.sin(host.t * 3 + i * 1.7)) * 8, 0.8);
+  const cur = host.mode === 'fort' && host.fortEndless ? 'fortE' : host.mode;
+  const cat = LOBBY_CATS.find(c => c[4].includes(cur)) || LOBBY_CATS[0];
+  ensureMissions();
 
-  // join card
-  const px = 800, py = 26, pw = 446, ph = 318, n = host.net;
-  toyPanel(px, py, pw, ph, 30, '#ffffff', 10);
+  // hero art, cross-fading when the selection changes
+  if (host.heroKey !== cur) { host.heroPrev = host.heroKey; host.heroKey = cur; host.heroT = 0; coverImg(lobbyBase(cur), true); }
+  host.heroT = Math.min(1, (host.heroT || 0) + 0.05);
+  ctx.fillStyle = '#0a1236'; ctx.fillRect(0, 0, W, H);
+  if (host.heroT < 1) drawHeroArt(host.heroPrev, 1);
+  drawHeroArt(cur, host.heroT);
+  let g = ctx.createLinearGradient(0, 0, 780, 0); g.addColorStop(0, 'rgba(7,12,38,.94)'); g.addColorStop(0.55, 'rgba(7,12,38,.6)'); g.addColorStop(1, 'rgba(7,12,38,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 780, H);
+  g = ctx.createLinearGradient(0, 330, 0, H); g.addColorStop(0, 'rgba(7,12,38,0)'); g.addColorStop(0.35, 'rgba(7,12,38,.82)'); g.addColorStop(1, 'rgba(7,12,38,.97)');
+  ctx.fillStyle = g; ctx.fillRect(0, 330, W, H - 330);
+
+  drawLogo(112, 52, 156, -0.03);
+
+  // ----- hero text -----
+  font(14, 800); const chip = cat[1].toUpperCase(), cw0 = ctx.measureText(chip).width + 26;
+  rr(48, 116, cw0, 26, 13); ctx.fillStyle = cat[2]; ctx.fill(); text(chip, 48 + cw0 / 2, 129, 14, TOY.navy, 'center', 800);
+  const title = lobbyTitle(cur); let tp = 56; dfont(tp); while (ctx.measureText(title).width > 640 && tp > 34) { tp -= 2; dfont(tp); }
+  headline(title, 50, 178, tp, '#ffffff', '#ffd76a', 'left');
+  const mx = MODE_MAX[lobbyBase(cur)] || 4, G0 = GAMES[lobbyBase(cur)] || {};
+  const meta = (G0.minPhones ? G0.minPhones + '–' : '1–') + mx + ' players' + (G0.phones || G0.panelGame ? '  ·  Your phone is your hand' : '  ·  Phone controller');
+  text(meta, 50, 220, 17, '#aebcff', 'left', 700);
+  lobbyLines(lobbyHow(cur), 600, 18, 3).forEach((l, i) => text(l, 50, 252 + i * 25, 18, 'rgba(255,255,255,.92)', 'left', 500));
+
+  // hero buttons: Start, bots, plus any game-specific option
+  const pulse = 1 + Math.sin(host.t * 5) * 0.03;
+  ctx.save(); ctx.translate(150, 352); ctx.scale(pulse, pulse);
+  toyButton(-100, -28, 200, 56, 'START ▶', true, startMatch, TOY.mint, { px: 28, id: 'start' });
+  const sb = host.buttons[host.buttons.length - 1]; sb.x = 50; sb.y = 324; sb.w = 200; sb.h = 56;
+  ctx.restore();
+  toyButton(266, 326, 172, 52, host.botsFill ? '🤖 Bots: ' + { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[host.botLevel] : '🤖 Bots OFF', host.botsFill, () => { // OFF → Easy → Normal → Hard → OFF
+    if (!host.botsFill) { host.botsFill = true; host.botLevel = 'easy'; } else if (host.botLevel === 'easy') host.botLevel = 'normal'; else if (host.botLevel === 'normal') host.botLevel = 'hard'; else host.botsFill = false;
+    lsSet('cc_bot_level', host.botLevel); SFX.pop(); broadcastPhase(); }, TOY.aqua, { px: 18, id: 'bots' });
+  const ox = 452, mc = MODE_CAT[host.mode];
+  if (cat[0] === 'social') toyButton(ox, 326, 168, 52, host.missionsOn ? '🎯 Missions ON' : '🎯 Missions', !!host.missionsOn, () => { host.missionsOn = !host.missionsOn; if (host.missionsOn) toast('🎯 Secret missions are on: check your phone!'); ensureMissions(); SFX.pop(); broadcastPhase(); }, TOY.coral, { px: 18, id: 'missions' });
+  else if (mc === 'arena' || mc === 'fight') toyButton(ox, 326, 168, 52, host.controls === 'gestures' ? '✋ Gestures' : '🔘 Buttons', host.controls === 'gestures', () => { host.controls = host.controls === 'gestures' ? 'buttons' : 'gestures'; lsSet('cc_controls', host.controls); SFX.pop(); broadcastPhase(); }, TOY.grape, { px: 18, id: 'ctl' });
+  else if (host.mode === 'shit') { // compact summary of the leader's Shithead settings
+    const txt = '⏱ ' + host.shTimer + 's' + (host.fourColour ? ' · 4-colour' : '') + (host.seatMode !== 'off' ? ' · ' + { shuffle: 'shuffle seats', chase: 'loser chases' }[host.seatMode] : '');
+    font(15, 700); const w = Math.min(300, ctx.measureText(txt).width + 28); rr(ox, 333, w, 38, 19); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fill();
+    ctx.save(); rr(ox, 333, w, 38, 19); ctx.clip(); text(txt, ox + 14, 352, 15, '#fff', 'left', 700); ctx.restore();
+  }
+
+  // ----- category tabs -----
+  let bx = 48;
+  for (const c of LOBBY_CATS) {
+    font(17, 700); const w = ctx.measureText(c[1]).width + 40, on = c === cat;
+    toyButton(bx, 402, w, 38, c[1], on, () => lobbyPick(c, host[c[3]] && c[4].includes(host[c[3]]) ? host[c[3]] : c[4][0]), c[2], { px: 16, id: 'cat-' + c[0] });
+    bx += w + 8;
+  }
+
+  // ----- shelf of covers for this category -----
+  const list = cat[4], TW = 176, TH = 99, gap = 14, vis = 6, sel = Math.max(0, list.indexOf(cur));
+  const start = Math.max(0, Math.min(list.length - vis, sel - 2)), end = Math.min(list.length, start + vis);
+  for (let i = start; i < end; i++) {
+    const k = list[i], x = 48 + (i - start) * (TW + gap), on = k === cur, y = 456 - (on ? 6 : 0);
+    ctx.save();
+    if (on) { ctx.shadowColor = 'rgba(255,255,255,.55)'; ctx.shadowBlur = 18; }
+    rr(x, y, TW, TH, 12); ctx.fillStyle = '#1a2456'; ctx.fill(); ctx.shadowBlur = 0;
+    rr(x, y, TW, TH, 12); ctx.clip();
+    const im = coverImg(lobbyBase(k), false);
+    if (im) ctx.drawImage(im, x, y, TW, TH);
+    else { const gg = GAMES[lobbyBase(k)], acc = (gg && gg.accent) || cat[2]; const lg = ctx.createLinearGradient(x, y, x + TW, y + TH); lg.addColorStop(0, shade(acc, -0.15)); lg.addColorStop(1, shade(acc, -0.55)); ctx.fillStyle = lg; ctx.fillRect(x, y, TW, TH);
+      ctx.font = '44px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lobbyEmoji(k), x + TW * 0.72, y + TH * 0.42); }
+    const sh = ctx.createLinearGradient(0, y + TH * 0.45, 0, y + TH); sh.addColorStop(0, 'rgba(7,12,38,0)'); sh.addColorStop(1, 'rgba(7,12,38,.88)'); ctx.fillStyle = sh; ctx.fillRect(x, y, TW, TH);
+    let nm = lobbyTitle(k); font(15, 700); while (ctx.measureText(nm).width > TW - 20 && nm.length > 4) nm = nm.slice(0, -2) + '…';
+    text(nm, x + 10, y + TH - 15, 15, '#fff', 'left', 700);
+    ctx.restore();
+    if (on) { rr(x, y, TW, TH, 12); ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff'; ctx.stroke(); }
+    host.buttons.push({ x, y, w: TW, h: TH, fn: () => lobbyPick(cat, k) });
+  }
+  const arrow = (x, dir) => { rr(x, 456, 30, TH, 12); ctx.fillStyle = 'rgba(255,255,255,.14)'; ctx.fill(); text(dir < 0 ? '‹' : '›', x + 15, 456 + TH / 2, 34, '#fff', 'center', 700);
+    host.buttons.push({ x, y: 456, w: 30, h: TH, fn: () => lobbyPick(cat, list[Math.max(0, Math.min(list.length - 1, sel + dir))]) }); };
+  if (start > 0) arrow(10, -1);
+  if (end < list.length) arrow(48 + vis * (TW + gap) - gap + 8, 1);
+
+  // ----- join panel: always on screen -----
+  const px = 946, py = 20, pw = 314, ph = 340, n = host.net;
+  toyPanel(px, py, pw, ph, 26, '#ffffff', 9);
   if (n.status === 'ready') {
-    toyText('JOIN ON YOUR PHONE', px + pw / 2, py + 36, 26, TOY.navy, 'center', null);
-    if (n.qr && n.qr.complete && n.qr.naturalWidth) {
-      const qs = 178; rr(px + 22, py + 64, qs + 16, qs + 16, 16); ctx.fillStyle = '#eef4ff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = TOY.navy; ctx.stroke();
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(n.qr, px + 30, py + 72, qs, qs); ctx.imageSmoothingEnabled = true;
-    }
-    toyText('ROOM CODE', px + 322, py + 90, 19, '#6a76b8', 'center', null);
-    const bob = Math.sin(host.t * 3) * 3;
-    headline(n.code, px + 322, py + 140 + bob, 64, '#7cf5c4', TOY.mint);
-    wrap('Scan the QR, or open is.gd/couchclash and type the code.', px + 322, py + 194, 190, 21, 15, '#4a568f');
-    dfont(14);
-    let u = n.url; while (ctx.measureText(u).width > pw - 40 && u.length > 10) u = u.slice(0, -2);
-    if (u !== n.url) u += '…';
-    text(u, px + pw / 2, py + 284, 14, '#7a86c2', 'center', 500);
-    if (n.local) wrap('⚠ Opened as a local file: phones need this page on a web address.', px + pw / 2, py + 304, pw - 40, 18, 14, TOY.coral);
+    toyText('JOIN ON YOUR PHONE', px + pw / 2, py + 30, 19, TOY.navy, 'center', null);
+    const qs = 170, qx = px + (pw - qs) / 2, qy = py + 54;
+    rr(qx - 8, qy - 8, qs + 16, qs + 16, 14); ctx.fillStyle = '#eef4ff'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = TOY.navy; ctx.stroke();
+    if (n.qr && n.qr.complete && n.qr.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(n.qr, qx, qy, qs, qs); ctx.imageSmoothingEnabled = true; }
+    toyText('ROOM CODE', px + pw / 2, py + 252, 14, '#6a76b8', 'center', null);
+    headline(n.code, px + pw / 2, py + 288 + Math.sin(host.t * 3) * 2, 46, '#7cf5c4', TOY.mint);
+    if (n.local) wrap('⚠ Local file: phones need a web address.', px + pw / 2, py + 323, pw - 30, 16, 12, TOY.coral);
+    else text('or go to is.gd/couchclash', px + pw / 2, py + 323, 13, '#7a86c2', 'center', 600);
   } else if (n.status === 'connecting') {
-    toyText('Opening a room…', px + pw / 2, py + ph / 2 - 10, 30, TOY.navy, 'center', null);
-    for (let i = 0; i < 3; i++) { ctx.fillStyle = [TOY.sun, TOY.coral, TOY.aqua][i]; ctx.beginPath(); ctx.arc(px + pw / 2 - 30 + i * 30, py + ph / 2 + 40 + Math.sin(host.t * 8 + i) * 8, 9, 0, 7); ctx.fill(); }
+    toyText('Opening a room…', px + pw / 2, py + ph / 2 - 16, 24, TOY.navy, 'center', null);
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = [TOY.sun, TOY.coral, TOY.aqua][i]; ctx.beginPath(); ctx.arc(px + pw / 2 - 30 + i * 30, py + ph / 2 + 30 + Math.sin(host.t * 8 + i) * 8, 9, 0, 7); ctx.fill(); }
   } else {
-    toyText('Phones unavailable', px + pw / 2, py + 90, 30, TOY.navy, 'center', null);
-    wrap(n.err || 'No connection.', px + pw / 2, py + 140, pw - 60, 24, 17, '#4a568f');
-    toyButton(px + pw / 2 - 95, py + 226, 190, 56, 'Retry', true, () => startHostNet(), TOY.sun);
+    toyText('Phones unavailable', px + pw / 2, py + 80, 24, TOY.navy, 'center', null);
+    wrap(n.err || 'No connection.', px + pw / 2, py + 128, pw - 50, 22, 15, '#4a568f');
+    toyButton(px + pw / 2 - 85, py + 236, 170, 52, 'Retry', true, () => startHostNet(), TOY.sun);
   }
 
-  // mode selection
-  const cat = MODE_CAT[host.mode] || 'party', top = ['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(cat) ? cat : 'more'; ensureMissions();
-  const setMode = m => { host.mode = m; SFX.pop(); broadcastPhase(); };
-  const tops = [['party', '🕹 Arcade', 100, host.lastParty || 'cup', TOY.grape], ['cards', '🃏 Cards', 92, host.lastCards || 'shit', '#ff9a5a'], ['social', '🎉 Party', 102, host.lastSocial || 'bomb', TOY.sun], ['strat', '⚔ Strategy', 128, host.lastStrat || 'troll', TOY.coral], ['talk', '💬 Talk', 88, host.lastTalk || 'whosaid', '#ff8fb5'], ['active', '🤸 Active', 104, host.lastActive || 'qdraw', TOY.mint], ['more', '🧪 Lab', 78, host.lastMore || 'arena', '#9aa3c7']];
-  let bx = 40;
-  for (const [c, label, w, def, col] of tops) { toyButton(bx, 222, w, 54, label, top === c, () => setMode(def), col, { bounce: top === c, id: 'cat-' + c, px: 16 }); bx += w + 6; }
-  const pill = (x, w, t) => { rr(x, 294, w, 44, 22); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill(); toyText(t, x + 18, 317, 19, TOY.navy, 'left', null); };
-  if (top === 'party') { let sx = 40; for (const [m, label, w] of [['cup', '🏆 Full Cup', 150], ['goal', 'Goal Guard', 146], ['sumo', 'Ice Sumo', 128], ['tile', 'Tile Takeover', 168]]) { toyButton(sx, 294, w, 44, label, host.mode === m, () => { host.lastParty = m; setMode(m); }, TOY.aqua, { px: 21, id: 'sub-' + m }); sx += w + 10; } }
-  else if (top === 'cards') { let sx = 40; for (const [m, label, w] of [['shit', '💩 Shithead', 170], ['big2', '🂡 Big 2', 130], ['cards', '🃏 Colour Clash', 200]]) { toyButton(sx, 294, w, 44, label, host.mode === m, () => { host.lastCards = m; setMode(m); }, TOY.aqua, { px: 21, id: 'sub-' + m }); sx += w + 10; }
-    if (host.mode === 'shit') { // compact summary; the leader phone changes these
-      const txt = '⏱ ' + host.shTimer + 's' + (host.fourColour ? ' · 4-colour' : '') + (host.seatMode !== 'off' ? ' · ' + { shuffle: 'shuffle seats', chase: 'loser chases' }[host.seatMode] : '') + ' · Bots: ' + { boom: 'boom', none: 'silent', mine: 'leader sound', random: 'random sound', bot: 'custom sound' }[host.botBomb];
-      font(15, 700); const w = Math.min(215, ctx.measureText(txt).width + 26); rr(sx + 6, 299, w, 34, 17); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = TOY.navy; ctx.stroke();
-      ctx.save(); rr(sx + 6, 299, w, 34, 17); ctx.clip(); toyText(txt, sx + 19, 316, 14, TOY.navy, 'left', null); ctx.restore(); } }
-  else if (top === 'strat') { let sx = 40; for (const [m, label, w] of [['troll', '🧌 Troll Toll', 140], ['night', '🏮 Night Market', 164], ['haul', '🛻 Haul', 100], ['syd', '🏙 Surviving Sydney', 196], ['robo', '🤖 Robo Rumble', 146], ['arms', '💥 Arms Race', 128], ['dice', "🎲 Liar's Dice", 132], ['turf', '🗺 Turf Wars', 124]]) { toyButton(sx, 294, w, 44, label, host.mode === m, () => { host.lastStrat = m; setMode(m); }, TOY.aqua, { px: 15, id: 'sub-' + m }); sx += w + 6; } }
-  else if (top === 'active') { let sx = 40; for (const [m, label, w] of [['qdraw', '🤠 Quick Draw', 160], ['shake', '📳 Shake Race', 160], ['head', '🤪 Forehead', 144], ['says', '📱 Phone Says', 160]]) { toyButton(sx, 294, w, 44, label, host.mode === m, () => { host.lastActive = m; setMode(m); }, TOY.aqua, { px: 18, id: 'sub-' + m }); sx += w + 8; } }
-  else if (top === 'talk') { let sx = 40; for (const [m, label, w] of [['whosaid', '🕵 Who Said It?', 156], ['likely', '👉 Most Likely', 146], ['hot', '🌶 Hot Takes', 130], ['meld', '🧠 Mind Meld', 134], ['lie', '🤥 2 Truths 1 Lie', 156]]) { toyButton(sx, 294, w, 44, label, host.mode === m, () => { host.lastTalk = m; setMode(m); }, TOY.aqua, { px: 17, id: 'sub-' + m }); sx += w + 6; } }
-  else if (top === 'social') { let sx = 40; for (const [m, label, w] of [['bomb', '💣 Bomb Squad', 160], ['draw', '🎨 Draw & Pass', 162], ['heist', '💰 Heist', 108], ['odd', '🕵 Odd One Out', 158]]) { toyButton(sx, 294, w, 44, label, host.mode === m, () => { host.lastSocial = m; setMode(m); }, TOY.aqua, { px: 19, id: 'sub-' + m }); sx += w + 8; }
-    toyButton(sx, 294, 136, 44, host.missionsOn ? '🎯 Missions ON' : '🎯 Missions', !!host.missionsOn, () => { host.missionsOn = !host.missionsOn; if (host.missionsOn) toast('🎯 Secret missions are on: check your phone!'); ensureMissions(); SFX.pop(); broadcastPhase(); }, TOY.coral, { px: 17, id: 'missions' }); }
-  else { // More games: pick a group, then cycle through its variants
-    const groups = [['arena', '⚔ Arena', 96, 'arena'], ['fight', '🥊 Fighters', 118, host.lastFight || 'smash'], ['race', '🏁 Racing', 106, 'race'], ['coop', '🤝 Co-op', 104, host.lastCoop || 'raid'], ['team', '🏆 5v5', 84, host.lastTeam || 'gems']];
-    let sx = 40; for (const [c, label, w, def] of groups) { toyButton(sx, 294, w, 44, label, cat === c, () => { host.lastMore = def; setMode(def); }, TOY.coral, { px: 18, id: 'grp-' + c }); sx += w + 8; }
-    const VAR = { fight: [['smash', 'Sky Brawl'], ['duel', 'Duel · 1v1'], ['tag', 'Tag · 2v2']], coop: [['raid', 'Gloom Raid'], ['fort', 'Fort · 8 waves'], ['fortE', 'Fort · Endless']], team: [['gems', 'Gem Grab'], ['zones', 'Zone Control'], ['ball', 'Toy Ball'], ['train', 'Push the Train']] }[cat];
-    if (VAR) { const curK = host.mode === 'fort' && host.fortEndless ? 'fortE' : host.mode, i = Math.max(0, VAR.findIndex(v => v[0] === curK)), nx = VAR[(i + 1) % VAR.length][0];
-      toyButton(sx + 2, 294, 196, 44, '◀ ' + VAR[i][1] + ' ▶', true, () => { const m = nx === 'fortE' ? 'fort' : nx; if (cat === 'coop') { host.fortEndless = nx === 'fortE'; lsSet('cc_fort_endless', host.fortEndless ? '1' : ''); host.lastCoop = m; } if (cat === 'team') host.lastTeam = m; if (cat === 'fight') host.lastFight = m; host.lastMore = m; setMode(m); }, TOY.grape, { px: 18, id: 'variant' }); }
-  }
-  const ctlToggle = cat === 'arena' || cat === 'fight';
-  if (ctlToggle) toyButton(232, 616, 156, 56, host.controls === 'gestures' ? '✋ Gestures' : '🔘 Buttons', host.controls === 'gestures', () => { host.controls = host.controls === 'gestures' ? 'buttons' : 'gestures'; lsSet('cc_controls', host.controls); SFX.pop(); broadcastPhase(); }, TOY.grape, { px: 19, id: 'ctl' });
-
-  // player cards: two rows of five seats
-  const cw = 230, chh = 108, gap = 12, cx0 = (W - (cw * 5 + gap * 4)) / 2, spare = freeChars(), botSeats = Math.max(0, botTarget(host.mode) - active().length);
+  // ----- player seats: one row of ten -----
+  const SW = 111, SH = 96, sg = 8, sx0 = (W - (SW * MAXP + sg * (MAXP - 1))) / 2, sy = 576, spare = freeChars(), botSeats = Math.max(0, botTarget(host.mode) - active().length);
   let sp = 0, bots = 0;
   for (let i = 0; i < MAXP; i++) {
-    const p = host.players[i], x = cx0 + (i % 5) * (cw + gap), y0 = 368 + Math.floor(i / 5) * (chh + 10), ci = p ? p.char : spare[sp] ?? ((i * 3) % ROSTER.length);
-    const col = PLAYER_COLORS[i][0];
+    const p = host.players[i], x = sx0 + i * (SW + sg), ci = p ? p.char : spare[sp] ?? ((i * 3) % ROSTER.length), col = PLAYER_COLORS[i][0], cx = x + SW / 2;
     if (p) {
-      toyPanel(x, y0, cw, chh, 22, shade(col, 0.72), 7, shade(col, -0.2));
-      const g = ctx.createRadialGradient(x + 52, y0 + 60, 4, x + 52, y0 + 60, 56); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(x + 4, y0 + 4, 100, chh - 8);
-      if (charsOn()) drawCritter(x + 52, y0 + 56, 30, ci, { noShadow: true, fx: Math.sin(host.t * 0.6 + i) * 0.5, happy: (host.t + i) % 5 < 0.6, anim: 'idle' }); else drawAvatar(x + 52, y0 + 56, 34, p, { happy: (host.t + i) % 5 < 0.6 });
-      rr(x + 8, y0 + 8, 36, 22, 11); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = TOY.navy; ctx.stroke(); toyText('P' + (i + 1), x + 26, y0 + 20, 13, '#fff', 'center', TOY.navy);
-      let nm = p.name; dfont(22); while (ctx.measureText(nm).width > 116 && nm.length > 3) nm = nm.slice(0, -1);
-      toyText(nm, x + 102, y0 + 30, 22, col, 'left', TOY.navy);
-      toyText(charsOn() ? ROSTER[ci].name + ' · ' + ROSTER[ci].role : 'Ready to play', x + 102, y0 + 56, 13, '#4a568f', 'left', null);
-      const dev = p.kind === 'phone' ? (p.connected ? '📱 Phone' : '📵 Lost') : p.kind === 'bot' ? '🤖 Bot' : '⌨ Keyboard';
-      if (host.missionsOn && p.missionPts) { rr(x + cw - 62, y0 + 6, 54, 24, 12); ctx.fillStyle = TOY.coral; ctx.fill(); toyText('🎯 ' + p.missionPts, x + cw - 35, y0 + 18, 14, '#fff', 'center', TOY.navy); }
+      toyPanel(x, sy, SW, SH, 18, shade(col, 0.72), 5, shade(col, -0.2));
+      if (charsOn()) drawCritter(cx, sy + 34, 21, ci, { noShadow: true, fx: Math.sin(host.t * 0.6 + i) * 0.5, happy: (host.t + i) % 5 < 0.6, anim: 'idle' }); else drawAvatar(cx, sy + 34, 23, p, { happy: (host.t + i) % 5 < 0.6 });
+      rr(x + 5, sy + 5, 28, 18, 9); ctx.fillStyle = col; ctx.fill(); text('P' + (i + 1), x + 19, sy + 14, 11, '#fff', 'center', 800);
+      if (leader() === p) text('👑', x + SW - 16, sy + 15, 15, '#fff', 'center', 700);
+      if (host.missionsOn && p.missionPts) { rr(x + SW - 44, sy + 26, 40, 18, 9); ctx.fillStyle = TOY.coral; ctx.fill(); text('🎯' + p.missionPts, x + SW - 24, sy + 35, 11, '#fff', 'center', 800); }
+      let nm = p.name; dfont(17); while (ctx.measureText(nm).width > SW - 12 && nm.length > 3) nm = nm.slice(0, -1);
+      toyText(nm, cx, sy + 68, 17, col, 'center', TOY.navy);
       const watching = p.kind !== 'bot' && humans().sort((a, b) => a.slot - b.slot).indexOf(p) >= (MODE_MAX[host.mode] || 4);
-      if (watching) { rr(x + 98, y0 + 70, 120, 24, 12); ctx.fillStyle = 'rgba(27,31,94,.75)'; ctx.fill(); toyText('👀 Watching', x + 158, y0 + 82, 14, '#fff', 'center', null); }
-      else toyText(dev + (leader() === p ? '  👑' : ''), x + 102, y0 + 82, 14, TOY.navy, 'left', null);
+      const dev = watching ? '👀 Watching' : p.kind === 'phone' ? (p.connected ? '📱 Phone' : '📵 Lost') : p.kind === 'bot' ? '🤖 Bot' : '⌨ Keys';
+      text(dev, cx, sy + 86, 11, TOY.navy, 'center', 700);
     } else {
       const bot = host.botsFill && bots < botSeats; if (bot) { bots++; sp++; }
-      rr(x, y0, cw, chh, 22); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(27,31,94,.3)'; ctx.setLineDash([10, 9]); ctx.lineDashOffset = -host.t * 20; rr(x, y0, cw, chh, 22); ctx.stroke(); ctx.setLineDash([]);
-      if (bot) { if (charsOn()) drawCritter(x + 52, y0 + 56, 28, ci, { noShadow: true, alpha: 0.35 }); else drawAvatar(x + 52, y0 + 56, 30, { name: 'Bot', kind: 'bot', color: '#8a93b8' }, { alpha: 0.45 }); }
-      else toyText('P' + (i + 1), x + 52, y0 + 56, 26, 'rgba(27,31,94,.25)', 'center', null);
-      toyText(bot ? (charsOn() ? ROSTER[ci].name : 'Bot') : 'Open seat', x + 102, y0 + 44, 19, 'rgba(27,31,94,.55)', 'left', null);
-      toyText(bot ? '🤖 Bot' : 'Scan to join!', x + 102, y0 + 70, 14, 'rgba(27,31,94,.45)', 'left', null);
+      rr(x, sy, SW, SH, 18); ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.setLineDash([8, 8]); ctx.lineDashOffset = -host.t * 20; rr(x, sy, SW, SH, 18); ctx.stroke(); ctx.setLineDash([]);
+      if (bot) { if (charsOn()) drawCritter(cx, sy + 36, 20, ci, { noShadow: true, alpha: 0.45 }); else drawAvatar(cx, sy + 36, 22, { name: 'Bot', kind: 'bot', color: '#8a93b8' }, { alpha: 0.5 }); }
+      else text('P' + (i + 1), cx, sy + 38, 22, 'rgba(255,255,255,.3)', 'center', 800);
+      text(bot ? (charsOn() ? ROSTER[ci].name : 'Bot') : 'Open seat', cx, sy + 74, 13, 'rgba(255,255,255,.55)', 'center', 700);
     }
   }
 
-  // bottom bar
-  toyButton(40, 616, 182, 56, host.botsFill ? '🤖 Bots: ' + { easy: 'Easy', normal: 'Normal', hard: 'Hard' }[host.botLevel] : '🤖 Bots OFF', host.botsFill, () => { // OFF → Easy → Normal → Hard → OFF
-    if (!host.botsFill) { host.botsFill = true; host.botLevel = 'easy'; } else if (host.botLevel === 'easy') host.botLevel = 'normal'; else if (host.botLevel === 'normal') host.botLevel = 'hard'; else host.botsFill = false;
-    lsSet('cc_bot_level', host.botLevel); SFX.pop(); broadcastPhase(); }, TOY.aqua, { px: 20, id: 'bots' });
-  const pulse = 1 + Math.sin(host.t * 5) * 0.035;
-  ctx.save(); ctx.translate(1130, 644); ctx.scale(pulse, pulse);
-  toyButton(-110, -34, 220, 68, 'START ▶', true, startMatch, TOY.mint, { px: 32, id: 'start' });
-  const b = host.buttons[host.buttons.length - 1]; b.x = 1130 - 110; b.y = 644 - 34; b.w = 220; b.h = 68;
-  ctx.restore();
-  const audioHint = !audioOn();
-  const hx = (cat === 'arena' || cat === 'fight') ? 398 : 232, hw = 976 - hx;
-  rr(hx, 624, hw, 40, 20); ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.fill();
-  const pickTxt = charsOn() ? 'Pick your character on your phone' : 'Scan the code to join';
-  toyText(audioHint ? '🔈 Click or press OK once for sound  ·  ' + pickTxt : hw < 700 ? pickTxt + '  ·  👑 Leader runs the menu' : pickTxt + '  ·  👑 Leader runs the menu  ·  Keys: SPACE / R-SHIFT join',
-    hx + hw / 2, 645, hw < 700 ? 15 : 17, audioHint ? TOY.coral : TOY.navy, 'center', null);
+  // hint line
+  const audioHint = !audioOn(), pickTxt = charsOn() ? 'Pick your character on your phone' : 'Scan the code to join';
+  text(audioHint ? '🔈 Click or press OK once for sound  ·  ' + pickTxt : pickTxt + '  ·  👑 Leader runs the menu  ·  Keys: SPACE / R-SHIFT join',
+    W / 2, 698, 15, audioHint ? '#ffb4a8' : 'rgba(255,255,255,.7)', 'center', 600);
 }
 function drawIntro() {
   const G = currentGameDef(), age = (host.introMax || 5) - host.timer, pop = Math.min(1, age * 3), sc0 = 0.85 + 0.15 * (1 - Math.pow(1 - pop, 3)) + Math.sin(Math.min(1, age * 2) * Math.PI) * 0.03;
