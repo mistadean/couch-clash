@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080f21"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="RallyRoom. One TV, two phones and four original arcade games.">
+<title>RallyRoom · Arcade</title><link rel="icon" href="./mark.svg">
+<link rel="preload" href="./surf.webp" as="image"><link href="./main.css" rel="stylesheet">
+</head>
+<body>
+<div id="screen">
+  <div id="covers" aria-hidden="true"></div>
+  <header>
+    <div class="brand"><img src="mark.svg" alt="">RallyRoom</div>
+    <nav><button id="arcade" class="on">Arcade</button><button id="cup">Party Cup</button><button id="records">Records</button></nav>
+    <aside><button id="connect" class="outline"></button><button id="volume" class="icon" aria-label="Sound" title="Sound"></button><button id="full" class="icon" aria-label="Full screen" title="Full screen"></button></aside>
+  </header>
+  <section id="feature" aria-live="polite"></section>
+  <section id="library">
+    <div class="bar"><h2>Game library</h2><div class="hints"><kbd>←</kbd><kbd>→</kbd> Browse games <kbd>Enter</kbd> Play <kbd>Esc</kbd> Back</div></div>
+    <div id="shelf"></div>
+  </section>
+</div>
+<div id="play" hidden><canvas id="world" width="1440" height="810"></canvas><div id="hud"></div><div id="playInput"></div></div>
+<div id="pad" hidden></div>
+<dialog id="modal"></dialog>
+<div id="toast" role="status"></div>
+<script src="lib/qr.js"></script><script type="module" src="app.js"></script>
+</body></html>
