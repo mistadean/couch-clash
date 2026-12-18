@@ -6710,7 +6710,7 @@ function startHostNet(tries = 0) {
   peer.on('connection', conn => {
     conn.on('data', d => onCtrlMsg(conn, d));
     conn.on('close', () => onCtrlClose(conn));
-    conn.on('error', () => onCtrlClose(conn));
+    conn.on('error', e => { if (e && e.type === 'message-too-big') return; onCtrlClose(conn); });
   });
 }
 function send(conn, msg) { if (conn && conn.open) { try { conn.send(msg); } catch (e) {} } }
@@ -7530,7 +7530,7 @@ function drawLobby() {
   // mode selection
   const cat = MODE_CAT[host.mode] || 'party', top = ['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(cat) ? cat : 'more'; ensureMissions();
   const setMode = m => { host.mode = m; SFX.pop(); broadcastPhase(); };
-  const tops = [['strat', '⚔ Strategy', 128, host.lastStrat || 'robo', TOY.coral], ['social', '🎉 Party', 102, host.lastSocial || 'bomb', TOY.sun], ['active', '🤸 Active', 104, host.lastActive || 'qdraw', TOY.mint], ['talk', '💬 Talk', 88, host.lastTalk || 'whosaid', '#ff8fb5'], ['party', '🕹 Arcade', 100, host.lastParty || 'cup', TOY.grape], ['cards', '🃏 Cards', 92, host.lastCards || 'shit', '#ff9a5a'], ['more', '➕ More', 86, host.lastMore || 'arena', TOY.aqua]];
+  const tops = [['party', '🕹 Arcade', 100, host.lastParty || 'cup', TOY.grape], ['cards', '🃏 Cards', 92, host.lastCards || 'shit', '#ff9a5a'], ['social', '🎉 Party', 102, host.lastSocial || 'bomb', TOY.sun], ['strat', '⚔ Strategy', 128, host.lastStrat || 'troll', TOY.coral], ['talk', '💬 Talk', 88, host.lastTalk || 'whosaid', '#ff8fb5'], ['active', '🤸 Active', 104, host.lastActive || 'qdraw', TOY.mint], ['more', '🧪 Lab', 78, host.lastMore || 'arena', '#9aa3c7']];
   let bx = 40;
   for (const [c, label, w, def, col] of tops) { toyButton(bx, 222, w, 54, label, top === c, () => setMode(def), col, { bounce: top === c, id: 'cat-' + c, px: 16 }); bx += w + 6; }
   const pill = (x, w, t) => { rr(x, 294, w, 44, 22); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill(); toyText(t, x + 18, 317, 19, TOY.navy, 'left', null); };
@@ -13868,7 +13868,7 @@ function ctlConnect() {
     conn.on('open', () => { conn.send({ t: 'hi', pid: ctl.pid, name: ctl.name }); });
     conn.on('data', onHostMsg);
     conn.on('close', () => { if (ctl.conn === conn) lostHost(); });
-    conn.on('error', () => { if (ctl.conn === conn) lostHost(); });
+    conn.on('error', e => { if (e && e.type === 'message-too-big') return; if (ctl.conn === conn) lostHost(); });
   };
   if (ctl.peer && !ctl.peer.destroyed && ctl.peer.open) { open(); return; }
   try { if (ctl.peer) ctl.peer.destroy(); } catch (e) {}
@@ -13962,7 +13962,7 @@ function renderPad() {
     hint = 'Lobby';
     if (d.leader) {
       html = `<b>👑 You're the leader${picker ? ' · pick your character' : ''}</b>${picker}<div class="small">${d.count} player${d.count === 1 ? '' : 's'} joined · pick a game, then Start</div>
-        <div class="row">${[['robo', '⚔ Strategy', 'strat'], ['bomb', '🎉 Party', 'social'], ['qdraw', '🤸 Active', 'active'], ['whosaid', '💬 Talk', 'talk'], ['cup', '🕹 Arcade', 'party'], ['shit', '🃏 Cards', 'cards'], ['arena', '➕ More', 'more']].map(([m, l, c]) => B('mode', l, m, (['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(MODE_CAT[d.mode]) ? MODE_CAT[d.mode] : 'more') === c)).join('')}</div>
+        <div class="row">${[['cup', '🕹 Arcade', 'party'], ['shit', '🃏 Cards', 'cards'], ['bomb', '🎉 Party', 'social'], ['troll', '⚔ Strategy', 'strat'], ['whosaid', '💬 Talk', 'talk'], ['qdraw', '🤸 Active', 'active'], ['arena', '🧪 Lab', 'more']].map(([m, l, c]) => B('mode', l, m, (['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(MODE_CAT[d.mode]) ? MODE_CAT[d.mode] : 'more') === c)).join('')}</div>
         ${MODE_CAT[d.mode] === 'strat' ? `<div class="row">${[['troll', '🧌 Troll Toll'], ['night', '🏮 Night Market'], ['haul', '🛻 Haul'], ['syd', '🏙 Surviving Sydney'], ['robo', '🤖 Robo Rumble'], ['arms', '💥 Arms Race'], ['dice', "🎲 Liar's Dice"], ['turf', '🗺 Turf Wars']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${d.mode === 'syd' ? `<div class="row">${B('cardopt', '🔁 Rounds: ' + d.sydRounds, 'sydmins', true)}</div>` : ''}${d.mode === 'night' ? `<div class="row">${B('cardopt', '🕘 Rounds: ' + d.nmRounds, 'nmrounds', true)}</div>` : ''}${d.mode === 'troll' ? `<div class="row">${B('cardopt', '🎥 Camera: ' + (d.ttCam === false ? 'fixed' : 'follow'), 'ttcam', true)}</div>` : ''}
         ${MODE_CAT[d.mode] === 'active' ? `<div class="row">${[['qdraw', '🤠 Quick Draw'], ['shake', '📳 Shake Race'], ['head', '🤪 Forehead'], ['says', '📱 Phone Says']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
@@ -14179,7 +14179,11 @@ function setupPadInput() {
     const b = e.target.closest('[data-c]'); if (!b) return;
     if (b.dataset.input) { const ids = b.dataset.input.split(','), vals = []; for (const id of ids) { const inp = document.getElementById(id), val = inp ? inp.value.trim() : ''; if (!val) { inp && inp.focus(); return; } vals.push(val); } ctlSend({ t: 'cmd', c: b.dataset.c, v: vals.join('\u0001') }); return; }
     if (b.dataset.draw) { const c = document.getElementById(b.dataset.draw); if (!c) return; const o = document.createElement('canvas'); o.width = o.height = 240; const x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 240, 240); x.drawImage(c, 0, 0, 240, 240);
-      ctlSend({ t: 'cmd', c: b.dataset.c, v: o.toDataURL('image/jpeg', 0.7) }); return; }
+      // keep the drawing well under the 16 KB per-message limit so it survives the trip to the TV and on to the next phone
+      let url = o.toDataURL('image/jpeg', 0.7);
+      for (const [sz, q] of [[240, .55], [240, .4], [200, .4], [180, .3], [150, .3]]) { if (url.length <= 10000) break;
+        o.width = o.height = sz; x.fillStyle = '#fff'; x.fillRect(0, 0, sz, sz); x.drawImage(c, 0, 0, sz, sz); url = o.toDataURL('image/jpeg', q); }
+      ctlSend({ t: 'cmd', c: b.dataset.c, v: url }); return; }
     const raw = b.dataset.v, v = raw == null ? undefined : (isNaN(+raw) ? raw : +raw);
     ctlSend({ t: 'cmd', c: b.dataset.c, v }); try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
   });
