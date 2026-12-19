@@ -13479,6 +13479,7 @@ const NightMarket = { title: 'Night Market', accent: '#ff8a3d', phones: true, mi
   } };
 
 /* ---- 🧌 Troll Toll: wind out from the Kingdom to five realms, collect five relics, bank them on your plinth ---- */
+const TT_ART = new Image(); TT_ART.src = 'assets/troll-toll/world.webp'; // painted world map (stage 2 art)
 const TT_REALMS = [
   { e: '👑', relic: 'Crown', name: 'Whisperwood', x: 165, y: 352, col: '#4caf50', tint: '#cdeec4', dz: ['🐺', 'Wolves bite'], deco: '🌲' },
   { e: '🔮', relic: 'Orb', name: 'Witch Swamp', x: 330, y: 136, col: '#8d6cc4', tint: '#e2d6f5', dz: ['🐍', 'Snake bite'], deco: '🍄' },
@@ -13505,7 +13506,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
   create(players) {
     const n = players.length, TAU = Math.PI * 2, HW = 11, TL = 31, MAXR = host.ttCap || (n <= 4 ? 20 : n <= 6 ? 17 : 14), GOAL = host.ttGoal || (n <= 4 ? 5 : 4);
     // ---------- the island: terrain first, then roads laid into it ----------
-    const J = { B: [640, 330], W: [408, 350], NW: [474, 238], N: [640, 198], NE: [806, 238], E: [872, 350], MC: [640, 478], MK: [370, 566], DW: [786, 566], DE: [1030, 528] };
+    const J = { B: [640, 330], W: [408, 350], NW: [474, 238], N: [640, 198], NE: [806, 238], E: [872, 350], MC: [640, 478], MK: [370, 566], DW: [754, 546], DE: [1040, 512] };
     TT_REALMS.forEach((rm, k) => J['S' + k] = [rm.x, rm.y]);
     const JNAME = { W: 'Old Inn', NW: 'Ruined Tower', N: 'Frost Waystation', NE: 'Watchtower', E: 'Ember Bridgehouse', MC: 'Market Cross', MK: 'Goblin Market', DW: 'West Dock', DE: 'East Dock' };
     const ROADS = [['B', 'W', [[522, 346]]], ['B', 'NW', [[552, 272]]], ['B', 'N', [[646, 258]]], ['B', 'NE', [[730, 272]]], ['B', 'E', [[760, 346]]], ['B', 'MC', [[630, 410]]],
@@ -13515,9 +13516,10 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       ['S0', 'S1', [[140, 262], [204, 182], [262, 150]]], ['S1', 'S2', [[430, 100], [540, 76]]], ['S2', 'S3', [[740, 76], [850, 100]]], ['S3', 'S4', [[1052, 176], [1116, 250]]],
       ['MC', 'MK', [[520, 542]]], ['MK', 'S0', [[250, 542], [166, 458]]], ['MC', 'DW', [[720, 548]]], ['DE', 'S4', [[1110, 472], [1142, 402]]]];
     const EXPRESS = [['MK', 'NW', 2, '🕳', 'Goblin Tunnel'], ['DW', 'DE', 2, '⛵', 'Ferry'], ['MC', 'S2', 3, '🦅', 'Eagle Flight']];
-    const RIVER = [[594, 110], [550, 186], [510, 250], [470, 330], [492, 420], [600, 482], [720, 516], [800, 554]];
-    const LAVA = [[1118, 214], [1086, 290], [1048, 372], [1012, 440], [992, 476]];
-    const LAKE = { x: 905, y: 572, rx: 128, ry: 46 };
+    // traced from the painted world map (assets/troll-toll/world.webp) so bridges sit on the painted water
+    const RIVER = [[612, 100], [548, 148], [525, 195], [478, 228], [446, 268], [432, 310], [422, 350], [440, 390], [500, 420], [555, 440], [615, 460], [680, 488], [745, 527]];
+    const LAVA = [[1130, 200], [1145, 232], [1120, 272], [1108, 310], [1080, 338], [1046, 366], [1024, 396], [998, 424], [974, 450]];
+    const LAKE = { x: 900, y: 552, rx: 165, ry: 58 };
     const BUMPS = [[640, 332, 128, 0.42, 4], [640, 20, 240, 1.1, 2], [540, 92, 110, 0.5, 2], [742, 92, 110, 0.5, 2], [966, 112, 140, 0.72, 2], [1112, 300, 100, 1.0, 1.4],
       [165, 352, 170, 0.28, 2], [330, 140, 120, -0.38, 2], [640, 620, 330, -0.22, 2], [905, 572, 140, -0.42, 2], [260, 560, 70, 0.22, 2]];
     const heightAt = (x, y) => { let h = 0.3; for (const [bx, by, r, a, p] of BUMPS) { const d = Math.hypot(x - bx, (y - by) * 1.5) / r; h += a * Math.exp(-Math.pow(d, p)); } return h; };
@@ -13807,7 +13809,9 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     const BAND = { gold: '#ffd23f', ability: '#b48cff', hex: '#e8384f', heal: '#ff8fab', move: '#7fd6ff', rune: '#ffe066', wheel: '#ff9a3c' };
     const ROADCOL = [['#b4935f', '#8c6d42'], ['#8a6a46', '#5e4630'], ['#eef3f7', '#a9bccb'], ['#9d98b2', '#6a6684'], ['#4a3f3d', '#2a2222']], ROADDEF = ['#dccaa0', '#a88e60'];
     const BIOME = [['#5f9a50', 175, 352, 190], ['#7d8a58', 330, 140, 170], ['#dfe8ee', 640, 82, 200], ['#8d8aa6', 966, 132, 180], ['#5a4a46', 1112, 316, 170], ['#b2cf7c', 640, 600, 300], ['#a6cf82', 640, 332, 130]];
-    let bg = null; const board = () => { if (bg) return bg; const S2 = 2, c = document.createElement('canvas'); c.width = W * S2; c.height = H * S2; const x = c.getContext('2d'); x.scale(S2, S2);
+    let bg = null; const artOK = () => TT_ART.complete && TT_ART.naturalWidth > 0; const board = () => { if (bg && (bg.art || !artOK())) return bg; const S2 = 2, c = document.createElement('canvas'); c.width = W * S2; c.height = H * S2; const x = c.getContext('2d'); x.scale(S2, S2); c.art = artOK();
+      const strokePts = (P, lw, col) => { x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); P.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.stroke(); };
+      if (c.art) { x.imageSmoothingQuality = 'high'; x.drawImage(TT_ART, 0, 0, W, H); } else {
       const sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#9fd6f5'); sky.addColorStop(1, '#dff3fb'); x.fillStyle = sky; x.fillRect(0, 0, W, H);
       x.fillStyle = 'rgba(255,255,255,.75)'; for (const [cx, cy, s] of [[120, 60, 1], [1150, 80, 1.2], [80, 640, 0.9], [1200, 650, 1.1], [600, 690, 0.8]]) { x.beginPath(); x.ellipse(cx, cy, 60 * s, 18 * s, 0, 0, TAU); x.ellipse(cx + 30 * s, cy - 10 * s, 40 * s, 18 * s, 0, 0, TAU); x.fill(); }
       // terrain: height field, biome tint, light from the top left, contour lines, the island's rock underside
@@ -13824,7 +13828,6 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         D[o] = Math.max(0, Math.min(255, r * sh)); D[o + 1] = Math.max(0, Math.min(255, gg * sh)); D[o + 2] = Math.max(0, Math.min(255, b * sh)); D[o + 3] = 255; }
       const tc = document.createElement('canvas'); tc.width = GW; tc.height = GH; tc.getContext('2d').putImageData(img, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(tc, 0, 0, W, H);
       // water and lava
-      const strokePts = (P, lw, col) => { x.strokeStyle = col; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); P.forEach(([px, py], i) => i ? x.lineTo(px, py) : x.moveTo(px, py)); x.stroke(); };
       x.fillStyle = '#2f7fb8'; x.beginPath(); x.ellipse(LAKE.x, LAKE.y, LAKE.rx + 5, LAKE.ry + 4, -0.08, 0, TAU); x.fill(); x.fillStyle = '#5bb2e6'; x.beginPath(); x.ellipse(LAKE.x, LAKE.y - 2, LAKE.rx - 4, LAKE.ry - 5, -0.08, 0, TAU); x.fill();
       strokePts(RIVPTS, 26, '#2f7fb8'); strokePts(RIVPTS, 18, '#5bb2e6'); x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.ellipse(510, 250, 16, 7, -0.6, 0, TAU); x.fill(); x.font = '700 10px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#fff'; x.strokeStyle = 'rgba(27,31,94,.8)'; x.lineWidth = 3; x.strokeText('WATERFALL', 466, 244); x.fillText('WATERFALL', 466, 244);
       strokePts(LAVAPTS, 20, '#5a1a10'); strokePts(LAVAPTS, 13, '#ff6a2a'); strokePts(LAVAPTS, 5, '#ffd25a');
@@ -13835,9 +13838,12 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         3: (px, py) => { x.fillStyle = '#4b4766'; x.beginPath(); x.arc(px, py - 24, 38, Math.PI, 0); x.fill(); x.fillStyle = '#1c1830'; x.beginPath(); x.arc(px, py - 24, 22, Math.PI, 0); x.fill(); x.fillStyle = '#ff7ad9'; for (const [dx, h] of [[-34, 40], [32, 46], [-20, 30]]) { x.beginPath(); x.moveTo(px + dx - 7, py - 24); x.lineTo(px + dx, py - 24 - h); x.lineTo(px + dx + 7, py - 24); x.fill(); } },
         4: (px, py) => { x.fillStyle = '#3a2d2a'; x.beginPath(); x.moveTo(px - 70, py - 18); x.lineTo(px - 18, py - 110); x.lineTo(px + 18, py - 110); x.lineTo(px + 70, py - 18); x.fill(); x.fillStyle = '#ff6a2a'; x.beginPath(); x.ellipse(px, py - 110, 18, 6, 0, 0, TAU); x.fill(); x.fillStyle = 'rgba(200,200,200,.6)'; x.beginPath(); x.arc(px - 6, py - 132, 12, 0, TAU); x.arc(px + 8, py - 146, 15, 0, TAU); x.fill(); } };
       for (const id of SHRINE) { const nd = nodes[id], LMP = [[-62, 50], [-62, 44], [96, 52], [70, 34], [8, 0]][nd.realm]; lm[nd.realm](nd.x + LMP[0], nd.y + LMP[1]); }
+      } // end of generated terrain (no painted art)
       // roads: a continuous bed in each realm's surface, then the stepping-stone spaces
       const roadMid = (a, b) => { const A = J[a], B2 = J[b]; let best = -1, bd = 175; TT_REALMS.forEach((rm, kk) => { const d = Math.hypot(rm.x - (A[0] + B2[0]) / 2, rm.y - (A[1] + B2[1]) / 2); if (d < bd) { bd = d; best = kk; } }); return best; };
+      if (c.art) { const Bq = nodes[BASE]; x.save(); x.beginPath(); x.rect(0, 0, W, H); x.ellipse(Bq.x, Bq.y + 2, 74, 47, 0, 0, TAU); x.clip('evenodd'); } // keep road beds off the painted castle plaza
       for (const [a, b, wp] of ROADS) { const P = spline([J[a], ...wp, J[b]]), rk = roadMid(a, b), [cA, cB] = rk >= 0 ? ROADCOL[rk] : ROADDEF; x.globalAlpha = 0.35; strokePts(P.map(([px, py]) => [px + 2, py + 4]), HW * 2 + 8, '#000'); x.globalAlpha = 1; strokePts(P, HW * 2 + 7, cB); strokePts(P, HW * 2 + 1, cA); }
+      if (c.art) x.restore();
       for (const [a, b, cst, e, nm] of EXPRESS) { const A = J[a], B2 = J[b], mx = (A[0] + B2[0]) / 2 + (a === 'MC' ? -90 : 0), my = (A[1] + B2[1]) / 2 - 30, LP = { MK: [52, -26], DW: [70, -22], MC: [-74, 24] }[a]; x.setLineDash([7, 8]); x.strokeStyle = 'rgba(255,248,200,.55)'; x.lineWidth = 3; x.beginPath(); x.moveTo(A[0], A[1]); x.quadraticCurveTo(mx, my, B2[0], B2[1]); x.stroke(); x.setLineDash([]);
         x.font = '700 11px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.lineWidth = 3; x.strokeStyle = 'rgba(27,31,94,.85)'; x.strokeText(e + ' ' + nm + ' · ' + cst + '🪙', A[0] + LP[0], A[1] + LP[1]); x.fillStyle = '#fff6c8'; x.fillText(e + ' ' + nm + ' · ' + cst + '🪙', A[0] + LP[0], A[1] + LP[1]); }
       for (const id of ROADTILES) { const nd = nodes[id]; if (nd.type === 'bridge') continue; const rm = nd.realm >= 0 ? TT_REALMS[nd.realm] : null;
@@ -13850,12 +13856,12 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       for (const [kk, id] of Object.entries(JN)) { const nd = nodes[id]; if (nd.type !== 'shrine') continue; const rm = TT_REALMS[nd.realm];
         x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(nd.x + 2, nd.y + 4, nd.rad, nd.rad * 0.8, 0, 0, TAU); x.fill(); x.fillStyle = rm.tint; x.beginPath(); x.ellipse(nd.x, nd.y, nd.rad, nd.rad * 0.8, 0, 0, TAU); x.fill(); x.lineWidth = 3.5; x.strokeStyle = '#4a3424'; x.stroke(); x.strokeStyle = rm.col; x.lineWidth = 3; x.beginPath(); x.ellipse(nd.x, nd.y, nd.rad - 5, nd.rad * 0.8 - 4, 0, 0, TAU); x.stroke(); emo(rm.e, nd.x, nd.y, 20, x);
         x.font = '700 12px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.lineWidth = 4; x.strokeStyle = 'rgba(27,31,94,.9)'; const LBP = [[0, 40], [0, 36], [-96, 6], [0, 36], [-8, 40]][nd.realm]; x.strokeText(rm.name.toUpperCase(), nd.x + LBP[0], nd.y + LBP[1]); x.fillStyle = '#fff'; x.fillText(rm.name.toUpperCase(), nd.x + LBP[0], nd.y + LBP[1]); }
-      // the Kingdom: placeholder castle on its plateau
-      const Bn = nodes[BASE], PRX = KROAD + 2, PRY = (KROAD + 2) * 0.6; x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(Bn.x + 3, Bn.y + 8, PRX + 2, PRY + 2, 0, 0, TAU); x.fill(); x.fillStyle = '#d9d2c2'; x.beginPath(); x.ellipse(Bn.x, Bn.y, PRX, PRY, 0, 0, TAU); x.fill(); x.lineWidth = 3; x.strokeStyle = '#4a3424'; x.stroke();
+      // the Kingdom: placeholder castle on its plateau (the painted art has its own castle)
+      if (!c.art) { const Bn = nodes[BASE], PRX = KROAD + 2, PRY = (KROAD + 2) * 0.6; x.fillStyle = 'rgba(0,0,0,.3)'; x.beginPath(); x.ellipse(Bn.x + 3, Bn.y + 8, PRX + 2, PRY + 2, 0, 0, TAU); x.fill(); x.fillStyle = '#d9d2c2'; x.beginPath(); x.ellipse(Bn.x, Bn.y, PRX, PRY, 0, 0, TAU); x.fill(); x.lineWidth = 3; x.strokeStyle = '#4a3424'; x.stroke();
       x.fillStyle = '#b8d99a'; x.beginPath(); x.ellipse(Bn.x, Bn.y + 3, 24 * KS, 11 * KS, 0, 0, TAU); x.fill();
       // greybox towers in the slots either side of the north road (art will replace these)
       for (const [tx, th, tw] of [[-36, 34, 9], [-17, 44, 11], [19, 40, 10], [37, 30, 8]]) { const bx = Bn.x + tx * KS, by = Bn.y - Math.sqrt(Math.max(0, 1 - Math.pow(tx * KS / PRX, 2))) * PRY + 2; x.fillStyle = '#e8e1d2'; x.fillRect(bx - tw / 2, by - th, tw, th); x.strokeRect(bx - tw / 2, by - th, tw, th); x.fillStyle = '#5b7bb5'; x.beginPath(); x.moveTo(bx - tw / 2 - 2, by - th); x.lineTo(bx, by - th - tw * 1.5); x.lineTo(bx + tw / 2 + 2, by - th); x.fill(); x.stroke(); }
-      x.font = '700 10px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#4a3424'; x.fillText('THE KINGDOM', Bn.x, Bn.y + PRY + 12);
+      x.font = '700 10px Fredoka, system-ui, sans-serif'; x.textAlign = 'center'; x.fillStyle = '#4a3424'; x.fillText('THE KINGDOM', Bn.x, Bn.y + PRY + 12); }
       return bg = c; };
     function knight(o, x, y, sc, lift) { ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc); ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 14, 11, 4, 0, 0, 7); ctx.fill();
       ctx.translate(0, -lift); if (g.t - o.hurtT < 0.6) ctx.translate(Math.sin(g.t * 60) * 3, 0); ctx.fillStyle = o.p.color; ctx.strokeStyle = TOY.navy; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(-10, 13); ctx.lineTo(10, 13); ctx.lineTo(6, -2); ctx.lineTo(-6, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
