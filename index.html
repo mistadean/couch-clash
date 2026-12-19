@@ -6415,6 +6415,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
+<script src="tv/lobby.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -6630,6 +6631,7 @@ function startHost() {
   if (host.started) return; host.started = true; loadSession();
   $('#menu').classList.add('hidden'); if (!APP) $('#pad').classList.add('hidden'); canvas.classList.remove('hidden');
   addEventListener('resize', resize); if (window.visualViewport) visualViewport.addEventListener('resize', resize);
+  if (!APP && window.tvLobby) window.tvLobby.mount();
   resize(); loadCritterArt(); setSong('lobby');
   addEventListener('keydown', e => {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
@@ -7416,6 +7418,8 @@ function hudPanel(x, y, p, out, n, max, prefix = '', flash = 0) {
    HOST DRAW
    ===================================================================== */
 function hostDraw() {
+  // Optional TV-only presentation. Retain canvas fallback and the standalone phone app.
+  if (!APP && window.tvLobby && window.tvLobby.frame()) return;
   if (APP) appFit();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   const gl3 = host.phase !== 'lobby' && host.game && host.game.gl && R3;
