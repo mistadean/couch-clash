@@ -13486,7 +13486,8 @@ const TT_REALMS = [
   { e: '💎', relic: 'Rune Gem', name: 'Crystal Caves', x: 962, y: 138, col: '#3fc1c9', tint: '#d3f3f4', dz: ['🦇', 'Bat swarm'], deco: '💠' },
   { e: '🥚', relic: 'Dragon Egg', name: 'Dragon Volcano', x: 1112, y: 322, col: '#ff7043', tint: '#ffdccd', dz: ['🔥', 'Lava burn'], deco: '🌋' }];
 const TT_ITEMS = { boots: ['👢', 'Boots of Haste', '+3 steps'], shield: ['🛡', 'Shield', 'Blocks the next hit'], potion: ['🧪', 'Potion', 'Heal 1 heart'],
-  bait: ['🍖', 'Troll Bait', 'Cross troll bridges free this turn'], scroll: ['📜', 'Rune Scroll', 'Flip every drawbridge'] };
+  bait: ['🍖', 'Troll Bait', 'Cross troll bridges free this turn'], scroll: ['📜', 'Rune Scroll', 'Flip every drawbridge'],
+  atk: ['💣', 'Bomb', 'Throw at a rival within 6 spaces: they lose a heart (10% it blows up in your hands)'], def: ['🔰', 'Guard', 'Shielded for 1–3 turns (10% it is rusty and you are exposed)'] };
 const TT_CARDS = [ // [id, title, text, targeted?]
   ['curse', '🐸 Curse', 'Choose a player. They lose a heart.', 1], ['web', '🕸 Web', 'Choose a player. They miss their next turn.', 1], ['swap', '🌀 Swap', 'Swap places with any player.', 1],
   ['pick', '🫳 Pickpocket', 'Choose a player. Take 2 of their coins.', 1], ['pick', '🫳 Pickpocket', 'Choose a player. Take 2 of their coins.', 1],
@@ -13497,10 +13498,10 @@ const TT_WHEEL = [['gold', '💰 +5 coins', 5, '#ffc61a'], ['item', '🎁 Free i
   ['jackpot', '🏆', 0.7, '#ff2d55'], ['troll', '🧌 Free troll', 3, '#5fae4b'], ['card', '🃏 Hindrance card', 3, '#9a6ad8'], ['home', '🏰 Back to base', 2, '#8a92b8'], ['gold', '💰 +5 coins', 4, '#ffc61a']];
 const TT_SHOP = { shield: 4, potion: 3, boots: 3, bait: 2, scroll: 3 };
 const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPhones: 1, botsOk: true, panelGame: true, introT: 13,
-  rules: [['#ffd23f', 'Bank 5 relics on your plinth in the Kingdom (4 with 5+ players). If nobody does by the last round, most relics wins.'], ['#b48cff', 'Your secret quest card gives you an order. Follow it for bonus coins.'],
+  rules: [['#ffd23f', 'Bank 5 relics on your plinth (4 with 5+ players). No turn limit: first to bank them all wins.'], ['#b48cff', 'Your secret quest card gives you an order. Follow it for bonus coins.'],
     ['#4caf50', 'Roll two dice and walk the winding roads. Stop early and cash unused steps into coins.'], ['#ffc61a', 'Spend coins on shortcuts: the Goblin Tunnel, the Ferry and the Eagle. Or take the long road free.'],
-    ['#ff6b8a', '3 hearts. Monsters, trolls, eruptions and rivals hurt. Lose them all and you drop your relics.'], ['#e8384f', 'Hindrance squares draw a card. Land on someone and you can challenge them to a duel.']],
-  how: 'Walk winding roads out from the Kingdom to five realms. Follow your quest, dodge eruptions and floods, pay for shortcuts, duel rivals, and bank all five relics on your plinth.',
+    ['#ff6b8a', '3 hearts. Monsters, trolls, eruptions and rivals hurt. Lose them all and you drop your relics.'], ['#e8384f', 'Walk over glowing Fate squares: ⚔ Attack or 🛡 Defence card, or 👟 extra steps. 10% backfire!']],
+  how: 'Walk winding roads out from the Kingdom to five realms. Grab glowing Fate squares, bomb your rivals, hire trolls to tax their bridges, and be first to bank all five relics on your plinth.',
   create(players) {
     const n = players.length, TAU = Math.PI * 2, HW = 11, TL = 31, MAXR = host.ttCap || (n <= 4 ? 20 : n <= 6 ? 17 : 14), GOAL = host.ttGoal || (n <= 4 ? 5 : 4);
     // ---------- the island: terrain first, then roads laid into it ----------
@@ -13551,7 +13552,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     const shuffle = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; };
     const free = shuffle(ROADTILES.filter(k => nodes[k].type === 'road' && nodes[k].realm < 0 && !nodes[k].adj.includes(BASE)));
     const assign = (t, cnt) => { let placed = 0; for (const k of free) { if (placed >= cnt) break; if (nodes[k].type !== 'road' || nodes[k].adj.some(v => nodes[v].type !== 'road' && nodes[v].type !== 'junction')) continue; nodes[k].type = t; placed++; } };
-    assign('heal', 8); assign('ability', 9); assign('hex', 16); assign('move', 6); assign('gold', 11); assign('rune', 3); assign('wheel', 2);
+    assign('heal', 8); assign('gold', 11); assign('rune', 3); assign('wheel', 2); // Attack, Defence and Movement are roaming Fate squares (see fateTopUp)
     for (const id of ROADTILES) { const nd = nodes[id]; if (nd.realm >= 0 && nd.type === 'road') { const r = Math.random(); if (r < 0.07 && !nd.adj.some(v => nodes[v].type === 'hex')) nd.type = 'hex'; else if (r < 0.45) nd.type = 'danger'; } }
     // timed events: a gate, a waterfall and the volcano, each every 4 rounds
     const onRoad = (rd, f) => { const L = ROADTILES.filter(k => nodes[k].road === rd); return L[Math.min(L.length - 1, Math.floor(L.length * f))]; };
@@ -13593,9 +13594,42 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (o.carry.length && (o.carry.length >= 3 || !N.length || o.banked.length + o.carry.length >= GOAL || (o.carry.length >= 2 && Math.min(...opts.map(k => f.get(k) ?? 99)) > (f.get(BASE) ?? 99)))) return BASE;
       const q = nextQuest(o); if (q != null && (f.get(SHRINE[q]) ?? 99) < 40) return SHRINE[q];
       for (const [k] of g.loot) if (o.carry.length < 3) opts.push(k); let best = BASE, bd = 1e9; for (const k of opts) { const d = f.get(k) ?? 99; if (d < bd) { bd = d; best = k; } } return best; }
+    // ---------- roaming Fate squares: Attack, Defence, Movement ----------
+    g.fate = new Map(); g.fateShow = null;
+    const FATE_K = { atk: ['⚔', '#ff4d5e', 'ATTACK'], def: ['🛡', '#4fb3ff', 'DEFENCE'], mov: ['👟', '#2fd88a', 'MOVEMENT'] };
+    const fateCount = () => Math.min(6, Math.max(2, Math.round(1 + n * 0.5)) + Math.floor((g.round - 1) / 5));
+    function spawnFate(kind) { const occ = new Set(g.ps.map(q => q.node)), lit = [...g.fate.keys()];
+      let pool = ROADTILES.filter(k => nodes[k].type === 'road' && !g.fate.has(k) && !occ.has(k) && !g.loot.has(k) && !nodes[k].ev && !nodes[k].adj.includes(BASE) && !lit.some(f => nodes[f].adj.includes(k)));
+      if (!pool.length) return false;
+      if (g.ps.length > 1 && Math.random() < 0.35) { // catch-up: often light one near whoever is furthest behind
+        const last = g.ps.slice().sort((a, b) => (a.banked.length * 2 + a.carry.length) - (b.banked.length * 2 + b.carry.length))[0], f = field(last.node, null);
+        const near = pool.filter(k => { const d = f.get(k); return d != null && d >= 2 && d <= 8; }); if (near.length) pool = near; }
+      const k = rnd(pool); g.fate.set(k, kind); g.fx.push({ k: 'beam', x: nodes[k].x, y: nodes[k].y, kind, t: 0 }); return true; }
+    function fateTopUp() { for (const kind of ['atk', 'def', 'mov']) { let have = [...g.fate.values()].filter(v => v === kind).length; for (let tries = 0; have < fateCount() && tries < 12; tries++) if (spawnFate(kind)) have++; } }
+    function inRange(o) { const d = new Map([[o.node, 0]]), q = [o.node]; while (q.length) { const u = q.shift(); if (d.get(u) >= 6) continue; for (const v of nodes[u].adj) { if (d.has(v)) continue; d.set(v, d.get(u) + 1); q.push(v); } }
+      return g.ps.filter(p => p !== o && p.node !== BASE && d.has(p.node)).map(p => { p._d = d.get(p.node); return p; }); }
+    function fateLand(o, id, mid) { const kind = g.fate.get(id); g.fate.delete(id); g.fx.push({ k: 'fpop', x: nodes[id].x, y: nodes[id].y, kind, t: 0 });
+      const bad = kind === 'mov' && Math.random() < 0.1, num = kind === 'mov' ? (bad ? 1 + Math.floor(Math.random() * 3) : 1 + Math.floor(Math.random() * 4)) : 0;
+      g.fateShow = { kind, bad, n: num, mid: !!mid }; g.phase = 'fate'; g.phaseT = 2.4; sfx.card(); spawnFate(kind); R(); }
+    function fateResolve(o) { const F = g.fateShow; g.fateShow = null;
+      if (F.mid) { // walked over it: adjust this move, then keep walking
+        if (F.kind === 'mov') { if (!F.bad) { g.left += F.n; float(o, '👟 +' + F.n + ' steps!', '#7dffb0'); log(o.p.name + ' hit a Movement square: +' + F.n + ' steps'); }
+          else { const lost = Math.min(g.left, F.n); g.left -= lost; float(o, '🍌 Tripped! -' + F.n + ' steps', '#ffb4a8'); log(o.p.name + ' tripped and lost ' + F.n + ' steps'); sfx.hit(); } }
+        else giveItem(o, F.kind);
+        g.phase = 'walk'; g.phaseT = 30; g.botT = 0.5;
+        if (g.left <= 0 || stops(o.node, o)) { g.walkQ = []; g.landNext = true; } else if (g.walkQ.length > g.left) g.walkQ.length = g.left;
+        return R(); }
+      if (F.kind === 'mov') {
+        if (!F.bad) { float(o, '👟 +' + F.n + ' spaces!', '#7dffb0'); log(o.p.name + ' hit a Movement square: +' + F.n); g.dice = F.n; g.dice2 = 0; return startWalk(o, F.n); }
+        let k = 0; while (k < F.n && o.hist && o.hist.length) { o.node = o.hist.pop(); k++; } float(o, '🍌 Tripped! Back ' + k, '#ffb4a8'); log(o.p.name + ' tripped and went back ' + k); sfx.hit(); return afterLand(o); }
+      giveItem(o, F.kind); afterLand(o); }
+    function fire(o, q) { if (g.phase !== 'aim' || !g.targets.includes(q)) return; const i = o.items.indexOf('atk'); if (i < 0) { g.phase = 'pre'; return R(); } o.items.splice(i, 1);
+      if (Math.random() < 0.1) { g.fx.push({ k: 'boom', x: o.x, y: o.y, t: 0 }); banner('💥 THE BOMB WENT OFF EARLY!', '#ff8f6b'); log(o.p.name + "'s bomb blew up in their hands"); if (o.node === BASE) float(o, '💥 Singed, but safe in the Kingdom', '#fff'); else hurt(o, 1, 'their own bomb went off early'); }
+      else { g.fx.push({ k: 'bolt', x0: o.x, y0: o.y, x1: q.x, y1: q.y, t: 0 }); g.fx.push({ k: 'boom', x: q.x, y: q.y, t: 0 }); log(o.p.name + ' threw a bomb at ' + q.p.name); hurt(q, 1, 'bombed by ' + o.p.name); }
+      SFX.bonk(); if (g.state === 'end') return; g.phase = 'pre'; g.phaseT = 25; g.botT = 0.9; R(); }
     // ---------- hearts ----------
-    const useShield = o => { const i = o.items.indexOf('shield'); if (i < 0) return false; o.items.splice(i, 1); float(o, '🛡 Blocked!', '#9fd3f0'); SFX.bonk(); return true; };
-    function hurt(o, dmg, why) { if (o.node === BASE) return; if (useShield(o)) return; o.hp -= dmg; o.hurtT = g.t; sfx.hit(); float(o, '-' + dmg + ' ❤', '#ff6b8a'); log(o.p.name + ': ' + why); if (o.hp <= 0) ko(o); }
+    const useShield = o => { if (o.guard > 0) { float(o, '🔰 Guard holds!', '#9fd3f0'); SFX.bonk(); return true; } const i = o.items.indexOf('shield'); if (i < 0) return false; o.items.splice(i, 1); float(o, '🛡 Blocked!', '#9fd3f0'); SFX.bonk(); return true; };
+    function hurt(o, dmg, why) { if (o.node === BASE) return; if (useShield(o)) return; if (o.exposed) { dmg += 1; float(o, '⚠ Exposed!', '#ffb4a8'); } o.hp -= dmg; o.hurtT = g.t; sfx.hit(); float(o, '-' + dmg + ' ❤', '#ff6b8a'); log(o.p.name + ': ' + why); if (o.hp <= 0) ko(o); }
     function ko(o) { const atN = o.node; if (o.carry.length && atN !== BASE) { const pile = g.loot.get(atN) || []; pile.push(...o.carry); g.loot.set(atN, pile); log(o.p.name + ' was knocked out and dropped ' + o.carry.map(RE).join(' ')); } else log(o.p.name + ' was knocked out!');
       o.carry = []; o.hp = 3; o.node = BASE; sfx.ko(); g.fx.push({ k: 'ko', x: o.x, y: o.y, t: 0 }); banner('💫 ' + o.p.name.toUpperCase() + ' IS KNOCKED OUT', '#ff8fa3');
       if (o === cur() && (g.phase === 'walk')) { g.walkQ = []; g.landNext = false; g.left = 0; endTurn(); } }
@@ -13603,23 +13637,27 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     function roundEvents() { for (const ev of EV) { if (evActive(ev)) { banner(ev.e + ' ' + ev.name.toUpperCase() + (ev.k === 'gate' ? ' SLAMS SHUT!' : ev.k === 'falls' ? ' FLOODS THE CROSSING!' : ' ERUPTS!'), ev.k === 'volcano' ? '#ff6a2a' : '#9fe3ff');
         g.fx.push({ k: ev.k === 'volcano' ? 'fire' : 'flash', t: 0 }); if (ev.k === 'volcano') sfx.roar(); else sfx.clank();
         for (const o of g.ps) if (ev.tiles.includes(o.node)) { hurt(o, 1, 'caught by ' + ev.name); if (o.node !== BASE) { const v = nodes[o.node].adj.find(x => !blocked(x)); if (v != null) o.node = v; } } } } }
-    function startTurn() { const o = cur(); if (o.skip) { o.skip = false; log(o.p.name + ' is webbed and misses a turn'); float(o, 'STUCK!', '#cfd2ff'); endTurn(); return; } g.phase = 'pre'; g.phaseT = 25; g.botT = 0.9; R(); }
+    function startTurn() { const o = cur(); if (o.guard > 0) o.guard--; if (o.exposed > 0) o.exposed--; if (o.skip) { o.skip = false; log(o.p.name + ' is webbed and misses a turn'); float(o, 'STUCK!', '#cfd2ff'); endTurn(); return; } g.phase = 'pre'; g.phaseT = 25; g.botT = 0.9; R(); }
     const hireable = o => BR.map((b, i) => i).filter(i => BR[i].troll && BR[i].troll.owner !== o.i && (BR[i].node === o.node || nodes[o.node].adj.includes(BR[i].node)));
     function hire(o, i) { if (g.phase !== 'pre' || !hireable(o).includes(i) || o.coins < 5) return; o.coins -= 5; const old = BR[i].troll.owner; BR[i].troll = { owner: o.i }; sfx.troll(); SFX.pop();
       float(o, '🧌 Troll hired!', TOY.mint); log(o.p.name + (old >= 0 ? ' bribed ' + g.ps[old].p.name + "'s troll over to their side!" : ' hired a troll to guard a bridge')); R(); }
-    function roll(o) { if (g.phase !== 'pre') return; g.dice = 1 + Math.floor(Math.random() * 6); g.dice2 = 1 + Math.floor(Math.random() * 6); g.rollT = 0.8; g.phase = 'rolling'; R(); }
+    function roll(o) { if (g.phase !== 'pre') return; o.hist = []; g.dice = 1 + Math.floor(Math.random() * 6); g.dice2 = 1 + Math.floor(Math.random() * 6); g.rollT = 0.8; g.phase = 'rolling'; R(); }
     function doneRoll() { const o = cur(); let d = Math.max(1, Math.min(o.cap, g.dice + g.dice2 + o.boost - o.minus)); if (o.minus) float(o, '🐌 Slowed: -' + o.minus, '#cfd2ff'); if (o.cap < 99) float(o, '🌫 Fog: max ' + o.cap, '#cfd2ff'); o.boost = 0; o.minus = 0; o.cap = 99; startWalk(o, d); }
     function startWalk(o, s) { g.left = s; g.walkQ = []; g.landNext = false; o.walked = 0; g.phase = 'walk'; g.phaseT = 30; g.botT = 0.5; R(); }
     function stepTo(o, v) { if (g.phase !== 'walk' || g.left <= 0 || g.walkQ.length || g.landNext) return; if (!nodes[o.node].adj.includes(v) || !canStep(o, o.node, v)) return; g.walkQ.push(v); }
     function autoWalk(o, tgt) { if (g.phase !== 'walk' || g.walkQ.length || g.landNext) return; const P = pathFrom(o.node, tgt, o), Q = []; for (const v of P) { if (Q.length >= g.left) break; Q.push(v); if (stops(v, o)) break; } if (o.p.kind === 'bot' && Q.length && Q[Q.length - 1] !== tgt) { for (let j = Q.length - 1; j >= Math.max(0, Q.length - 3); j--) if (nodes[Q[j]].type === 'hex' && !g.ps.some(q => q !== o && q.node === Q[j])) { Q.length = j + 1; o.stopHere = Q[j]; break; } } g.walkQ = Q; if (!Q.length) stopWalk(o, true); }
     function stopWalk(o, force) { if (g.phase !== 'walk' || g.walkQ.length || g.landNext) return; if (!o.walked && !force) return; const c = Math.floor(g.left / 2); if (c > 0) { o.coins += c; sfx.coin(); float(o, '+' + c + ' coin' + (c > 1 ? 's' : '') + ' (cashed out)', TOY.sun); } g.left = 0; g.phase = 'landing'; land(o); }
-    function arrive(o, v) { const from = o.node, ex = expOf(from, v); o.prev = from; o.node = v; o.walked++; g.left--; sfx.step();
+    function arrive(o, v) { const from = o.node, ex = expOf(from, v); o.prev = from; (o.hist = o.hist || []).push(from); o.node = v; o.walked++; g.left--; sfx.step();
       if (ex) { o.coins -= ex.c; sfx.coin(); float(o, ex.e + ' ' + ex.nm + ' -' + ex.c + '🪙', TOY.sun); log(o.p.name + ' took the ' + ex.nm); g.fx.push({ k: 'zap', x: nodes[from].x, y: nodes[from].y, t: 0 }); }
       const nd = nodes[v]; if (nd.type === 'bridge') crossBridge(o, nd.br); if (o.node !== v) return;
+      if (g.fate.has(v)) return fateLand(o, v, true);
       if (v === BASE) bank(o);
       if (nd.type === 'market' && g.left > 0) { const c = Math.floor(g.left / 2); if (c > 0) { o.coins += c; float(o, '🛒 Market stop +' + c + '🪙', TOY.sun); } g.left = 0; }
       if (stops(v, o) || g.left <= 0) { g.walkQ = []; g.landNext = true; return; } R(); }
-    function useItem(o, k) { if (g.phase !== 'pre') return; const i = o.items.indexOf(k); if (i < 0 || k === 'shield') return; if (k === 'potion' && o.hp >= 3) { float(o, 'Already full hearts', '#fff'); return; }
+    function useItem(o, k) { if (g.phase !== 'pre') return; const i = o.items.indexOf(k); if (i < 0 || k === 'shield') return;
+      if (k === 'atk') { const T = inRange(o); if (!T.length) { float(o, 'Nobody within 6 spaces', '#fff'); return R(); } g.targets = T; g.phase = 'aim'; g.phaseT = 14; g.botT = 1.2; R(); return; }
+      if (k === 'def') { o.items.splice(i, 1); if (Math.random() < 0.1) { o.exposed = 1; float(o, '🔩 Rusty guard! Exposed', '#ffb4a8'); banner('🔩 RUSTY GUARD!', '#ffb4a8'); log(o.p.name + "'s guard fell apart"); sfx.hit(); }
+        else { o.guard = 1 + Math.floor(Math.random() * 3); float(o, '🔰 Guarded for ' + o.guard + ' turn' + (o.guard > 1 ? 's' : ''), '#9fd3f0'); log(o.p.name + ' raised a guard (' + o.guard + ')'); sfx.heal(); } R(); return; } if (k === 'potion' && o.hp >= 3) { float(o, 'Already full hearts', '#fff'); return; }
       o.items.splice(i, 1); const [e, nm] = TT_ITEMS[k]; float(o, e + ' ' + nm + '!', TOY.sun); SFX.pop();
       if (k === 'boots') o.boost += 3; if (k === 'bait') o.bait = true; if (k === 'scroll') flip(); if (k === 'potion') { o.hp = Math.min(3, o.hp + 1); sfx.heal(); } R(); }
     function giveItem(o, k) { k = k || rnd(Object.keys(TT_ITEMS)); if (o.items.length >= 3) o.items.shift(); o.items.push(k); float(o, TT_ITEMS[k][0] + ' ' + TT_ITEMS[k][1], TOY.mint); sfx.grab(); log(o.p.name + ' found ' + TT_ITEMS[k][1]); }
@@ -13631,6 +13669,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (dup) { o.coins += dup * 3; float(o, '+' + dup * 3 + ' coins for spares', TOY.sun); } if (nw) { float(o, 'BANKED ON YOUR PLINTH!', TOY.sun); log(o.p.name + ' banked ' + nw + ' relic' + (nw > 1 ? 's' : '') + ' (' + o.banked.length + '/5)'); sfx.bank(); SFX.cheer(); g.fx.push({ k: 'plinth', i: o.i, t: 0 }); } }
     function land(o) { const id = o.node, t = nodes[id];
       if (id === BASE) { bank(o); if (o.hp < 3) { o.hp = 3; sfx.heal(); float(o, '❤ Rested in the Kingdom', '#ff9fb4'); } return afterLand(o); }
+      if (g.fate.has(id)) return fateLand(o, id);
       if (g.loot.has(id) && o.carry.length < 3) { const pile = g.loot.get(id), take = pile.splice(0, 3 - o.carry.length); o.carry.push(...take); if (!pile.length) g.loot.delete(id); sfx.grab(); float(o, take.map(RE).join(' ') + ' Finders keepers!', TOY.mint); log(o.p.name + ' scooped up dropped relics'); }
       if (t.type === 'shrine') { const r = t.realm; if (r === 4 && Math.random() < 0.25) { sfx.roar(); g.fx.push({ k: 'fire', t: 0 }); banner('🐉 THE DRAGON WAKES!', '#ff6a2a'); hurt(o, 2, 'scorched by the dragon'); if (o.node !== id) return endTurn(); }
         if (o.carry.length < 3) { o.carry.push(r); sfx.grab(); const onQ = nextQuest({ ...o, carry: o.carry.slice(0, -1) }) === r; float(o, RE(r) + ' ' + RN(r) + '!' + (onQ ? ' +3🪙 quest bonus' : ''), TOY.sun); if (onQ) o.coins += 3;
@@ -13679,7 +13718,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         for (let k = 0; k < 6; k++) tone(700, 1100, 0.18, 'square', 0.05, k * 0.2); } }
     function checkEnd() { const w = g.ps.find(q => q.banked.length >= GOAL); if (w) { finish(w); return true; } return false; }
     function endTurn() { const o = cur(); o.bait = false; g.phase = 'pause'; g.phaseT = 0.8; g.walkQ = []; g.card = null; R(); }
-    function nextPlayer() { g.turnNo++; g.turn = (g.turn + 1) % g.ps.length; if (g.turn === 0) { g.round++; if (g.round > MAXR) return finish(null); roundEvents(); if (g.round === MAXR) banner('FINAL ROUND! MOST RELICS WINS', TOY.coral); } startTurn(); }
+    function nextPlayer() { g.turnNo++; g.turn = (g.turn + 1) % g.ps.length; if (g.turn === 0) { g.round++; roundEvents(); if (g.round > 1 && (g.round - 1) % 5 === 0) banner('✨ MORE FATE SQUARES LIGHT UP', '#ffd76a'); fateTopUp(); } startTurn(); }
     function finish(w) { if (g.state === 'end') return; g.phase = 'over'; g.state = 'end'; g.endT = 0; g.winner = w || g.ps.slice().sort((a, b) => b.banked.length - a.banked.length || b.carry.length - a.carry.length || b.coins - a.coins)[0]; SFX.win(); SFX.cheer(); R(); }
     // ---------- phone ----------
     const ARROWS = ['➡', '↘', '⬇', '↙', '⬅', '↖', '⬆', '↗'], arrowFor = (a, b) => ARROWS[((Math.round(Math.atan2(nodes[b].y - nodes[a].y, nodes[b].x - nodes[a].x) / (Math.PI / 4)) % 8) + 8) % 8];
@@ -13691,7 +13730,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       else if (v.startsWith('go:')) stepTo(o, +v.slice(3)); else if (v.startsWith('auto:')) autoWalk(o, +v.slice(5)); else if (v === 'stop') stopWalk(o);
       else if (v === 'gust') { if (g.phase === 'gust') { const d = 1 + Math.floor(Math.random() * 6); g.dice = d; g.dice2 = 0; float(o, 'Move again: ' + d, '#9fe3ff'); startWalk(o, d); } } else if (v === 'nogust' && g.phase === 'gust') afterLand(o);
       else if (v.startsWith('buy:') && g.phase === 'shop') { const k = v.slice(4), pr = TT_SHOP[k]; if (pr != null && o.coins >= pr) { o.coins -= pr; giveItem(o, k); log(o.p.name + ' bought ' + TT_ITEMS[k][1] + ' at the Goblin Market'); R(); } } else if (v === 'leaveshop' && g.phase === 'shop') afterLand(o);
-      else if (v.startsWith('hex:')) hex(o, g.ps[+v.slice(4)]); else if (v.startsWith('duel:')) duel(o, g.ps[+v.slice(5)]); else if (v === 'noduel' && g.phase === 'duelask') endTurn();
+      else if (v.startsWith('aim:')) fire(o, g.ps[+v.slice(4)]); else if (v === 'noaim' && g.phase === 'aim') { g.phase = 'pre'; g.phaseT = 25; R(); } else if (v.startsWith('hex:')) hex(o, g.ps[+v.slice(4)]); else if (v.startsWith('duel:')) duel(o, g.ps[+v.slice(5)]); else if (v === 'noduel' && g.phase === 'duelask') endTurn();
       else if (v === 'flip' && g.phase === 'switch') { flip(); afterLand(o); } else if (v === 'leave' && g.phase === 'switch') afterLand(o); else if (v === 'spin') spinWheel(o); };
     const hearts = o => '❤'.repeat(Math.max(0, o.hp)) + '🖤'.repeat(Math.max(0, 3 - o.hp));
     const questRow = o => `<div style="margin:4px 0;display:flex;justify-content:center;align-items:center;gap:2px">${o.quest.map((r, k) => { const rm = TT_REALMS[r], b = o.banked.includes(r), c = o.carry.includes(r), nx = nextQuest(o) === r; return `${k ? '<span style="opacity:.4">›</span>' : ''}<span style="display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;font-size:22px;background:${b ? rm.col : c ? '#fff6d6' : '#eef1fb'};border:2.5px ${b ? 'solid #1b1f5e' : nx ? 'solid #e8913a' : c ? 'dashed #e8913a' : 'dashed #b6bde0'};${b || c || nx ? '' : 'filter:grayscale(1);opacity:.5'}">${rm.e}</span>`; }).join('')}</div>`;
@@ -13699,7 +13738,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     const ICON = k => { const nd = nodes[k]; return ({ shrine: nd.realm >= 0 ? TT_REALMS[nd.realm].e : '', gold: '💰', ability: '✨', hex: '🃏', heal: '❤', move: '🌀', wheel: '🎡', rune: '⚡', danger: nd.realm >= 0 ? TT_REALMS[nd.realm].dz[0] : '' })[nd.type] || ''; };
     const sqName = k => { const nd = nodes[k]; return nd.type === 'shrine' ? TT_REALMS[nd.realm].e + ' ' + RN(nd.realm) + ' shrine' : nd.type === 'danger' ? TT_REALMS[nd.realm].dz[0] + ' Danger' : NAME[nd.type] || 'Path'; };
     g.panel = p => { const o = g.ps.find(x => x.p === p); if (!o) return '<b>👀 Watching</b>';
-      const top = `<div style="font-size:15px">${hearts(o)} · 🪙${o.coins} · 🏛 ${o.banked.length}/5${o.carry.length ? ' · 🎒 ' + o.carry.map(RE).join(' ') : ''}${o.items.length ? ' · ' + o.items.map(k => TT_ITEMS[k][0]).join('') : ''}</div>`;
+      const top = `<div style="font-size:15px">${hearts(o)} · 🪙${o.coins} · 🏛 ${o.banked.length}/5${o.carry.length ? ' · 🎒 ' + o.carry.map(RE).join(' ') : ''}${o.items.length ? ' · ' + o.items.map(k => TT_ITEMS[k][0]).join('') : ''}${o.guard ? ' · 🔰' + o.guard : ''}${o.exposed ? ' · ⚠ exposed' : ''}</div>`;
       const head = top + `<div class="small" style="opacity:1">Your secret quest</div>${questRow(o)}`;
       if (g.state === 'end') return head + `<b>${g.winner === o ? '🏆 All five relics on your plinth. You rule the realm!' : esc(g.winner.p.name) + ' rules the realm'}</b>`;
       if (g.phase === 'hex' && g.card && o !== cur()) return head + `<b>${esc(cur().p.name)} drew ${g.card.c[1]}…</b><div class="small">${g.card.c[2]}</div>`;
@@ -13711,6 +13750,8 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         const cash = Math.floor(g.left / 2);
         return top + `<b>👣 ${g.left} step${g.left === 1 ? '' : 's'} left</b><div class="small" style="opacity:1">On: ${sqName(o.node)}</div>${opts}<button class="pbtn big" style="margin-top:6px${!o.walked || busy ? ';opacity:.35' : ''}" ${!o.walked || busy ? 'disabled' : ''} data-c="pp" data-v="stop">✋ Stop here${cash ? ' · cash out +' + cash + '🪙' : ''}</button>`
           + `<div class="small" style="opacity:1">Auto-walk toward:</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${q.slice(0, 4).map(([k, l]) => `<button class="pbtn" style="flex:1 1 45%;margin:0" ${busy ? 'disabled' : ''} data-c="pp" data-v="auto:${k}">${l}</button>`).join('')}</div>`; }
+      if (g.phase === 'aim') return head + '<b>💣 Throw your bomb at…</b><div class="small" style="opacity:1">Anyone within 6 spaces. 10% chance it goes off in your hands!</div>' + g.targets.map(q => `<button class="pbtn big go" data-c="pp" data-v="aim:${q.i}">${esc(q.p.name)} · ${hearts(q)} · ${q._d} away${q.carry.length ? ' · 🎒' + q.carry.map(RE).join('') : ''}${q.guard ? ' · 🔰' : ''}</button>`).join('') + '<button class="pbtn big" data-c="pp" data-v="noaim">Keep it for later</button>';
+      if (g.phase === 'fate') return head + '<b>✨ Fate square!</b><div class="small">Watch the TV…</div>';
       if (g.phase === 'shop') return head + '<b>🛒 Goblin Market</b><div class="small" style="opacity:1">Spend coins on items (you can hold 3).</div>' + Object.entries(TT_SHOP).map(([k, pr]) => `<button class="pbtn" ${o.coins < pr ? 'disabled style="opacity:.45"' : ''} data-c="pp" data-v="buy:${k}">${TT_ITEMS[k][0]} ${TT_ITEMS[k][1]} · ${pr}🪙<br><span style="font-size:12px">${TT_ITEMS[k][2]}</span></button>`).join('') + '<button class="pbtn big go" data-c="pp" data-v="leaveshop">Done shopping</button>';
       if (g.phase === 'gust') return head + '<b>🌀 Tailwind!</b><div class="small" style="opacity:1">Roll one die and move again?</div><button class="pbtn big go" data-c="pp" data-v="gust">🎲 Move again</button><button class="pbtn big" data-c="pp" data-v="nogust">Stay here</button>';
       if (g.phase === 'hex') return head + `<b>${g.card.c[1]}</b><div class="small" style="opacity:1">${g.card.c[2]}</div>` + g.targets.map(q => `<button class="pbtn big go" data-c="pp" data-v="hex:${q.i}">${esc(q.p.name)} · ${hearts(q)} · 🪙${q.coins}${q.carry.length ? ' · 🎒' + q.carry.map(RE).join('') : ''}</button>`).join('');
@@ -13724,16 +13765,20 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     g.bot = () => {};
     // ---------- bots ----------
     function botAct(o) {
-      if (g.phase === 'pre') { const H = hireable(o); if (H.length && o.coins >= 8) return hire(o, H[0]); if (o.items.includes('potion') && o.hp <= 1) return useItem(o, 'potion');
+      if (g.phase === 'pre') { if (o.items.includes('atk')) { const T = inRange(o).sort((a, b) => (b.carry.length * 2 + b.banked.length) - (a.carry.length * 2 + a.banked.length)); if (T.length && (T[0].carry.length || T[0].banked.length >= o.banked.length || o.items.length >= 3)) return useItem(o, 'atk'); }
+        if (o.items.includes('def') && !o.guard && (o.carry.length || o.hp <= 1)) return useItem(o, 'def');
+        const H = hireable(o); if (H.length && o.coins >= 8) return hire(o, H[0]); if (o.items.includes('potion') && o.hp <= 1) return useItem(o, 'potion');
         const k = o.items.find(k => k === 'boots' || (k === 'bait' && o.coins < 3) || (k === 'scroll' && Math.random() < 0.3)); if (k) useItem(o, k); else roll(o); return; }
       if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) { if (o.walked && g.left > 0 && (o.node === targetFor(o) || o.stopHere === o.node)) { o.stopHere = -1; return stopWalk(o); } autoWalk(o, targetFor(o)); } return; }
       if (g.phase === 'gust') return g.onPick(o.p, 'gust');
+      if (g.phase === 'aim') { const T = g.targets.slice().sort((a, b) => (b.carry.length * 2 + b.banked.length) - (a.carry.length * 2 + a.banked.length) || a.hp - b.hp); return fire(o, T[0]); }
       if (g.phase === 'hex') { const c = g.card.c[0], T = g.targets.slice().sort((a, b) => b.banked.length + b.carry.length - a.banked.length - a.carry.length || b.coins - a.coins); return hex(o, c === 'swap' ? T.find(q => q.carry.length || q.banked.length > o.banked.length) || T[0] : T[0]); }
       if (g.phase === 'duelask') { const q = g.targets.find(q => q.carry.length) || g.targets[0]; return Math.random() < 0.7 ? duel(o, q) : endTurn(); }
       if (g.phase === 'switch') { if (Math.random() < 0.5) flip(); afterLand(o); return; }
       if (g.phase === 'shop') { const k = o.items.length >= 3 ? null : !o.items.includes('shield') && o.coins >= 5 ? 'shield' : o.hp < 3 && o.coins >= 3 ? 'potion' : !o.items.includes('boots') && o.coins >= 6 ? 'boots' : null; if (k && !o.boughtNow) { o.boughtNow = 1; return g.onPick(o.p, 'buy:' + k); } o.boughtNow = 0; return afterLand(o); }
       if (g.phase === 'spin') spinWheel(o); }
-    function timeout(o) { if (g.phase === 'pre') roll(o); else if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) { if (o.walked) stopWalk(o); else autoWalk(o, targetFor(o)); } } else if (g.phase === 'gust' || g.phase === 'switch' || g.phase === 'shop') afterLand(o); else if (g.phase === 'hex') hex(o, g.targets[0]); else if (g.phase === 'duelask') endTurn(); else if (g.phase === 'spin') spinWheel(o); }
+    function timeout(o) { if (g.phase === 'pre') roll(o); else if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) { if (o.walked) stopWalk(o); else autoWalk(o, targetFor(o)); } } else if (g.phase === 'gust' || g.phase === 'switch' || g.phase === 'shop') afterLand(o); else if (g.phase === 'hex') hex(o, g.targets[0]); else if (g.phase === 'aim') { g.phase = 'pre'; g.phaseT = 25; R(); } else if (g.phase === 'duelask') endTurn(); else if (g.phase === 'spin') spinWheel(o); }
+    fateTopUp();
     // ---------- update ----------
     const restPos = o => { const nd = nodes[o.node]; if (o.node === BASE) { const a = -Math.PI / 2 + o.i / n * TAU, r = n > 4 ? 1 : 0.7; return [nd.x + Math.cos(a) * 20 * KS * r, nd.y + 3 * KS + Math.sin(a) * 9 * KS * r]; } const here = g.ps.filter(q => q.node === o.node), k = here.indexOf(o), m = here.length; return [nd.x + (m > 1 ? (k - (m - 1) / 2) * 13 : 0), nd.y + (m > 1 ? ((k % 2) - 0.5) * 6 : 0)]; };
     g.update = dt => { g.t += dt; { const C0 = cur(), follow = host.ttCam !== false && g.phase === 'walk' && g.state === 'turn', tz = follow ? 1.45 : 1; g.cam.z += (tz - g.cam.z) * Math.min(1, dt * 2.5); const hw = W / 2 / g.cam.z, hh = H / 2 / g.cam.z, tx = Math.max(hw, Math.min(W - hw, follow ? C0.x : W / 2)), ty = Math.max(hh, Math.min(H - hh, follow ? C0.y : H / 2)); g.cam.x += (tx - g.cam.x) * Math.min(1, dt * 3); g.cam.y += (ty - g.cam.y) * Math.min(1, dt * 3); } for (let i = g.fx.length - 1; i >= 0; i--) { g.fx[i].t += dt; if (g.fx[i].t > (g.fx[i].k === 'jack' || g.fx[i].k === 'fire' ? 3 : 2.4)) g.fx.splice(i, 1); }
@@ -13751,6 +13796,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         const fr = (((-w.rot) % TAU) + TAU) % TAU / TAU; let seg = 0; for (let i = 0; i < w.st.length; i++) if (fr >= w.st[i]) seg = i; if (seg !== w.last) { w.last = seg; sfx.tick(); }
         if (u >= 1) { w.resT += dt; if (!w.applied) { w.applied = true; const kind = TT_WHEEL[w.k][0]; w.label = kind === 'jackpot' ? '🏆 JACKPOT 🏆' : TT_WHEEL[w.k][1]; if (kind === 'card') { w.show = 0; return drawCard(o); } if (kind !== 'jackpot') tone(880, 1320, 0.2, 'triangle', 0.06); wheelResult(o, kind); R(); }
           if (w.resT > 1.6) { w.show = 0; if (checkEnd()) return; afterLand(o); } } return; }
+      if (g.phase === 'fate') { g.phaseT -= dt; if (g.phaseT <= 0) fateResolve(o); return; }
       if (g.phase === 'pause') { g.phaseT -= dt; if (g.phaseT <= 0) nextPlayer(); return; }
       if (g.phase === 'landing') return;
       if (o.p.kind === 'bot') { g.botT -= dt; if (g.botT <= 0) { g.botT = 0.85; botAct(o); } return; }
@@ -13845,6 +13891,10 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       for (const ev of EV) { const act = evActive(ev), inN = evIn(ev); for (const t of ev.tiles) { if (t == null) continue; const nd = nodes[t];
           if (act) { if (nd.poly) { polyPath(nd.poly); ctx.save(); ctx.globalAlpha = 0.6 + pulse * 0.3; ctx.fillStyle = ev.k === 'volcano' ? '#ff5a1f' : ev.k === 'falls' ? '#3fa9ff' : '#8a8f9e'; ctx.fill(); ctx.restore(); } emo(ev.e, nd.x, nd.y - 2 + Math.sin(g.t * 8) * 2, 22); }
           else if (inN === 1) { ctx.save(); ctx.globalAlpha = 0.35 + pulse * 0.4; ctx.strokeStyle = '#ff3b4e'; ctx.lineWidth = 3; if (nd.poly) { polyPath(nd.poly); ctx.stroke(); } ctx.restore(); } } }
+      // roaming Fate squares
+      for (const [k, kind] of g.fate) { const nd = nodes[k], F = FATE_K[kind], pu = 0.5 + Math.sin(g.t * 4 + nd.x * 0.05) * 0.5; ctx.save();
+        const gl = ctx.createRadialGradient(nd.x, nd.y, 2, nd.x, nd.y, 34); gl.addColorStop(0, F[1]); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.5 + pu * 0.45; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(nd.x, nd.y, 34, 0, TAU); ctx.fill();
+        ctx.globalAlpha = 1; ctx.fillStyle = F[1]; ctx.beginPath(); ctx.arc(nd.x, nd.y, 14 + pu * 1.5, 0, TAU); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); emo(F[0], nd.x, nd.y + 0.5 - pu * 1.5, 16); }
       // where the walker can still reach
       if (g.phase === 'walk' && g.state === 'turn' && !g.walkQ.length && !g.landNext) { const f = field(C.node, C); for (const id of ROADTILES) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; ctx.save(); ctx.globalAlpha = 0.16 + (d === 1 ? pulse * 0.4 : 0.06); ctx.fillStyle = C.p.color; polyPath(nodes[id].poly); ctx.fill(); ctx.restore(); }
         for (const [k, id] of Object.entries(JN)) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; const nd = nodes[id]; ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = C.p.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.rad + 3, 0, TAU); ctx.stroke(); ctx.restore(); } }
@@ -13861,6 +13911,8 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         if (f.k === 'emo') { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.4); emo(f.e, f.x + Math.sin(f.t * 20) * 6, f.y - 20, 36 + f.t * 10); ctx.restore(); }
         if (f.k === 'boom') for (let k = 0; k < 10; k++) { const an = k / 10 * TAU, d = f.t * 60; ctx.fillStyle = 'rgba(255,' + (150 + k * 8) + ',60,' + Math.max(0, 1 - f.t) + ')'; ctx.beginPath(); ctx.arc(f.x + Math.cos(an) * d, f.y + Math.sin(an) * d * 0.7, 5, 0, TAU); ctx.fill(); }
         if (f.k === 'bolt' && f.t < 0.6) { ctx.save(); ctx.globalAlpha = 1 - f.t / 0.6; ctx.strokeStyle = '#d68cff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(f.x0, f.y0 - 20); for (let s = 1; s <= 6; s++) { const u = s / 6; ctx.lineTo(f.x0 + (f.x1 - f.x0) * u + (s < 6 ? (Math.random() - 0.5) * 24 : 0), f.y0 - 20 + (f.y1 - f.y0) * u + (s < 6 ? (Math.random() - 0.5) * 24 : 0)); } ctx.stroke(); ctx.restore(); }
+        if (f.k === 'beam' && f.t < 1.4) { const a = f.t < 0.3 ? f.t / 0.3 : Math.max(0, 1 - (f.t - 0.3) / 1.1), col = FATE_K[f.kind][1]; ctx.save(); ctx.globalAlpha = a * 0.85; const lg = ctx.createLinearGradient(0, f.y - 240, 0, f.y); lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(1, col); ctx.fillStyle = lg; ctx.fillRect(f.x - 8, f.y - 240, 16, 240); ctx.globalAlpha = a; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 10 + f.t * 30, 0, TAU); ctx.stroke(); ctx.restore(); }
+        if (f.k === 'fpop' && f.t < 0.8) { ctx.save(); ctx.globalAlpha = 1 - f.t / 0.8; ctx.strokeStyle = FATE_K[f.kind][1]; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, 12 + f.t * 60, 0, TAU); ctx.stroke(); ctx.restore(); }
         if (f.k === 'ko') { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t / 1.8); emo('💫', f.x, f.y - 30 - f.t * 20, 40); ctx.restore(); }
         if (f.k === 'zap') { ctx.save(); ctx.globalAlpha = Math.max(0, 1 - f.t); ctx.strokeStyle = '#ffe680'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(f.x, f.y, 10 + f.t * 60, 0, TAU); ctx.stroke(); ctx.restore(); }
         if (f.k === 'flash') { ctx.save(); ctx.globalAlpha = Math.max(0, 0.3 - f.t * 0.15); ctx.fillStyle = '#bfe6ff'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
@@ -13871,8 +13923,8 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       g.ps.forEach((o, k) => { const left = k < half, j = left ? k : k - half, x = left ? 560 - (j + 1) * cw : 720 + j * cw; card(o, x + 3, 654, cw - 6); });
       // HUD
       if (g.state === 'turn') { rr(10, 8, 280, 86, 18); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = TOY.navy; ctx.stroke(); drawAvatar(44, 42, 20, C.p, { happy: true }); toyText(C.p.name, 74, 32, 19, TOY.navy, 'left', null);
-        const ph = { pre: 'Getting ready', rolling: 'Rolling…', walk: '👣 ' + g.left + ' steps left', gust: 'Tailwind!', hex: 'Picking a victim…', cardshow: 'Drew a card', duelask: 'Duel?', duel: '⚔ Duel!', switch: 'At the Rune Stone', spin: 'Wheel of Fate!', spinning: 'Spinning…' }[g.phase] || '';
-        toyText(ph, 74, 56, 14, '#55608f', 'left', null); toyText('Round ' + g.round + ' of ' + MAXR, 74, 78, 12, '#8a92b8', 'left', null);
+        const ph = { pre: 'Getting ready', rolling: 'Rolling…', walk: '👣 ' + g.left + ' steps left', gust: 'Tailwind!', hex: 'Picking a victim…', aim: '💣 Aiming a bomb…', fate: '✨ Fate square!', cardshow: 'Drew a card', duelask: 'Duel?', duel: '⚔ Duel!', switch: 'At the Rune Stone', spin: 'Wheel of Fate!', spinning: 'Spinning…' }[g.phase] || '';
+        toyText(ph, 74, 56, 14, '#55608f', 'left', null); toyText('Round ' + g.round, 74, 78, 12, '#8a92b8', 'left', null);
         const rolling = g.phase === 'rolling'; die(g.dice2 ? 220 : 248, 50, rolling ? 1 + Math.floor(Math.random() * 6) : g.dice, 38, rolling ? Math.random() * 0.6 - 0.3 : -0.06); if (g.dice2) die(264, 50, rolling ? 1 + Math.floor(Math.random() * 6) : g.dice2, 38, 0.1); }
       // event countdowns
       EV.forEach((ev, k) => { const inN = evIn(ev), act = evActive(ev), txt = ev.e + ' ' + (act ? 'NOW!' : inN === 1 ? 'next round' : 'in ' + inN); ctx.save(); dfont(12); const w = ctx.measureText(txt).width + 18; rr(12, 100 + k * 24, w, 20, 10); ctx.fillStyle = act ? '#ff3b4e' : inN === 1 ? '#ff9a3c' : 'rgba(20,24,50,.6)'; ctx.fill(); ctx.restore(); toyText(txt, 21, 110 + k * 24, 12, '#fff', 'left', null); });
@@ -13888,6 +13940,12 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         if (f.k === 'flash') { ctx.save(); ctx.globalAlpha = Math.max(0, 0.3 - f.t * 0.15); ctx.fillStyle = '#bfe6ff'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
         if (f.k === 'fire') { ctx.save(); ctx.globalAlpha = Math.max(0, 0.45 - f.t * 0.15); const fg = ctx.createRadialGradient(TT_REALMS[4].x, TT_REALMS[4].y, 20, TT_REALMS[4].x, TT_REALMS[4].y, 900); fg.addColorStop(0, '#ffdd55'); fg.addColorStop(0.4, '#ff6a2a'); fg.addColorStop(1, 'rgba(120,0,0,0)'); ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H); ctx.restore(); }
         if (f.k === 'jack') { ctx.save(); ctx.globalAlpha = Math.max(0, 0.35 - f.t * 0.1) * (Math.floor(f.t * 8) % 2); ctx.fillStyle = Math.floor(f.t * 4) % 2 ? '#ff2d55' : '#ffd23f'; ctx.fillRect(0, 0, W, H); ctx.restore(); } }
+      // Fate square reveal
+      if (g.fateShow && g.phase === 'fate') { const F = g.fateShow, K = FATE_K[F.kind], tt = 2.4 - g.phaseT, k = Math.min(1, tt * 4), sc = 0.6 + 0.4 * (1 - Math.pow(1 - k, 3)), x0 = 640, y0 = 330;
+        const msg = F.kind === 'mov' ? (F.bad ? ['🍌 Tripped!', (F.mid ? 'Lose ' : 'Back ') + F.n + (F.mid ? ' step' : ' space') + (F.n > 1 ? 's' : '')] : ['👟 Dash!', '+' + F.n + ' extra ' + (F.mid ? 'step' : 'space') + (F.n > 1 ? 's' : '')]) : F.kind === 'atk' ? ['💣 A Bomb!', 'Into your hand. Throw it within 6 spaces'] : ['🔰 A Guard!', 'Into your hand. Shields you 1–3 turns'];
+        ctx.save(); ctx.translate(x0, y0); ctx.scale(sc, sc); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-170 + 6, -100 + 8, 340, 200, 22); ctx.fill();
+        rr(-170, -100, 340, 200, 22); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = F.bad ? '#ff8f6b' : K[1]; ctx.stroke(); rr(-158, -88, 316, 46, 14); ctx.fillStyle = F.bad ? '#ff8f6b' : K[1]; ctx.fill();
+        toyText(K[2] + (F.bad ? ' · BACKFIRE' : ''), 0, -65, 22, '#fff', 'center', TOY.navy); headline(msg[0], 0, -6, 40, '#ffffff', F.bad ? '#ff8f6b' : K[1]); toyText(msg[1], 0, 52, 17, TOY.navy, 'center', null); ctx.restore(); }
       // hindrance card on screen
       if (g.card && (g.phase === 'hex' || g.phase === 'cardshow')) { const c = g.card.c, k = Math.min(1, (g.t - g.card.t) * 4), x0 = 640, y0 = 330; ctx.save(); ctx.translate(x0, y0); ctx.scale(k, k); ctx.rotate(-0.04); ctx.fillStyle = 'rgba(0,0,0,.35)'; rr(-150 + 6, -95 + 8, 300, 190, 18); ctx.fill();
         rr(-150, -95, 300, 190, 18); ctx.fillStyle = '#fff8e8'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#7a2a3a'; ctx.stroke(); rr(-140, -85, 280, 50, 12); ctx.fillStyle = '#e8384f'; ctx.fill();
