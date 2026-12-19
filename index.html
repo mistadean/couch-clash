@@ -6415,7 +6415,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script src="tv/lobby.js?v=qr1"></script>
+<script src="tv/lobby.js?v=qr2"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -6484,7 +6484,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
 const params = new URLSearchParams(location.search);
 const APP = !!window.SH_APP; // Shithead phone app: this phone is the table and the controller
-const urlCode = (params.get('join') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+const urlCode = (params.get('join') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
 
 
 /* =====================================================================
@@ -6683,7 +6683,9 @@ function appFit(force, zoomNow) {
 }
 
 /* ---------- networking (host) ---------- */
-function genCode() { let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
+function genCode() {
+  if (!APP) return String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+  let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
 function startHostNet(tries = 0) {
   if (!window.Peer) { host.net.status = 'off'; host.net.err = 'Networking library missing'; return; }
   const code = genCode();
@@ -13931,12 +13933,13 @@ function startController(code) {
   phoneGuards();
   $('#menu').classList.add('hidden'); $('#pad').classList.remove('hidden');
   ctl.pid = lsGet('cc_pid') || ('p' + Math.random().toString(36).slice(2, 10)); lsSet('cc_pid', ctl.pid);
+  if (!APP && !/^[A-Z]/.test(code)) $('#codeIn').inputMode = 'numeric';
   $('#codeIn').value = code || lsGet('cc_code') || '';
   $('#nameIn').value = lsGet('cc_name') || '';
-  $('#codeIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); });
+  $('#codeIn').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
   $('#joinGo').onclick = () => {
     const c = $('#codeIn').value.trim().toUpperCase(), n = cleanName($('#nameIn').value);
-    if (c.length !== 4) { $('#joinErr').textContent = 'Enter the 4-letter room code from the TV.'; return; }
+    if (!/^(?:[0-9]{4}|[A-Z]{4})$/.test(c)) { $('#joinErr').textContent = 'Enter the four digits or letters shown by the host.'; return; }
     if (!n) { $('#joinErr').textContent = 'Pick a name (up to 10 letters).'; return; }
     lsSet('cc_name', n); lsSet('cc_code', c);
     ctl.code = c; ctl.name = n; ctlConnect();
