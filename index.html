@@ -13501,8 +13501,8 @@ const TT_WHEEL = [['gold', '💰 +5 coins', 5, '#ffc61a'], ['item', '🎁 Free i
 const TT_SHOP = { shield: 4, potion: 3, boots: 3, bait: 2, scroll: 3 };
 const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPhones: 1, botsOk: true, panelGame: true, introT: 13,
   rules: [['#ffd23f', 'Bank 5 relics on your plinth (4 with 5+ players). No turn limit: first to bank them all wins.'], ['#b48cff', 'Your secret quest card gives you an order. Follow it for bonus coins.'],
-    ['#4caf50', 'Roll two dice and walk the winding roads. Stop early and cash unused steps into coins.'], ['#ffc61a', 'Spend coins on shortcuts: the Goblin Tunnel, the Ferry and the Eagle. Or take the long road free.'],
-    ['#ff6b8a', '3 hearts. Monsters, trolls, eruptions and rivals hurt. Lose them all and you drop your relics.'], ['#e8384f', 'Walk over glowing Fate squares: ⚔ Attack or 🛡 Defence card, or 👟 extra steps. 10% backfire!']],
+    ['#4caf50', 'Roll two dice, then pick where you land: one choice per road, shown on your phone. Pay 2 coins to go 1 step more or less.'], ['#ffc61a', 'Spend coins on shortcuts: the Goblin Tunnel, the Ferry and the Eagle. Or take the long road free.'],
+    ['#ff6b8a', '3 hearts. Monsters, trolls, eruptions and rivals hurt. Lose them all and you drop your relics.'], ['#e8384f', 'Land on glowing Fate squares: ⚔ Attack or 🛡 Defence card, or 👟 extra steps. 10% backfire!']],
   how: 'Walk winding roads out from the Kingdom to five realms. Grab glowing Fate squares, bomb your rivals, hire trolls to tax their bridges, and be first to bank all five relics on your plinth.',
   create(players) {
     const n = players.length, TAU = Math.PI * 2, HW = 11, TL = 31, MAXR = host.ttCap || (n <= 4 ? 20 : n <= 6 ? 17 : 14), GOAL = host.ttGoal || (n <= 4 ? 5 : 4);
@@ -13600,7 +13600,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     function field(src, o) { const dist = new Map([[src, 0]]), q = [src]; while (q.length) { const u = q.shift(); for (const v of nodes[u].adj) { if (dist.has(v) || blocked(v) || (expOf(u, v) && (!o || o.coins < expOf(u, v).c))) continue; dist.set(v, dist.get(u) + 1); q.push(v); } } return dist; }
     function pathFrom(a, b, o) { const par = new Map([[a, -1]]), q = [a]; while (q.length) { const u = q.shift(); if (u === b) break; for (const v of nodes[u].adj) { if (par.has(v) || !canStep(o, u, v)) continue; par.set(v, u); q.push(v); } }
       if (!par.has(b)) return []; const P = []; let c = b; while (c !== a) { P.unshift(c); c = par.get(c); } return P; }
-    const stops = (u, o) => u === BASE || (g.loot.has(u) && o.carry.length < 3);
+    const stops = (u, o) => u === BASE || (g.loot.has(u) && o.carry.length < 3) || (nodes[u].type === 'shrine' && need(o).includes(nodes[u].realm));
     function targetFor(o) { const f = field(o.node, o);
       if (o.hp <= 1) { const h = nodes.map((nd, k) => k).filter(k => nodes[k].type === 'heal').sort((a, b) => (f.get(a) ?? 99) - (f.get(b) ?? 99))[0]; if (h != null && (f.get(h) ?? 99) < (f.get(BASE) ?? 99)) return h; return BASE; }
       const N = need(o), opts = N.map(r => SHRINE[r]);
@@ -13608,6 +13608,28 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (o.carry.length && (o.carry.length >= 3 || !N.length || o.banked.length + o.carry.length >= GOAL || (o.carry.length >= 2 && Math.min(...opts.map(k => f.get(k) ?? 99)) > (f.get(BASE) ?? 99)))) return BASE;
       const q = nextQuest(o); if (q != null && (f.get(SHRINE[q]) ?? 99) < 40) return SHRINE[q];
       for (const [k] of g.loot) if (o.carry.length < 3) opts.push(k); let best = BASE, bd = 1e9; for (const k of opts) { const d = f.get(k) ?? 99; if (d < bd) { bd = d; best = k; } } return best; }
+    // ---------- pick-your-landing movement: one card per road ----------
+    function followRoad(o, first, steps) { // walk along the road through `first`, taking the straightest way on at crossroads
+      const path = []; let prev = o.node, u = first, left = steps, note = '';
+      while (true) { path.push(u); left--; const nd = nodes[u];
+        if (stops(u, o)) { if (left > 0) note = u === BASE ? 'stops at the Kingdom' : nd.type === 'shrine' ? 'stops at the shrine' : 'stops for the relics'; break; }
+        if (nd.type === 'market' && left > 0) { note = 'stops at the market +' + Math.floor(left / 2) + '🪙'; break; }
+        if (left <= 0) break;
+        const dx = nd.x - nodes[prev].x, dy = nd.y - nodes[prev].y, dl = Math.hypot(dx, dy) || 1; let best = -1, bs = -9;
+        for (const w of nd.adj) { if (w === prev || expOf(u, w) || !canStep(o, u, w)) continue; const ex = nodes[w].x - nd.x, ey = nodes[w].y - nd.y, sc = (dx * ex + dy * ey) / (dl * (Math.hypot(ex, ey) || 1)); if (sc > bs) { bs = sc; best = w; } }
+        if (best < 0) { note = 'dead end'; break; } prev = u; u = best; }
+      return { path, note }; }
+    function makePlans(o) { const st = Math.max(1, g.left + (o.walked ? 0 : g.nudge || 0)), out = [];
+      for (const v of nodes[o.node].adj) { if (!canStep(o, o.node, v)) continue; const ex = expOf(o.node, v), r = ex ? { path: [v], note: '' } : followRoad(o, v, st);
+        const tolls = r.path.filter(w => nodes[w].type === 'bridge' && BR[nodes[w].br].troll && BR[nodes[w].br].troll.owner !== o.i).length;
+        out.push({ first: v, path: r.path, land: r.path[r.path.length - 1], note: r.note, ex, tolls, steps: r.path.length }); }
+      return out; }
+    function choosePlan(o, i) { if (g.phase !== 'walk' || g.walkQ.length || g.landNext) return; const P = makePlans(o)[i]; if (!P) return;
+      if (g.nudge && !o.walked) { if (o.coins < 2) return; o.coins -= 2; g.left = Math.max(1, g.left + g.nudge); float(o, (g.nudge > 0 ? '+1' : '−1') + ' step · −2🪙', TOY.sun); }
+      g.nudge = 0; g.walkQ = P.path.slice(); R(); }
+    function bestPlan(o) { const P = makePlans(o); if (!P.length) return -1; const tgt = targetFor(o), f = field(tgt, o); let bi = 0, bs = -1e9;
+      P.forEach((p, i) => { const L = p.land, t = nodes[L].type; let sc = -(f.get(L) ?? 60); if (L === tgt) sc += 40; if (g.fate.has(L)) sc += 4; if (g.loot.has(L) && o.carry.length < 3) sc += 30; if (t === 'heal' && o.hp < 3) sc += 8; if (t === 'gold') sc += 2; if (t === 'danger') sc -= 5; sc -= p.tolls * 3; if (p.ex) sc -= 4; if (sc > bs) { bs = sc; bi = i; } }); return bi; }
+    function botPlan(o) { const i = bestPlan(o); if (i < 0) return stopWalk(o, true); choosePlan(o, i); }
     // ---------- roaming Fate squares: Attack, Defence, Movement ----------
     g.fate = new Map(); g.fateShow = null;
     const FATE_K = { atk: ['⚔', '#ff4d5e', 'ATTACK'], def: ['🛡', '#4fb3ff', 'DEFENCE'], mov: ['👟', '#2fd88a', 'MOVEMENT'] };
@@ -13657,14 +13679,13 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       float(o, '🧌 Troll hired!', TOY.mint); log(o.p.name + (old >= 0 ? ' bribed ' + g.ps[old].p.name + "'s troll over to their side!" : ' hired a troll to guard a bridge')); R(); }
     function roll(o) { if (g.phase !== 'pre') return; o.hist = []; g.dice = 1 + Math.floor(Math.random() * 6); g.dice2 = 1 + Math.floor(Math.random() * 6); g.rollT = 0.8; g.phase = 'rolling'; R(); }
     function doneRoll() { const o = cur(); let d = Math.max(1, Math.min(o.cap, g.dice + g.dice2 + o.boost - o.minus)); if (o.minus) float(o, '🐌 Slowed: -' + o.minus, '#cfd2ff'); if (o.cap < 99) float(o, '🌫 Fog: max ' + o.cap, '#cfd2ff'); o.boost = 0; o.minus = 0; o.cap = 99; startWalk(o, d); }
-    function startWalk(o, s) { g.left = s; g.walkQ = []; g.landNext = false; o.walked = 0; g.phase = 'walk'; g.phaseT = 30; g.botT = 0.5; R(); }
+    function startWalk(o, s) { g.left = s; g.walkQ = []; g.landNext = false; g.nudge = 0; o.walked = 0; g.phase = 'walk'; g.phaseT = 30; g.botT = 0.5; R(); }
     function stepTo(o, v) { if (g.phase !== 'walk' || g.left <= 0 || g.walkQ.length || g.landNext) return; if (!nodes[o.node].adj.includes(v) || !canStep(o, o.node, v)) return; g.walkQ.push(v); }
     function autoWalk(o, tgt) { if (g.phase !== 'walk' || g.walkQ.length || g.landNext) return; const P = pathFrom(o.node, tgt, o), Q = []; for (const v of P) { if (Q.length >= g.left) break; Q.push(v); if (stops(v, o)) break; } if (o.p.kind === 'bot' && Q.length && Q[Q.length - 1] !== tgt) { for (let j = Q.length - 1; j >= Math.max(0, Q.length - 3); j--) if (nodes[Q[j]].type === 'hex' && !g.ps.some(q => q !== o && q.node === Q[j])) { Q.length = j + 1; o.stopHere = Q[j]; break; } } g.walkQ = Q; if (!Q.length) stopWalk(o, true); }
     function stopWalk(o, force) { if (g.phase !== 'walk' || g.walkQ.length || g.landNext) return; if (!o.walked && !force) return; const c = Math.floor(g.left / 2); if (c > 0) { o.coins += c; sfx.coin(); float(o, '+' + c + ' coin' + (c > 1 ? 's' : '') + ' (cashed out)', TOY.sun); } g.left = 0; g.phase = 'landing'; land(o); }
     function arrive(o, v) { const from = o.node, ex = expOf(from, v); o.prev = from; (o.hist = o.hist || []).push(from); o.node = v; o.walked++; g.left--; sfx.step();
       if (ex) { o.coins -= ex.c; sfx.coin(); float(o, ex.e + ' ' + ex.nm + ' -' + ex.c + '🪙', TOY.sun); log(o.p.name + ' took the ' + ex.nm); g.fx.push({ k: 'zap', x: nodes[from].x, y: nodes[from].y, t: 0 }); }
       const nd = nodes[v]; if (nd.type === 'bridge') crossBridge(o, nd.br); if (o.node !== v) return;
-      if (g.fate.has(v)) return fateLand(o, v, true);
       if (v === BASE) bank(o);
       if (nd.type === 'market' && g.left > 0) { const c = Math.floor(g.left / 2); if (c > 0) { o.coins += c; float(o, '🛒 Market stop +' + c + '🪙', TOY.sun); } g.left = 0; }
       if (stops(v, o) || g.left <= 0) { g.walkQ = []; g.landNext = true; return; } R(); }
@@ -13741,7 +13762,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       let best = '', bd = 1e9; for (const [k, l] of DEST) { const d = f.get(k); if (d != null && d < bd) { bd = d; best = l; } } return best; }
     g.onPick = (p, v) => { const o = g.ps.find(x => x.p === p); if (!o || g.state === 'end' || o !== cur()) return; v = String(v);
       if (v === 'roll') roll(o); else if (v.startsWith('use:')) useItem(o, v.slice(4)); else if (v.startsWith('hire:')) hire(o, +v.slice(5));
-      else if (v.startsWith('go:')) stepTo(o, +v.slice(3)); else if (v.startsWith('auto:')) autoWalk(o, +v.slice(5)); else if (v === 'stop') stopWalk(o);
+      else if (v.startsWith('plan:')) choosePlan(o, +v.slice(5)); else if (v.startsWith('nudge:')) { if (g.phase === 'walk' && !o.walked && !g.walkQ.length) { g.nudge = +v.slice(6); R(); } } else if (v.startsWith('go:')) stepTo(o, +v.slice(3)); else if (v.startsWith('auto:')) autoWalk(o, +v.slice(5)); else if (v === 'stop') stopWalk(o);
       else if (v === 'gust') { if (g.phase === 'gust') { const d = 1 + Math.floor(Math.random() * 6); g.dice = d; g.dice2 = 0; float(o, 'Move again: ' + d, '#9fe3ff'); startWalk(o, d); } } else if (v === 'nogust' && g.phase === 'gust') afterLand(o);
       else if (v.startsWith('buy:') && g.phase === 'shop') { const k = v.slice(4), pr = TT_SHOP[k]; if (pr != null && o.coins >= pr) { o.coins -= pr; giveItem(o, k); log(o.p.name + ' bought ' + TT_ITEMS[k][1] + ' at the Goblin Market'); R(); } } else if (v === 'leaveshop' && g.phase === 'shop') afterLand(o);
       else if (v.startsWith('aim:')) fire(o, g.ps[+v.slice(4)]); else if (v === 'noaim' && g.phase === 'aim') { g.phase = 'pre'; g.phaseT = 25; R(); } else if (v.startsWith('hex:')) hex(o, g.ps[+v.slice(4)]); else if (v.startsWith('duel:')) duel(o, g.ps[+v.slice(5)]); else if (v === 'noduel' && g.phase === 'duelask') endTurn();
@@ -13759,11 +13780,18 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (o !== cur()) return head + `<b>${esc(cur().p.name)} is questing…</b>`;
       if (g.phase === 'pre') { const H = hireable(o);
         return head + `<b>⭐ Your turn</b>${H.map(i => `<button class="pbtn" ${o.coins < 5 ? 'disabled style="opacity:.45"' : ''} data-c="pp" data-v="hire:${i}">🧌 Hire the troll next to you (5🪙)${BR[i].troll.owner >= 0 ? ': steal it from ' + esc(g.ps[BR[i].troll.owner].p.name) : ''}</button>`).join('')}${o.items.filter(k => k !== 'shield').map(k => `<button class="pbtn" data-c="pp" data-v="use:${k}">${TT_ITEMS[k][0]} ${TT_ITEMS[k][1]}: ${TT_ITEMS[k][2]}</button>`).join('')}<button class="pbtn big go" data-c="pp" data-v="roll">🎲 Roll</button>`; }
-      if (g.phase === 'walk') { const busy = g.walkQ.length > 0 || g.landNext, opts = nodes[o.node].adj.map(v => { const ex = expOf(o.node, v), ok = canStep(o, o.node, v); return `<button class="pbtn ${ok ? 'go' : ''}" style="margin:3px 0;width:100%;text-align:left${!ok || busy ? ';opacity:.35' : ''}" ${!ok || busy ? 'disabled' : ''} data-c="pp" data-v="go:${v}"><span style="font-size:20px">${arrowFor(o.node, v)}</span> ${ex ? ex.e + ' ' + ex.nm + ' (' + ex.c + '🪙)' : sqName(v)}<br><span style="font-size:12px;opacity:.8">toward ${leadsTo(o, o.node, v)}${blocked(v) ? ' · BLOCKED' : ''}</span></button>`; }).join('');
-        const q = []; const qq = nextQuest(o); if (qq != null) q.push([SHRINE[qq], '⭐ Quest: ' + RE(qq) + ' ' + RN(qq)]); if (o.carry.length || o.hp < 3) q.push([BASE, '🏰 Kingdom']); for (const r of need(o)) if (r !== qq) q.push([SHRINE[r], RE(r) + ' ' + RN(r)]);
-        const cash = Math.floor(g.left / 2);
-        return top + `<b>👣 ${g.left} step${g.left === 1 ? '' : 's'} left</b><div class="small" style="opacity:1">On: ${sqName(o.node)}</div>${opts}<button class="pbtn big" style="margin-top:6px${!o.walked || busy ? ';opacity:.35' : ''}" ${!o.walked || busy ? 'disabled' : ''} data-c="pp" data-v="stop">✋ Stop here${cash ? ' · cash out +' + cash + '🪙' : ''}</button>`
-          + `<div class="small" style="opacity:1">Auto-walk toward:</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">${q.slice(0, 4).map(([k, l]) => `<button class="pbtn" style="flex:1 1 45%;margin:0" ${busy ? 'disabled' : ''} data-c="pp" data-v="auto:${k}">${l}</button>`).join('')}</div>`; }
+      if (g.phase === 'walk') { if (g.walkQ.length || g.landNext) return top + '<b>👣 On the move…</b><div class="small">Watch the TV</div>';
+        const P = makePlans(o), st = g.left + (o.walked ? 0 : g.nudge || 0), cash = Math.floor(g.left / 2);
+        const card = (p, i) => { const L = p.land, fk = g.fate.get(L), rv = g.ps.filter(q => q !== o && q.node === L && L !== BASE);
+          const what = p.ex ? p.ex.e + ' ' + p.ex.nm + ' (' + p.ex.c + '🪙), then choose again' : fk ? FATE_K[fk][0] + ' Fate: ' + FATE_K[fk][2][0] + FATE_K[fk][2].slice(1).toLowerCase() : g.loot.has(L) ? '🎒 Relic pile' : L === BASE ? '🏰 Kingdom' : sqName(L);
+          const tags = [p.note, p.tolls ? '🧌 troll toll' + (p.tolls > 1 ? ' ×' + p.tolls : '') : '', rv.length ? '⚔ can duel ' + rv.map(q => esc(q.p.name)).join(', ') : ''].filter(Boolean).join(' · ');
+          return `<button class="pbtn go" style="margin:4px 0;width:100%;text-align:left" data-c="pp" data-v="plan:${i}"><span style="display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:${o.p.color};color:#fff;font-weight:800;margin-right:4px">${i + 1}</span><span style="font-size:20px">${arrowFor(o.node, p.first)}</span> <b>${what}</b><br><span style="font-size:12px;opacity:.85">toward ${leadsTo(o, o.node, p.first)} · ${p.steps} step${p.steps === 1 ? '' : 's'}${tags ? ' · ' + tags : ''}</span></button>`; };
+        const nudge = !o.walked && o.coins >= 2 ? `<div style="display:flex;gap:6px;margin-top:6px">${[-1, 0, 1].map(k => `<button class="pbtn" style="flex:1;padding:8px 4px;${(g.nudge || 0) === k ? 'outline:3px solid #2fd88a' : 'opacity:.8'}" data-c="pp" data-v="nudge:${k}">${k ? (k > 0 ? '+1' : '−1') + ' step · 2🪙' : 'As rolled'}</button>`).join('')}</div>` : '';
+        const PX = [o.node, ...P.map(p => p.land)].map(k => nodes[k]), bx0 = Math.min(...PX.map(q => q.x)), bx1 = Math.max(...PX.map(q => q.x)), by0 = Math.min(...PX.map(q => q.y)), by1 = Math.max(...PX.map(q => q.y));
+        const mw = Math.min(W, Math.max(340, bx1 - bx0 + 90, (by1 - by0 + 70) * 16 / 9)), mh = mw * 9 / 16, mcx = Math.max(mw / 2, Math.min(W - mw / 2, (bx0 + bx1) / 2)), mcy = Math.max(mh / 2, Math.min(H - mh / 2, (by0 + by1) / 2)), x0 = mcx - mw / 2, y0 = mcy - mh / 2;
+        const pin = (k, html, sz, bgc) => { const nd = nodes[k]; return `<div style="position:absolute;left:${((nd.x - x0) / mw * 100).toFixed(1)}%;top:${((nd.y - y0) / mh * 100).toFixed(1)}%;transform:translate(-50%,-50%);width:${sz}px;height:${sz}px;border-radius:50%;background:${bgc};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);display:grid;place-items:center;font:800 14px system-ui;color:#fff">${html}</div>`; };
+        const map = `<div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;margin:8px 0;border:3px solid #1b1f5e;background:url(assets/troll-toll/world.webp) ${(W - mw > 1 ? x0 / (W - mw) * 100 : 0).toFixed(2)}% ${(H - mh > 1 ? y0 / (H - mh) * 100 : 0).toFixed(2)}% / ${(W / mw * 100).toFixed(1)}% auto no-repeat">${P.map((p, i) => pin(p.land, i + 1, 26, o.p.color)).join('')}${pin(o.node, '●', 18, '#1b1f5e')}</div>`;
+        return top + `<b>🎲 ${st} step${st === 1 ? '' : 's'}: where do you land?</b>${map}${P.map(card).join('') || '<div class="small">No way forward!</div>'}${nudge}${o.walked ? `<button class="pbtn" style="margin-top:6px;width:100%" data-c="pp" data-v="stop">✋ Stay here · cash out +${cash}🪙</button>` : ''}`; }
       if (g.phase === 'aim') return head + '<b>💣 Throw your bomb at…</b><div class="small" style="opacity:1">Anyone within 6 spaces. 10% chance it goes off in your hands!</div>' + g.targets.map(q => `<button class="pbtn big go" data-c="pp" data-v="aim:${q.i}">${esc(q.p.name)} · ${hearts(q)} · ${q._d} away${q.carry.length ? ' · 🎒' + q.carry.map(RE).join('') : ''}${q.guard ? ' · 🔰' : ''}</button>`).join('') + '<button class="pbtn big" data-c="pp" data-v="noaim">Keep it for later</button>';
       if (g.phase === 'fate') return head + '<b>✨ Fate square!</b><div class="small">Watch the TV…</div>';
       if (g.phase === 'shop') return head + '<b>🛒 Goblin Market</b><div class="small" style="opacity:1">Spend coins on items (you can hold 3).</div>' + Object.entries(TT_SHOP).map(([k, pr]) => `<button class="pbtn" ${o.coins < pr ? 'disabled style="opacity:.45"' : ''} data-c="pp" data-v="buy:${k}">${TT_ITEMS[k][0]} ${TT_ITEMS[k][1]} · ${pr}🪙<br><span style="font-size:12px">${TT_ITEMS[k][2]}</span></button>`).join('') + '<button class="pbtn big go" data-c="pp" data-v="leaveshop">Done shopping</button>';
@@ -13783,7 +13811,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         if (o.items.includes('def') && !o.guard && (o.carry.length || o.hp <= 1)) return useItem(o, 'def');
         const H = hireable(o); if (H.length && o.coins >= 8) return hire(o, H[0]); if (o.items.includes('potion') && o.hp <= 1) return useItem(o, 'potion');
         const k = o.items.find(k => k === 'boots' || (k === 'bait' && o.coins < 3) || (k === 'scroll' && Math.random() < 0.3)); if (k) useItem(o, k); else roll(o); return; }
-      if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) { if (o.walked && g.left > 0 && (o.node === targetFor(o) || o.stopHere === o.node)) { o.stopHere = -1; return stopWalk(o); } autoWalk(o, targetFor(o)); } return; }
+      if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) botPlan(o); return; }
       if (g.phase === 'gust') return g.onPick(o.p, 'gust');
       if (g.phase === 'aim') { const T = g.targets.slice().sort((a, b) => (b.carry.length * 2 + b.banked.length) - (a.carry.length * 2 + a.banked.length) || a.hp - b.hp); return fire(o, T[0]); }
       if (g.phase === 'hex') { const c = g.card.c[0], T = g.targets.slice().sort((a, b) => b.banked.length + b.carry.length - a.banked.length - a.carry.length || b.coins - a.coins); return hex(o, c === 'swap' ? T.find(q => q.carry.length || q.banked.length > o.banked.length) || T[0] : T[0]); }
@@ -13791,7 +13819,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (g.phase === 'switch') { if (Math.random() < 0.5) flip(); afterLand(o); return; }
       if (g.phase === 'shop') { const k = o.items.length >= 3 ? null : !o.items.includes('shield') && o.coins >= 5 ? 'shield' : o.hp < 3 && o.coins >= 3 ? 'potion' : !o.items.includes('boots') && o.coins >= 6 ? 'boots' : null; if (k && !o.boughtNow) { o.boughtNow = 1; return g.onPick(o.p, 'buy:' + k); } o.boughtNow = 0; return afterLand(o); }
       if (g.phase === 'spin') spinWheel(o); }
-    function timeout(o) { if (g.phase === 'pre') roll(o); else if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) { if (o.walked) stopWalk(o); else autoWalk(o, targetFor(o)); } } else if (g.phase === 'gust' || g.phase === 'switch' || g.phase === 'shop') afterLand(o); else if (g.phase === 'hex') hex(o, g.targets[0]); else if (g.phase === 'aim') { g.phase = 'pre'; g.phaseT = 25; R(); } else if (g.phase === 'duelask') endTurn(); else if (g.phase === 'spin') spinWheel(o); }
+    function timeout(o) { if (g.phase === 'pre') roll(o); else if (g.phase === 'walk') { if (!g.walkQ.length && !g.landNext) botPlan(o); } else if (g.phase === 'gust' || g.phase === 'switch' || g.phase === 'shop') afterLand(o); else if (g.phase === 'hex') hex(o, g.targets[0]); else if (g.phase === 'aim') { g.phase = 'pre'; g.phaseT = 25; R(); } else if (g.phase === 'duelask') endTurn(); else if (g.phase === 'spin') spinWheel(o); }
     fateTopUp();
     g.debugSteps = () => ROADTILES.map(id => [id, Math.round(nodes[id].x * 10) / 10, Math.round(nodes[id].y * 10) / 10, nodes[id].type, nodes[id].road]);
     // ---------- update ----------
@@ -13921,7 +13949,10 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         const gl = ctx.createRadialGradient(nd.x, nd.y, 2, nd.x, nd.y, 34); gl.addColorStop(0, F[1]); gl.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.5 + pu * 0.45; ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(nd.x, nd.y, 34, 0, TAU); ctx.fill();
         ctx.globalAlpha = 1; ctx.fillStyle = F[1]; ctx.beginPath(); ctx.arc(nd.x, nd.y, 14 + pu * 1.5, 0, TAU); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.restore(); emo(F[0], nd.x, nd.y + 0.5 - pu * 1.5, 16); }
       // where the walker can still reach
-      if (g.phase === 'walk' && g.state === 'turn' && !g.walkQ.length && !g.landNext) { const f = field(C.node, C); for (const id of ROADTILES) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; ctx.save(); ctx.globalAlpha = 0.16 + (d === 1 ? pulse * 0.4 : 0.06); ctx.fillStyle = C.p.color; polyPath(nodes[id].poly); ctx.fill(); ctx.restore(); }
+      if (g.phase === 'walk' && g.state === 'turn' && !g.walkQ.length && !g.landNext) makePlans(C).forEach((p, i) => { const nd = nodes[p.land]; ctx.save(); ctx.strokeStyle = C.p.color; ctx.globalAlpha = 0.45; ctx.lineWidth = 3; ctx.setLineDash([4, 6]); ctx.beginPath(); ctx.moveTo(nodes[C.node].x, nodes[C.node].y); p.path.forEach(w => ctx.lineTo(nodes[w].x, nodes[w].y)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.globalAlpha = 0.95; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(nd.x, nd.y, 14 + pulse * 4, 0, TAU); ctx.stroke(); ctx.fillStyle = C.p.color; ctx.globalAlpha = 0.22; ctx.fill(); ctx.restore();
+        ctx.save(); ctx.fillStyle = C.p.color; ctx.beginPath(); ctx.arc(nd.x + 13, nd.y - 13, 9, 0, TAU); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = '800 11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(String(i + 1), nd.x + 13, nd.y - 12.5); ctx.restore(); });
+      if (false) { const f = field(C.node, C); for (const id of ROADTILES) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; ctx.save(); ctx.globalAlpha = 0.16 + (d === 1 ? pulse * 0.4 : 0.06); ctx.fillStyle = C.p.color; polyPath(nodes[id].poly); ctx.fill(); ctx.restore(); }
         for (const [k, id] of Object.entries(JN)) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; const nd = nodes[id]; ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = C.p.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.rad + 3, 0, TAU); ctx.stroke(); ctx.restore(); } }
       for (const [k, L] of g.loot) { const nd = nodes[k]; L.forEach((r, j) => emo(RE(r), nd.x - (L.length - 1) * 7 + j * 14, nd.y - 4 + Math.sin(g.t * 4 + j) * 2, 16)); }
       // plinths in the Kingdom
