@@ -13522,12 +13522,12 @@ const TT_POW = ['+1🪙 every turn', 'Heal 1❤ every turn', 'Your Bombs hit for
 const TT_SHOP = { fireball: 8, atk: 4, def: 4, shield: 4, potion: 3, boots: 3, bait: 2, scroll: 3 };
 const TT_HOLD = 4;
 const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPhones: 1, botsOk: true, panelGame: true, introT: 13,
-  rules: [['#ffd23f', 'Bank 5 relics on your plinth (4 with 5+ players). Carried relics give you powers, so bank now or hold on?'], ['#b48cff', 'Your secret quest card gives you an order. Follow it for bonus coins.'],
-    ['#4caf50', 'Roll two dice, then steer with the D-pad on your phone. Stop early to cash out, or redo your move.'], ['#ffc61a', 'Shop before you roll: the Homing Fireball hits anyone, anywhere. Coins also buy the Tunnel, Ferry and Eagle.'],
-    ['#ff6b8a', '3 hearts. Get knocked out or Fireballed and relics drop where you stand. Grab one back fast!'], ['#e8384f', 'Land on glowing Fate squares: ⚔ Attack or 🛡 Defence card, or 👟 extra steps. 10% backfire!']],
+  rules: [['#ffd23f', 'Bank 4 different relics on your plinth (3 with 7+ players). Carried relics give you powers.'], ['#b48cff', 'Start in the Kingdom. Each shrine holds one relic, refilling 2 rounds later. Race for it!'],
+    ['#4caf50', 'Stop on a rival to DUEL: ⚔ Attack beats 🎒 Grab, Grab beats 🛡 Block, Block beats Attack.'], ['#ffc61a', 'Shop before you roll. The Homing Fireball hits anyone, anywhere on the map.'],
+    ['#ff6b8a', '3 hearts. Knocked out or Fireballed? Your relics drop where you stand.'], ['#e8384f', 'Land on glowing Fate squares: ⚔ Attack or 🛡 Defence card, or 👟 extra steps. 10% backfire!']],
   how: 'Walk winding roads out from the Kingdom to five realms. Grab glowing Fate squares, bomb your rivals, hire trolls to tax their bridges, and be first to bank all five relics on your plinth.',
   create(players) {
-    const n = players.length, TAU = Math.PI * 2, HW = 11, TL = 31, MAXR = host.ttCap || (n <= 4 ? 20 : n <= 6 ? 17 : 14), GOAL = host.ttGoal || (n <= 4 ? 5 : 4);
+    const n = players.length, TAU = Math.PI * 2, HW = 11, TL = 31, MAXR = host.ttCap || (n <= 4 ? 20 : n <= 6 ? 17 : 14), GOAL = host.ttGoal || (n <= 6 ? 4 : 3);
     // ---------- the island: terrain first, then roads laid into it ----------
     const J = { B: [640, 330], W: [408, 350], NW: [474, 238], N: [640, 198], NE: [806, 238], E: [872, 350], MC: [640, 478], MK: [370, 566], DW: [754, 546], DE: [1040, 512] };
     TT_REALMS.forEach((rm, k) => J['S' + k] = [rm.x, rm.y]);
@@ -13603,7 +13603,9 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     const g = { t: 0, done: false, panelGame: true, state: 'turn', turn: 0, phase: 'pre', phaseT: 25, botT: 1, dice: 1, dice2: 1, rollT: 0, round: 1, fx: [], log: [], winner: null, endT: 0,
       turnNo: 0, cam: { x: W / 2, y: H / 2, z: 1 }, left: 0, walkQ: [], landNext: false, targets: [], card: null, duel: null, wheel: null, loot: new Map() };
     const starts = shuffle(nodes[BASE].adj.slice());
-    g.ps = players.map((p, i) => { const s = starts[i % starts.length]; return { p, i, node: s, x: nodes[s].x, y: nodes[s].y, hp: 3, carry: [], banked: [], coins: 4, items: [], quest: shuffle([0, 1, 2, 3, 4]),
+    const STOCK = n >= 6 ? 2 : 1, REFILL = 2; g.stock = TT_REALMS.map(() => STOCK); g.refillAt = TT_REALMS.map(() => 0);
+    const avail = r => g.stock[r] > 0 || (g.refillAt[r] && g.refillAt[r] - g.round <= 1);
+    g.ps = players.map((p, i) => { const s = BASE; return { p, i, node: s, x: nodes[s].x, y: nodes[s].y, hp: 3, carry: [], banked: [], coins: 4, items: [], quest: shuffle([0, 1, 2, 3, 4]),
       boost: 0, cap: 99, minus: 0, bait: false, skip: false, hop: 0, hurtT: 0, walked: 0, prev: BASE }; });
     const R = () => broadcastPhase(), cur = () => g.ps[g.turn], need = o => o.quest.filter(r => !o.banked.includes(r) && !o.carry.includes(r));
     const nextQuest = o => o.quest.find(r => !o.banked.includes(r) && !o.carry.includes(r));
@@ -13627,13 +13629,14 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     function field(src, o) { const dist = new Map([[src, 0]]), q = [src]; while (q.length) { const u = q.shift(); for (const v of nodes[u].adj) { if (dist.has(v) || blocked(v) || (expOf(u, v) && (!o || o.coins < expOf(u, v).c))) continue; dist.set(v, dist.get(u) + 1); q.push(v); } } return dist; }
     function pathFrom(a, b, o) { const par = new Map([[a, -1]]), q = [a]; while (q.length) { const u = q.shift(); if (u === b) break; for (const v of nodes[u].adj) { if (par.has(v) || !canStep(o, u, v)) continue; par.set(v, u); q.push(v); } }
       if (!par.has(b)) return []; const P = []; let c = b; while (c !== a) { P.unshift(c); c = par.get(c); } return P; }
-    const stops = (u, o) => u === BASE || (g.loot.has(u) && o.carry.length < 3) || (nodes[u].type === 'shrine' && need(o).includes(nodes[u].realm));
+    const stops = (u, o) => u === BASE || (g.loot.has(u) && o.carry.length < 3) || (nodes[u].type === 'shrine' && g.stock[nodes[u].realm] > 0 && need(o).includes(nodes[u].realm));
     function targetFor(o) { const f = field(o.node, o);
       if (o.hp <= 1) { const h = nodes.map((nd, k) => k).filter(k => nodes[k].type === 'heal').sort((a, b) => (f.get(a) ?? 99) - (f.get(b) ?? 99))[0]; if (h != null && (f.get(h) ?? 99) < (f.get(BASE) ?? 99)) return h; return BASE; }
-      const N = need(o), opts = N.map(r => SHRINE[r]);
+      const N = need(o), opts = N.filter(avail).map(r => SHRINE[r]);
       if (o.coins >= 7 && o.items.length < 2 && !o.carry.length && (f.get(JN.MK) ?? 99) <= 9) return JN.MK;
       if (o.carry.length && (o.carry.length >= 3 || !N.length || o.banked.length + o.carry.length >= GOAL || (o.carry.length >= 2 && Math.min(...opts.map(k => f.get(k) ?? 99)) > (f.get(BASE) ?? 99)))) return BASE;
-      const q = nextQuest(o); if (q != null && (f.get(SHRINE[q]) ?? 99) < 40) return SHRINE[q];
+      const q = nextQuest(o); if (q != null && avail(q) && (f.get(SHRINE[q]) ?? 99) < 40) return SHRINE[q];
+      if (!opts.length && !g.loot.size) { const hunt = g.ps.filter(z => z !== o && z.node !== BASE && z.carry.length).sort((a, b) => (f.get(a.node) ?? 99) - (f.get(b.node) ?? 99))[0]; if (hunt) return hunt.node; }
       for (const [k] of g.loot) if (o.carry.length < 3) opts.push(k); let best = BASE, bd = 1e9; for (const k of opts) { const d = f.get(k) ?? 99; if (d < bd) { bd = d; best = k; } } return best; }
     // ---------- pick-your-landing movement: one card per road ----------
     function followRoad(o, first, steps) { // walk along the road through `first`, taking the straightest way on at crossroads
@@ -13687,7 +13690,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     function choosePlan(o, i) { if (g.phase !== 'walk' || g.walkQ.length || g.landNext) return; const P = makePlans(o)[i]; if (!P) return;
       if (!payNudge(o)) return; g.walkQ = P.path.slice(); R(); }
     function bestPlan(o) { const P = makePlans(o); if (!P.length) return -1; const tgt = targetFor(o), f = field(tgt, o); let bi = 0, bs = -1e9;
-      P.forEach((p, i) => { const L = p.land, t = nodes[L].type; let sc = -(f.get(L) ?? 60); if (L === tgt) sc += 40; if (g.fate.has(L)) sc += 4; if (g.loot.has(L) && o.carry.length < 3) sc += 30; if (t === 'heal' && o.hp < 3) sc += 8; if (t === 'gold') sc += 2; if (t === 'danger') sc -= 5; sc -= p.tolls * 3; if (p.ex) sc -= 4; if (sc > bs) { bs = sc; bi = i; } }); return bi; }
+      P.forEach((p, i) => { const L = p.land, t = nodes[L].type; let sc = -(f.get(L) ?? 60); if (L === tgt) sc += 40; if (g.fate.has(L)) sc += 4; if (g.loot.has(L) && o.carry.length < 3) sc += 30; if (L !== BASE && g.ps.some(z => z !== o && z.node === L && z.carry.length)) sc += 18; if (t === 'heal' && o.hp < 3) sc += 8; if (t === 'gold') sc += 2; if (t === 'danger') sc -= 5; sc -= p.tolls * 3; if (p.ex) sc -= 4; if (sc > bs) { bs = sc; bi = i; } }); return bi; }
     function botPlan(o) { const i = bestPlan(o); if (i < 0) return stopWalk(o, true); choosePlan(o, i); }
     // ---------- roaming Fate squares: Attack, Defence, Movement ----------
     g.fate = new Map(); g.fateShow = null;
@@ -13773,13 +13776,14 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (o.coins >= toll) { o.coins -= toll; if (own >= 0) { g.ps[own].coins += toll; float(g.ps[own], '+' + toll + ' toll', TOY.sun); } float(o, '-' + toll + ' coin toll', '#ffd23f'); sfx.coin(); log(o.p.name + ' paid the troll ' + toll + ' coins' + (own >= 0 ? ' (to ' + g.ps[own].p.name + ')' : '')); return; }
       if (own >= 0) g.ps[own].coins += o.coins; o.coins = 0; g.fx.push({ k: 'boom', x: o.x, y: o.y, t: 0 }); hurt(o, 1, "couldn't pay, so the troll clubbed them"); }
     function bank(o) { if (!o.carry.length) return; let dup = 0, nw = 0; for (const r of o.carry) { if (o.banked.includes(r)) dup++; else { o.banked.push(r); nw++; } } o.carry = []; o.grip = false;
-      if (dup) { o.coins += dup * 3; float(o, '+' + dup * 3 + ' coins for spares', TOY.sun); } if (nw) { o.cheerT = g.t; float(o, 'BANKED ON YOUR PLINTH!', TOY.sun); log(o.p.name + ' banked ' + nw + ' relic' + (nw > 1 ? 's' : '') + ' (' + o.banked.length + '/5)'); sfx.bank(); SFX.cheer(); g.fx.push({ k: 'plinth', i: o.i, t: 0 }); } }
+      if (dup) { o.coins += dup * 3; float(o, '+' + dup * 3 + ' coins for spares', TOY.sun); } if (nw) { o.cheerT = g.t; float(o, 'BANKED ON YOUR PLINTH!', TOY.sun); log(o.p.name + ' banked ' + nw + ' relic' + (nw > 1 ? 's' : '') + ' (' + o.banked.length + '/' + GOAL + ')'); sfx.bank(); SFX.cheer(); g.fx.push({ k: 'plinth', i: o.i, t: 0 }); } }
     function land(o) { const id = o.node, t = nodes[id];
       if (id === BASE) { bank(o); if (o.hp < 3) { o.hp = 3; sfx.heal(); float(o, '❤ Rested in the Kingdom', '#ff9fb4'); } return afterLand(o); }
       if (g.fate.has(id)) return fateLand(o, id);
       if (g.loot.has(id) && o.carry.length < 3) { const pile = g.loot.get(id), take = pile.splice(0, 3 - o.carry.length); o.carry.push(...take); o.grip = true; o.grabT = g.t; if (!pile.length) g.loot.delete(id); sfx.grab(); float(o, take.map(RE).join(' ') + ' Finders keepers!', TOY.mint); log(o.p.name + ' scooped up dropped relics'); }
       if (t.type === 'shrine') { const r = t.realm; if (r === 4 && Math.random() < 0.25) { sfx.roar(); g.fx.push({ k: 'fire', t: 0 }); banner('🐉 THE DRAGON WAKES!', '#ff6a2a'); hurt(o, 2, 'scorched by the dragon'); if (o.node !== id) return endTurn(); }
-        if (o.carry.length < 3) { o.carry.push(r); o.grip = true; o.grabT = g.t; sfx.grab(); const onQ = nextQuest({ ...o, carry: o.carry.slice(0, -1) }) === r; float(o, RE(r) + ' ' + RN(r) + '!' + (onQ ? ' +3🪙 quest bonus' : ''), TOY.sun); if (onQ) o.coins += 3;
+        if (g.stock[r] <= 0) { const w = Math.max(1, g.refillAt[r] - g.round); float(o, 'Empty! Refills in ' + w + ' round' + (w > 1 ? 's' : ''), '#cfd2ff'); log(o.p.name + ' found the ' + TT_REALMS[r].name + ' shrine empty'); }
+        else if (o.carry.length < 3) { g.stock[r]--; if (!g.refillAt[r]) g.refillAt[r] = g.round + REFILL; o.carry.push(r); o.grip = true; o.grabT = g.t; sfx.grab(); const onQ = nextQuest({ ...o, carry: o.carry.slice(0, -1) }) === r; float(o, RE(r) + ' ' + RN(r) + '!' + (onQ ? ' +3🪙 quest bonus' : ''), TOY.sun); if (onQ) o.coins += 3;
           log(o.p.name + ' claimed the ' + RN(r) + (o.banked.includes(r) ? ' (a spare)' : '') + (onQ ? ', right on quest' : '')); g.fx.push({ k: 'relic', r, x: o.x, y: o.y, t: 0 }); } else float(o, 'Your bag is full!', TOY.coral); }
       else if (t.type === 'danger') { const dz = TT_REALMS[t.realm].dz; if (Math.random() < 0.5) { spfx(['thorns', 'poison', 'ice', 'impact', 'blast'][t.realm], o.x, o.y - 18, 74, 1.0, t.realm === 2 ? 'rise' : 'burst'); hurt(o, 1, dz[1] + ' in ' + TT_REALMS[t.realm].name); if (o.node !== id) return endTurn(); } else float(o, 'Snuck past the ' + dz[0], '#fff'); }
       else if (t.type === 'gold') { const v = 2 + Math.floor(Math.random() * 3); o.coins += v; sfx.coin(); float(o, '+' + v + ' coins', TOY.sun); }
@@ -13791,7 +13795,20 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       else if (t.type === 'rune') { g.phase = 'switch'; g.phaseT = 10; g.botT = 1; R(); return; }
       else if (t.type === 'market') { log(o.p.name + ' visited the Goblin Market'); g.shopFrom = 'market'; g.phase = 'shop'; g.phaseT = 18; g.botT = 1; sfx.coin(); R(); return; }
       afterLand(o); }
-    function afterLand(o) { if (checkEnd()) return; const D = o.node === BASE ? [] : g.ps.filter(q => q !== o && q.node === o.node); if (D.length) { g.targets = D; g.phase = 'duelask'; g.phaseT = 10; g.botT = 0.9; R(); return; } endTurn(); }
+    function afterLand(o) { if (checkEnd()) return; const D = o.node === BASE ? [] : g.ps.filter(q => q !== o && q.node === o.node).sort((a, b) => b.carry.length - a.carry.length); if (D.length) return bump(o, D[0]); endTurn(); }
+    const DUEL_K = { atk: ['⚔', 'Attack', 'grab'], block: ['🛡', 'Block', 'atk'], grab: ['🎒', 'Grab', 'block'] };
+    function bump(o, q) { g.duel = { v2: true, a: o, b: q, pa: null, pb: null, t: 0, rt: -1, done: false, res: '' }; g.phase = 'duel'; SFX.go(); log(o.p.name + ' bumped into ' + q.p.name + ': duel!'); R(); }
+    g.debugBump = (a, b) => bump(a, b);
+    function duelPick(o, c) { const D = g.duel; if (!D || !D.v2 || D.rt >= 0 || !DUEL_K[c]) return; if (o === D.a && !D.pa) D.pa = c; else if (o === D.b && !D.pb) D.pb = c; else return; sfx.card(); if (D.pa && D.pb) D.rt = 0; R(); }
+    const botDuel = (me, foe) => { const r = Math.random(); return foe.carry.length && !foe.grip ? (r < 0.45 ? 'grab' : r < 0.75 ? 'atk' : 'block') : me.carry.length ? (r < 0.45 ? 'block' : r < 0.75 ? 'atk' : 'grab') : ['atk', 'block', 'grab'][Math.floor(r * 3)]; };
+    function duelResolve() { const D = g.duel, { a, b, pa, pb } = D; if (pa === pb) { D.res = 'CLASH! Nobody wins'; log('The duel was a draw'); spfx('impact', (a.x + b.x) / 2, a.y - 20, 60, 0.5, 'burst'); return; }
+      const aw = DUEL_K[pa][2] === pb, w = aw ? a : b, l = aw ? b : a, m = aw ? pa : pb; w.cheerT = g.t; SFX.bonk();
+      if (m === 'atk') { D.res = w.p.name + ' strikes! ' + l.p.name + ' loses a heart'; hurt(l, 1, 'struck by ' + w.p.name + ' in a duel'); spfx('impact', l.x, l.y - 18, 64, 0.45, 'burst'); }
+      else if (m === 'grab') { if (l.carry.length && !l.grip) { const r = l.carry.pop(); if (w.carry.length < 3) { w.carry.push(r); w.grip = true; w.grabT = g.t; } else { const pile = g.loot.get(w.node) || []; pile.push(r); g.loot.set(w.node, pile); } D.res = w.p.name + ' snatches the ' + RN(r) + '!'; float(l, RE(r) + ' snatched!', TOY.coral); log(w.p.name + ' snatched the ' + RN(r) + ' from ' + l.p.name); }
+        else { const v = Math.min(3, l.coins); l.coins -= v; w.coins += v; D.res = w.p.name + ' grabs ' + v + ' coin' + (v === 1 ? '' : 's') + (l.carry.length && l.grip ? ' (tight grip saved the relic)' : ''); float(l, '-' + v + '🪙', TOY.coral); } }
+      else { const v = Math.min(2, l.coins); l.coins -= v; w.coins += v; l.hurtT = g.t; D.res = w.p.name + ' parries and takes ' + v + ' coin' + (v === 1 ? '' : 's'); spfx('orb', w.x, w.y - 18, 58, 0.7, 'pop', 0, 0.8); }
+      log(D.res); }
+
     function drawCard(o) { const c = rnd(TT_CARDS); g.card = { c, t: g.t }; sfx.card(); log(o.p.name + ' drew ' + c[1]);
       if (c[3]) { g.targets = g.ps.filter(q => q !== o && !(c[0] === 'pick' && q.coins < 1)); if (!g.targets.length) { float(o, 'Nobody to target', '#fff'); return afterLand(o); } g.phase = 'hex'; g.phaseT = 14; g.botT = 1.6; R(); return; }
       const others = g.ps.filter(q => q !== o);
@@ -13825,14 +13842,14 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         for (let k = 0; k < 6; k++) tone(700, 1100, 0.18, 'square', 0.05, k * 0.2); } }
     function checkEnd() { const w = g.ps.find(q => q.banked.length >= GOAL); if (w) { finish(w); return true; } return false; }
     function endTurn() { const o = cur(); o.bait = false; g.phase = 'pause'; g.phaseT = 0.8; g.walkQ = []; g.card = null; R(); }
-    function nextPlayer() { g.turnNo++; g.turn = (g.turn + 1) % g.ps.length; if (g.turn === 0) { g.round++; roundEvents(); if (g.round > 1 && (g.round - 1) % 5 === 0) banner('✨ MORE FATE SQUARES LIGHT UP', '#ffd76a'); fateTopUp(); } startTurn(); }
+    function nextPlayer() { g.turnNo++; g.turn = (g.turn + 1) % g.ps.length; if (g.turn === 0) { g.round++; roundEvents(); TT_REALMS.forEach((rm, r) => { if (g.refillAt[r] && g.round >= g.refillAt[r]) { g.stock[r] = STOCK; g.refillAt[r] = 0; const nd = nodes[SHRINE[r]]; spfx('confetti', nd.x, nd.y - 20, 80, 1.2, 'rise'); log('The ' + TT_REALMS[r].name + ' shrine glows again: ' + RE(r) + ' is back'); } }); if (g.round > 1 && (g.round - 1) % 5 === 0) banner('✨ MORE FATE SQUARES LIGHT UP', '#ffd76a'); fateTopUp(); } startTurn(); }
     function finish(w) { if (g.state === 'end') return; g.phase = 'over'; g.state = 'end'; g.endT = 0; g.winner = w || g.ps.slice().sort((a, b) => b.banked.length - a.banked.length || b.carry.length - a.carry.length || b.coins - a.coins)[0]; SFX.win(); SFX.cheer(); R(); }
     // ---------- phone ----------
     const ARROWS = ['➡', '↘', '⬇', '↙', '⬅', '↖', '⬆', '↗'], arrowFor = (a, b) => ARROWS[((Math.round(Math.atan2(nodes[b].y - nodes[a].y, nodes[b].x - nodes[a].x) / (Math.PI / 4)) % 8) + 8) % 8];
     const DEST = [[BASE, '🏰 Kingdom'], ...SHRINE.map((s, r) => [s, RE(r) + ' ' + TT_REALMS[r].name])];
     function leadsTo(o, from, v) { const f = new Map([[v, 0]]), q = [v]; while (q.length) { const u = q.shift(); for (const w of nodes[u].adj) { if (w === from || f.has(w) || blocked(w)) continue; f.set(w, f.get(u) + 1); q.push(w); } }
       let best = '', bd = 1e9; for (const [k, l] of DEST) { const d = f.get(k); if (d != null && d < bd) { bd = d; best = l; } } return best; }
-    g.onPick = (p, v) => { const o = g.ps.find(x => x.p === p); if (!o || g.state === 'end' || o !== cur()) return; v = String(v);
+    g.onPick = (p, v) => { const o = g.ps.find(x => x.p === p); if (!o || g.state === 'end') return; v = String(v); if (v.startsWith('dp:')) return duelPick(o, v.slice(3)); if (o !== cur()) return;
       if (v === 'roll') roll(o); else if (v.startsWith('use:')) useItem(o, v.slice(4)); else if (v.startsWith('hire:')) hire(o, +v.slice(5));
       else if (v.startsWith('plan:')) choosePlan(o, +v.slice(5)); else if (v.startsWith('early:')) chooseEarly(o, +v.slice(6)); else if (v === 'stay') stayPut(o); else if (v === 'undo') undoMove(o); else if (v.startsWith('nudge:')) { if (g.phase === 'walk' && !o.walked && !g.walkQ.length) { g.nudge = +v.slice(6); R(); } } else if (v.startsWith('go:')) stepTo(o, +v.slice(3)); else if (v.startsWith('auto:')) autoWalk(o, +v.slice(5)); else if (v === 'stop') stopWalk(o);
       else if (v === 'gust') { if (g.phase === 'gust') { const d = 1 + Math.floor(Math.random() * 6); g.dice = d; g.dice2 = 0; float(o, 'Move again: ' + d, '#9fe3ff'); startWalk(o, d); } } else if (v === 'nogust' && g.phase === 'gust') afterLand(o);
@@ -13846,11 +13863,18 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     const ICON = k => { const nd = nodes[k]; return ({ shrine: nd.realm >= 0 ? TT_REALMS[nd.realm].e : '', gold: '💰', ability: '✨', hex: '🃏', heal: '❤', move: '🌀', wheel: '🎡', rune: '⚡', danger: nd.realm >= 0 ? TT_REALMS[nd.realm].dz[0] : '' })[nd.type] || ''; };
     const sqName = k => { const nd = nodes[k]; return nd.type === 'shrine' ? TT_REALMS[nd.realm].e + ' ' + RN(nd.realm) + ' shrine' : nd.type === 'danger' ? TT_REALMS[nd.realm].dz[0] + ' Danger' : NAME[nd.type] || 'Path'; };
     g.panel = p => { const o = g.ps.find(x => x.p === p); if (!o) return '<b>👀 Watching</b>';
-      const top = `<div style="font-size:15px">${hearts(o)} · 🪙${o.coins} · 🏛 ${o.banked.length}/5${o.carry.length ? ' · 🎒 ' + o.carry.map(RE).join(' ') : ''}${o.items.length ? ' · ' + o.items.map(k => TT_ITEMS[k][0]).join('') : ''}${o.guard ? ' · 🔰' + o.guard : ''}${o.exposed ? ' · ⚠ exposed' : ''}</div>`;
+      const top = `<div style="font-size:15px">${hearts(o)} · 🪙${o.coins} · 🏛 ${o.banked.length}/${GOAL}${o.carry.length ? ' · 🎒 ' + o.carry.map(RE).join(' ') : ''}${o.items.length ? ' · ' + o.items.map(k => TT_ITEMS[k][0]).join('') : ''}${o.guard ? ' · 🔰' + o.guard : ''}${o.exposed ? ' · ⚠ exposed' : ''}</div>`;
       const pw = [...new Set(o.carry)].map(r => `<div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:4px 10px;margin:3px 0;font-size:13px;text-align:left"><span style="font-size:20px">${RE(r)}</span><span style="line-height:1.2"><span style="font-weight:800">${RN(r)}</span> · ${TT_POW[r]}</span></div>`).join('');
-      const head = top + (pw ? `<div class="small" style="opacity:1;margin-top:4px">🎒 Carried relic powers (lost when you bank)${o.grip ? ' · ✊ tight grip' : ''}</div>${pw}` : '') + `<div class="small" style="opacity:1">Your secret quest</div>${questRow(o)}`;
-      if (g.state === 'end') return head + `<b>${g.winner === o ? '🏆 All five relics on your plinth. You rule the realm!' : esc(g.winner.p.name) + ' rules the realm'}</b>`;
+      const shr = '<div class="small" style="opacity:.95">Shrines: ' + TT_REALMS.map((rm, r) => RE(r) + (g.stock[r] > 0 ? '✅' : '⏳' + Math.max(1, g.refillAt[r] - g.round))).join(' ') + '</div>';
+      const head = top + (pw ? `<div class="small" style="opacity:1;margin-top:4px">🎒 Carried relic powers (lost when you bank)${o.grip ? ' · ✊ tight grip' : ''}</div>${pw}` : '') + `<div class="small" style="opacity:1">Your secret quest</div>${questRow(o)}` + shr;
+      if (g.state === 'end') return head + `<b>${g.winner === o ? '🏆 Your plinth is complete. You rule the realm!' : esc(g.winner.p.name) + ' rules the realm'}</b>`;
       if (g.phase === 'hex' && g.card && o !== cur()) return head + `<b>${esc(cur().p.name)} drew ${g.card.c[1]}…</b><div class="small">${g.card.c[2]}</div>`;
+      if (g.phase === 'duel' && g.duel && g.duel.v2) { const D = g.duel, me = o === D.a ? 'pa' : o === D.b ? 'pb' : null, foe = o === D.a ? D.b : D.a;
+        if (!me) return head + `<b>⚔ ${esc(D.a.p.name)} vs ${esc(D.b.p.name)}!</b><div class="small">Watch the TV</div>`;
+        if (D.rt >= 0) return head + `<b>⚔ Duel vs ${esc(foe.p.name)}</b><div class="small" style="opacity:1">${D.res ? esc(D.res) : 'Revealing…'}</div>`;
+        if (D[me]) return head + `<b>⚔ Locked in: ${DUEL_K[D[me]][0]} ${DUEL_K[D[me]][1]}</b><div class="small">Waiting for ${esc(foe.p.name)}…</div>`;
+        return head + `<b>⚔ DUEL vs ${esc(foe.p.name)}!</b><div class="small" style="opacity:1">Pick in secret. ⚔ beats 🎒 · 🎒 beats 🛡 · 🛡 beats ⚔${foe.carry.length ? '<br>They carry ' + foe.carry.map(RE).join(' ') + (foe.grip ? ' (tight grip)' : '') : ''}</div>`
+          + Object.entries(DUEL_K).map(([k, d]) => `<button class="pbtn big" data-c="pp" data-v="dp:${k}" style="-webkit-text-stroke:0;color:#1b1f5e;display:flex;align-items:center;gap:12px;text-align:left"><span style="font-size:34px">${d[0]}</span><span><b>${d[1]}</b><br><span style="font-size:12px;opacity:.8">${{ atk: 'Beats Grab: they lose a heart', block: 'Beats Attack: parry and take 2 coins', grab: 'Beats Block: snatch a relic (or 3 coins)' }[k]}</span></span></button>`).join(''); }
       if (o !== cur()) return head + `<b>${esc(cur().p.name)} is questing…</b>`;
       if (g.phase === 'pre') { const H = hireable(o);
         return head + `<b>⭐ Your turn</b>${H.map(i => `<button class="pbtn" ${o.coins < 5 ? 'disabled style="opacity:.45"' : ''} data-c="pp" data-v="hire:${i}">🧌 Hire the troll next to you (5🪙)${BR[i].troll.owner >= 0 ? ': steal it from ' + esc(g.ps[BR[i].troll.owner].p.name) : ''}</button>`).join('')}${o.items.filter(k => k !== 'shield').map(k => `<button class="pbtn" data-c="pp" data-v="use:${k}">${TT_ITEMS[k][0]} ${TT_ITEMS[k][1]}: ${TT_ITEMS[k][2]}</button>`).join('')}<button class="pbtn" data-c="pp" data-v="shop" style="-webkit-text-stroke:0;color:#1b1f5e;font-weight:700">🛒 Shop · ${o.coins}🪙 to spend</button><button class="pbtn big go" data-c="pp" data-v="roll">🎲 Roll</button>`; }
@@ -13922,7 +13946,9 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       if (g.phase === 'comet') { g.cometT -= dt; if (g.cometT <= 0 && g.cometHit) { const h = g.cometHit; g.cometHit = null; h(); } }
       if (g.phase === 'rolling') { g.rollT -= dt; if (Math.random() < 0.5) noise(0.02, 0.04, 2500); if (g.rollT <= 0) doneRoll(); return; }
       if (g.phase === 'cardshow') { g.phaseT -= dt; if (g.phaseT <= 0) { g.card = null; afterLand(o); } return; }
-      if (g.phase === 'duel') { const D = g.duel; D.t += dt; if (D.t > 1.6 && !D.done) { D.done = true; duelResult(); R(); } if (D.t > 3.4) { g.duel = null; if (!checkEnd()) endTurn(); } return; }
+      if (g.phase === 'duel') { const D = g.duel; D.t += dt; if (D.v2) { if (D.rt < 0) { if (!D.pa && (D.a.p.kind === 'bot' && D.t > 1.2 || D.t > 10)) duelPick(D.a, D.a.p.kind === 'bot' ? botDuel(D.a, D.b) : ['atk', 'block', 'grab'][Math.floor(Math.random() * 3)]); if (!D.pb && (D.b.p.kind === 'bot' && D.t > 1.7 || D.t > 10)) duelPick(D.b, D.b.p.kind === 'bot' ? botDuel(D.b, D.a) : ['atk', 'block', 'grab'][Math.floor(Math.random() * 3)]); return; }
+          D.rt += dt; if (D.rt > 1.0 && !D.done) { D.done = true; duelResolve(); R(); } if (D.rt > 3.6) { g.duel = null; if (g.state !== 'end' && !checkEnd()) endTurn(); } return; }
+          if (D.t > 1.6 && !D.done) { D.done = true; duelResult(); R(); } if (D.t > 3.4) { g.duel = null; if (!checkEnd()) endTurn(); } return; }
       if (g.phase === 'spinning') { const w = g.wheel; w.t += dt; const u = Math.min(1, w.t / w.dur); w.rot = w.from + (w.to - w.from) * (1 - Math.pow(1 - u, 3.2));
         const fr = (((-w.rot) % TAU) + TAU) % TAU / TAU; let seg = 0; for (let i = 0; i < w.st.length; i++) if (fr >= w.st[i]) seg = i; if (seg !== w.last) { w.last = seg; sfx.tick(); }
         if (u >= 1) { w.resT += dt; if (!w.applied) { w.applied = true; const kind = TT_WHEEL[w.k][0]; w.label = kind === 'jackpot' ? '🏆 JACKPOT 🏆' : TT_WHEEL[w.k][1]; if (kind === 'card') { w.show = 0; return drawCard(o); } if (kind !== 'jackpot') tone(880, 1320, 0.2, 'triangle', 0.06); wheelResult(o, kind); R(); }
@@ -14129,6 +14155,8 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
       // where the walker can still reach
       if (!board().art && g.phase === 'walk' && g.state === 'turn' && !g.walkQ.length && !g.landNext) { const f = field(C.node, C); for (const id of ROADTILES) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; ctx.save(); ctx.globalAlpha = 0.16 + (d === 1 ? pulse * 0.4 : 0.06); ctx.fillStyle = C.p.color; polyPath(nodes[id].poly); ctx.fill(); ctx.restore(); }
         for (const [k, id] of Object.entries(JN)) { const d = f.get(id); if (d == null || d === 0 || d > g.left) continue; const nd = nodes[id]; ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = C.p.color; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(nd.x, nd.y, nd.rad + 3, 0, TAU); ctx.stroke(); ctx.restore(); } }
+      TT_REALMS.forEach((rm, r) => { const nd = nodes[SHRINE[r]]; if (g.stock[r] > 0) spinEmo(RE(r), nd.x, nd.y - 30 + Math.sin(g.t * 2 + r) * 3, 18, r);
+        else { ctx.save(); ctx.fillStyle = 'rgba(10,14,40,.55)'; ctx.beginPath(); ctx.arc(nd.x, nd.y, 20, 0, TAU); ctx.fill(); ctx.restore(); toyText('⏳' + Math.max(1, g.refillAt[r] - g.round), nd.x, nd.y - 30, 13, '#fff', 'center', TOY.navy); } });
       for (const [k, L] of g.loot) { const nd = nodes[k], col = TT_REALMS[L[0]].col, pu = 0.5 + 0.5 * Math.sin(g.t * 3 + k); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 + pu * 0.3; ctx.drawImage(tintSpr ? beamFor(col) : PILLAR, nd.x - 14, nd.y - 150, 28, 152); ctx.globalAlpha = 0.9 - pu * 0.5; ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(nd.x, nd.y + 2, 12 + pu * 14, 5 + pu * 6, 0, 0, TAU); ctx.stroke(); ctx.restore(); toyText('DROPPED!', nd.x, nd.y - 30 - pu * 3, 10, '#fff', 'center', col); }
       for (const [k, L] of g.loot) { const nd = nodes[k]; L.forEach((r, j) => spinEmo(RE(r), nd.x - (L.length - 1) * 7 + j * 14, nd.y - 6 + Math.sin(g.t * 4 + j) * 2, 16, j + k)); }
       // plinths in the Kingdom
@@ -14205,13 +14233,21 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
         headline(c[1], 0, -60, 30, '#fff', '#7a2a3a'); const words = c[2].split(' '), lines = []; let ln = ''; for (const wd of words) { if ((ln + ' ' + wd).length > 26) { lines.push(ln); ln = wd; } else ln = ln ? ln + ' ' + wd : wd; } lines.push(ln);
         lines.forEach((l, i) => toyText(l, 0, -5 + i * 26, 20, TOY.navy, 'center', null)); toyText(c[3] ? cur().p.name + ' is choosing…' : 'HINDRANCE CARD', 0, 74, 13, '#a0506a', 'center', null); ctx.restore(); }
       // duel
-      if (g.duel) { const D = g.duel, rolling = D.t < 1.4; ctx.fillStyle = 'rgba(20,24,50,.55)'; ctx.fillRect(0, 0, W, H); headline('⚔ DUEL! ⚔', 640, 200, 52, TOY.sun, '#e8384f');
+      if (g.duel && g.duel.v2) { const D = g.duel; ctx.fillStyle = 'rgba(20,24,50,.6)'; ctx.fillRect(0, 0, W, H); headline('⚔ DUEL! ⚔', 640, 170, 54, TOY.sun, '#e8384f');
+        const fa = D.a.face, fb = D.b.face; D.a.face = 1; D.b.face = -1; const rev = D.rt >= 0, pu = Math.abs(Math.sin(g.t * 4));
+        [[D.a, D.pa, 470], [D.b, D.pb, 810]].forEach(([q, c, x]) => { const ox = q.x, oy = q.y; knight(q, x, 400, 2.6, 0, false); toyText(q.p.name, x, 470, 26, '#fff', 'center', TOY.navy);
+          rr(x - 52, 500, 104, 96, 18); ctx.fillStyle = rev ? '#fff' : c ? '#4ee07a' : 'rgba(255,255,255,.18)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = TOY.navy; ctx.stroke();
+          if (rev) { const sc = Math.min(1, D.rt * 4); ctx.save(); ctx.translate(x, 548); ctx.scale(sc, sc); emo(DUEL_K[c][0], 0, -6, 44); ctx.restore(); toyText(DUEL_K[c][1], x, 586, 16, TOY.navy, 'center', null); }
+          else toyText(c ? '✔ LOCKED' : '…', x, 548, c ? 20 : 40, '#fff', 'center', TOY.navy); });
+        D.a.face = fa; D.b.face = fb; toyText('VS', 640, 410, 44, '#fff', 'center', TOY.navy);
+        if (!rev) toyText('Pick on your phones! ' + Math.max(0, Math.ceil(10 - D.t)), 640, 640, 20, '#ffe08a', 'center', TOY.navy); else if (D.res) toyText(D.res, 640, 640, 24, '#fff', 'center', TOY.navy); }
+      else if (g.duel) { const D = g.duel, rolling = D.t < 1.4; ctx.fillStyle = 'rgba(20,24,50,.55)'; ctx.fillRect(0, 0, W, H); headline('⚔ DUEL! ⚔', 640, 200, 52, TOY.sun, '#e8384f');
         [[D.a, D.ra, 480], [D.b, D.rb, 800]].forEach(([q, r, x]) => { knight(q, x, 360, 2.2, 0); toyText(q.p.name, x, 420, 24, '#fff', 'center', TOY.navy); die(x, 480, rolling ? 1 + Math.floor(Math.random() * 6) : r, 64, rolling ? Math.random() - 0.5 : 0); });
         toyText('VS', 640, 380, 40, '#fff', 'center', TOY.navy); }
       if (g.phase === 'spinning') drawWheel();
       if (g.state === 'end' && g.winner) { ctx.fillStyle = 'rgba(20,24,50,.72)'; ctx.fillRect(0, 0, W, H); headline(g.winner.p.name.toUpperCase() + ' RULES THE REALM!', 640, 220, 48, TOY.sun, '#5fae4b');
         knight(g.winner, 640, 310, 2.2, Math.abs(Math.sin(g.t * 4)) * 6); emo(TT_REALMS.map(r => r.e).join(' '), 640, 392, 34);
-        g.ps.slice().sort((a, b) => b.banked.length - a.banked.length || b.coins - a.coins).slice(0, 6).forEach((q, k) => toyText((k + 1) + '. ' + q.p.name + '  ·  ' + q.banked.length + '/5  ' + q.banked.map(RE).join(''), 640, 440 + k * 32, k ? 20 : 26, '#fff', 'center', TOY.navy)); confetti(30, 1); } };
+        g.ps.slice().sort((a, b) => b.banked.length - a.banked.length || b.coins - a.coins).slice(0, 6).forEach((q, k) => toyText((k + 1) + '. ' + q.p.name + '  ·  ' + q.banked.length + '/' + GOAL + '  ' + q.banked.map(RE).join(''), 640, 440 + k * 32, k ? 20 : 26, '#fff', 'center', TOY.navy)); confetti(30, 1); } };
     { const f = field(BASE, null); g.stats = { hex: ROADTILES.filter(k => nodes[k].type === 'hex').length, tiles: ROADTILES.length, shrine: SHRINE.map(k => f.get(k)), bridges: BR.length, specials: ROADTILES.filter(k => nodes[k].type !== 'road' && nodes[k].type !== 'bridge').length }; }
     banner('QUEST BEGINS! CHECK YOUR SECRET QUEST', TOY.sun); startTurn(); return g;
   } };
