@@ -135,15 +135,16 @@ window.tvLobby = (() => {
   <img alt=""><span></span><strong></strong>
 </button>
 <section id="feature" aria-live="polite"></section>
-<section id="library"><div class="bar"><h2>Game library</h2><div id="players"></div><div class="hints"><kbd>←</kbd><kbd>→</kbd> Browse <kbd>Enter</kbd> Play <kbd>J</kbd> Join</div></div>
-<div id="shelf"></div></section>
+<section id="library"><div class="bar"><h2>Game library</h2><div class="hints"><kbd>←</kbd><kbd>→</kbd> Browse <kbd>Enter</kbd> Play <kbd>J</kbd> Join</div></div>
+<div id="shelf"></div>
+<div id="players" role="group" aria-label="Player seats"></div></section>
 <div id="veil" hidden><section role="dialog" aria-modal="true" aria-labelledby="heading">
 <button data-action="close" class="icon" id="close" aria-label="Close">${icon('close')}</button>
 <div id="contents"></div></section></div>
 <div id="notice" role="status"></div></main>`;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'tv/lobby.css?v=qr2';
+    css.href = 'tv/lobby.css?v=seats1';
     css.onload = () => {
       ready = true;
     };
@@ -219,13 +220,14 @@ window.tvLobby = (() => {
       updatePanel(current());
     } else oldFocus?.focus();
   }
-  function roster() {
+  let lastSeats;
+  function roster(bar = false) {
     const free = freeChars(),
       people = humans(),
       needed = host.botsFill ? Math.max(0, botTarget(host.mode) - active().length) : 0;
     let bots = 0;
     return (
-      '<div class="roster">' +
+      (bar ? '' : '<div class="roster">') +
       host.players
         .map((p, i) => {
           const bot = !p && bots < needed,
@@ -245,10 +247,24 @@ window.tvLobby = (() => {
           if (p && people.indexOf(p) >= (MODE_MAX[host.mode] || 4)) status = 'Watching';
           if (p && leader() === p) status += ' · Leader';
           if (p && host.missionsOn && p.missionPts) status += ' · ' + p.missionPts + ' pts';
+          if (bar) {
+            const label = 'P' + (i + 1);
+            const isLeader = p && leader() === p;
+            const detail = !p ? (bot ? 'Bot' : 'Joinable') : isLeader ? 'Leader' :
+              p.kind === 'phone' && !p.connected ? 'Offline' : status.split(' · ')[0];
+            const face = detail !== 'Watching' && (p || bot) && charsOn() && ROSTER[ci]
+              ? '<img alt="" src="' + ART_URL(ci) + '">' : '';
+            const state = p ? 'taken' : bot ? 'bot' : 'empty';
+            const info = [label, p || bot ? name : '', status || detail, !p ? 'Open seat' : ''].filter(Boolean).join(', ');
+            return `<button class="seat ${state}" style="--player:${PLAYER_COLORS[i][0]}" data-action="join"
+              aria-label="${escapeText(info)}" title="${escapeText(info)}">
+              ${face}<span><b>${p ? escapeText(name) : label}</b>
+              <small>${p ? label + ' · ' : ''}${detail}</small></span></button>`;
+          }
           return `<div>${charsOn() && ci != null ? '<img alt="" src="' + ART_URL(ci) + '">' : '<b>P' + (i + 1) + '</b>'}<span>${escapeText(name)}</span><small>${status}</small></div>`;
         })
         .join('') +
-      '</div>'
+      (bar ? '' : '</div>')
     );
   }
   function updatePanel(k) {
@@ -457,15 +473,14 @@ window.tvLobby = (() => {
       number.hidden = !ready;
       number.textContent = ready ? n.code : '';
       byId('sound').innerHTML = icon(audioState.sound && audioOn() ? 'sound' : 'mute');
-      byId('players').innerHTML = people.length
-        ? '<button data-action="join">' +
-          people
-            .slice(0, 3)
-            .map((p) => '<span>' + escapeText(p.name) + '</span>')
-            .join('') +
-          (people.length > 3 ? ' +' + (people.length - 3) : '') +
-          '</button>'
-        : '';
+      const seats = byId('players');
+      const markup = roster(true);
+      if (lastSeats !== markup) {
+        const focused = Array.from(seats.children).indexOf(root.activeElement);
+        seats.innerHTML = markup;
+        lastSeats = markup;
+        if (focused >= 0) seats.children[focused]?.focus();
+      }
     }
     if (panel && lastPanel !== status) {
       updatePanel(k);

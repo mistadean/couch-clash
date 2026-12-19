@@ -345,7 +345,7 @@ aside {
 }
 #library {
   position: absolute;
-  bottom: 3.2vh;
+  bottom: 2.1vh;
   left: 1.4vw;
   right: 1.4vw;
 }
@@ -500,7 +500,7 @@ aside {
 }
 .card {
   aspect-ratio: auto;
-  height: min(13.2vw, 24vh);
+  height: min(12vw, 18.5vh);
   width: 100%;
 }
 .card .logo {
@@ -551,20 +551,6 @@ aside {
   right: -4%;
   height: 95%;
   top: 2%;
-}
-#players button {
-  font-size: 1.2vw;
-  color: var(--mint);
-}
-#players span {
-  max-width: 9vw;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-#players span + span {
-  border-left: 1px solid #fff6;
-  padding-left: 0.7em;
 }
 #veil {
   position: absolute;
@@ -654,7 +640,7 @@ aside {
 }
 #notice:not(:empty) {
   position: absolute;
-  bottom: 5%;
+  bottom: 15%;
   left: 50%;
   transform: translateX(-50%);
   background: #07152aef;
@@ -672,7 +658,7 @@ aside {
     transform-origin: left center;
   }
   .card {
-    height: 20vh;
+    height: 17vh;
   }
 }
 @media (max-aspect-ratio: 3/2) {
@@ -743,7 +729,7 @@ aside {
 #quickJoin {
   position: absolute;
   right: 2.4vw;
-  bottom: 35vh;
+  bottom: 40.5vh;
   flex-direction: column;
   gap: 0.45em;
   padding: 0.45em 0.45em 0.62em;
@@ -778,4 +764,51 @@ aside {
     bottom: auto;
     font-size: 2.1vw;
   }
+}
+
+/* Match host slot order. A preview bot never reserves a seat. */
+#players {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 0.58vw;
+  margin-top: 1.85vh;
+}
+.seat {
+  height: min(8.85vh, 5.8vw);
+  gap: 0.25vw;
+  padding: 0.22vw;
+  border: 1px solid #ffffff38;
+  border-radius: 0.86vw;
+  background: #13213a;
+  font-size: min(1.34vw, 2.5vh);
+}
+.seat span { min-width: 0; }
+.seat b, .seat small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.seat small { color: #bbcee8; font-size: 0.78em; margin-top: 0.15em; }
+.seat img { width: 3.5vw; height: 92%; object-fit: contain; }
+.seat.taken {
+  background: linear-gradient(120deg, #193051, #0a1a30);
+  border-color: var(--player);
+  box-shadow: inset 0 -0.2vw var(--player);
+}
+.seat.taken img { width: 2.65vw; }
+.seat.taken small { color: var(--mint); }
+.seat.empty { background: #0b172b; border: 1px dashed #8094b277; color: #d3def0; }
+.seat:hover { border-color: var(--mint); background: #1c3251; }
+@media (orientation: landscape) {
+  #feature { top: 33.5vh; }
+  #feature .logo { width: calc(28 * var(--u)); }
+  .bar { margin-bottom: 1.6vh; }
+}
+@media (orientation: portrait) {
+  #players { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 1vh; }
+  .seat { height: 8vw; font-size: 2.45vw; }
+  .seat img, .seat.taken img { width: 5vw; }
+  #library { bottom: 2vh; }
+  #feature { top: 40%; }
 }
