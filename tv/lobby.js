@@ -143,7 +143,7 @@ window.tvLobby = (() => {
 <div id="notice" role="status"></div></main>`;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'tv/lobby.css';
+    css.href = 'tv/lobby.css?v=qr1';
     css.onload = () => {
       ready = true;
     };
