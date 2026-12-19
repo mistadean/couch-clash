@@ -131,6 +131,9 @@ window.tvLobby = (() => {
 <aside><button class="outline" id="room" data-action="join"></button>
 <button class="icon" data-action="sound" id="sound" aria-label="Toggle sound"></button>
 <button class="icon" data-action="full" aria-label="Fullscreen">${icon('full')}</button></aside></header>
+<button id="quickJoin" data-action="join" aria-label="Enlarge room QR code" hidden>
+  <img alt="Scan to join"><span>Scan to join</span>
+</button>
 <section id="feature" aria-live="polite"></section>
 <section id="library"><div class="bar"><h2>Game library</h2><div id="players"></div><div class="hints"><kbd>←</kbd><kbd>→</kbd> Browse <kbd>Enter</kbd> Play <kbd>J</kbd> Join</div></div>
 <div id="shelf"></div></section>
@@ -447,6 +450,11 @@ window.tvLobby = (() => {
           : n.status === 'connecting'
             ? 'Connecting…'
             : 'Retry room');
+      // Use the same room-specific QR as the expanded panel, including custom peer settings.
+      const quickJoin = byId('quickJoin');
+      const qr = quickJoin.querySelector('img');
+      quickJoin.hidden = n.status !== 'ready' || !n.qr?.src || n.local;
+      if (!quickJoin.hidden && qr.src !== n.qr.src) qr.src = n.qr.src;
       byId('sound').innerHTML = icon(audioState.sound && audioOn() ? 'sound' : 'mute');
       byId('players').innerHTML = people.length
         ? '<button data-action="join">' +
