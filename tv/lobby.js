@@ -183,7 +183,7 @@ window.tvLobby = (() => {
     const description = descriptions[k] || lobbyHow(k).split(/(?<=[.!?])\s/)[0] || lobbyTitle(k);
     byId('feature').innerHTML = `<div>${logo(k)}
 <div class="info"><span>${icon('players')}${g.minPhones || 1}–${MODE_MAX[lobbyBase(k)] || 4} players</span><span>${icon(k === 'cup' ? 'cup' : 'pad')}${k === 'cup' ? '3 games' : g.phones ? 'Phones required' : 'Phone or keyboard'}</span></div>
-<p>${escapeText(description)}</p><div class="actions"><button class="go" data-action="play">${icon('play')}Play now</button>
+<p>${escapeText(description)}</p>${k === 'f400' && typeof f4SaveInfo === 'function' && f4SaveInfo() ? `<p style="color:#ffd23f;font-weight:700">💾 Saved game from ${escapeText(f4SaveInfo().when)} · hand ${f4SaveInfo().hand} · ${escapeText(f4SaveInfo().names)}</p>` : ''}<div class="actions">${k === 'f400' && typeof f4SaveInfo === 'function' && f4SaveInfo() ? `<button class="go" data-action="f4resume">${icon('play')}Resume saved game</button><button class="secondary" data-action="play">New game</button>` : `<button class="go" data-action="play">${icon('play')}Play now</button>`}
 <button class="secondary" data-action="how">How to play</button><button class="secondary" data-action="options" id="options" aria-label="Game options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h5m5 0h8M3 17h9m5 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg></button></div></div>`;
     const start = Math.min(Math.max(0, list.indexOf(k) - 1), Math.max(0, list.length - 4));
     byId('shelf').innerHTML =
@@ -375,6 +375,10 @@ window.tvLobby = (() => {
       case 'play':
         show('');
         startMatch();
+        break;
+      case 'f4resume':
+        show('');
+        resume400();
         break;
       case 'retry':
         startHostNet();

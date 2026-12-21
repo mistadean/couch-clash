@@ -6421,7 +6421,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script src="tv/lobby.js?v=seats1"></script>
+<script src="tv/lobby.js?v=resume1"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -6694,14 +6694,14 @@ function genCode() {
   let c = ''; for (let i = 0; i < 4; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
 function startHostNet(tries = 0) {
   if (!window.Peer) { host.net.status = 'off'; host.net.err = 'Networking library missing'; return; }
-  const code = genCode();
+  const savedRoom = lsGet(APP ? 'cc_room_app' : 'cc_room'), code = savedRoom && tries < 3 ? savedRoom : genCode();
   host.net.status = 'connecting';
   let peer;
   try { peer = new Peer(PEER_PREFIX + code.toLowerCase(), peerOpts()); }
   catch (e) { host.net.status = 'off'; host.net.err = 'Phones not available here (' + (e.message || e) + ')'; return; }
   host.peer = peer;
   peer.on('open', () => {
-    host.net.status = 'ready'; host.net.code = code;
+    host.net.status = 'ready'; host.net.code = code; lsSet(APP ? 'cc_room_app' : 'cc_room', code);
     const base = location.origin + location.pathname;
     const keep = ['peerhost', 'peerport', 'peerpath'].filter(k => params.get(k)).map(k => '&' + k + '=' + encodeURIComponent(params.get(k))).join('');
     host.net.url = base + '?join=' + code + keep;
@@ -6712,7 +6712,7 @@ function startHostNet(tries = 0) {
     } catch (e) { host.net.qr = null; }
   });
   peer.on('error', e => {
-    if (e.type === 'unavailable-id' && tries < 5) { try { peer.destroy(); } catch (x) {} startHostNet(tries + 1); return; }
+    if (e.type === 'unavailable-id' && tries < 6) { try { peer.destroy(); } catch (x) {} if (lsGet(APP ? 'cc_room_app' : 'cc_room') && tries < 2) setTimeout(() => startHostNet(tries + 1), 2500); else startHostNet(tries + 1); return; }
     if (e.type === 'peer-unavailable') return;
     if (host.net.status !== 'ready') { host.net.status = 'off'; host.net.err = 'Could not reach the connection service (' + e.type + '). Check the internet, or play with keyboards.'; }
   });
@@ -6802,6 +6802,7 @@ function hostCmd(p, c, v) {
     case 'mode': if (host.phase === 'lobby' && MODES.includes(v)) { host.mode = v; SFX.click(); } break;
     case 'cardopt': if (host.phase === 'lobby' && (v === 'timer' || v === 'four' || v === 'botbomb' || v === 'seats' || v === 'sydmins' || v === 'nmrounds' || v === 'ttcam' || v === 'f4target' || v === 'f4sort' || v === 'f4win' || v === 'f4timer')) { cardOpt(v); return; } break;
     case 'newnight': if (host.phase === 'lobby') { resetSession(); return; } break;
+    case 'f4resume': if (host.phase === 'lobby') { if (v === 'drop') { lsSet('cc_f400_save', ''); toast('Saved 400 game discarded'); broadcastPhase(); } else resume400(); return; } break;
     case 'appbots': if (host.phase === 'lobby') { host.appBots = clamp((host.appBots || 0) + (+v > 0 ? 1 : -1), 0, MAXP - humans().length); lsSet('sh_bots', host.appBots); SFX.click(); } break;
     case 'decks': if (host.phase === 'lobby' && [0, 1, 2, 3].includes(+v)) { host.shDecks = +v; lsSet('sh_decks', host.shDecks); SFX.click(); } break;
     case 'bots': if (host.phase === 'lobby') { host.botsFill = !host.botsFill; SFX.click(); } break;
@@ -6830,6 +6831,23 @@ function makePlayer(slot, kind, name) {
     input: { x: 0, y: 0, a: false, b: false }, prevA: false, prevB: false, aDown: false, aUp: false, bDown: false, cupPts: 0, keyset: null };
 }
 const humans = () => host.players.filter(p => p && p.kind !== 'bot');
+function f4SaveRead() { try { const R = JSON.parse(lsGet('cc_f400_save') || 'null'); return R && R.v === 1 && Date.now() - R.t < 7 * 864e5 ? R : null; } catch (e) { return null; } }
+function f4SaveInfo() { const R = f4SaveRead(); if (!R) return null; const d = new Date(R.t); return { hand: R.sheet ? R.sheet.rows.length + 1 : 1, names: R.players.map(q => q.name).join(', '), when: d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + (Date.now() - R.t > 864e5 / 2 ? ' ' + d.toLocaleDateString([], { weekday: 'short' }) : '') }; }
+function resume400() {
+  const R = f4SaveRead(); if (!R) { toast('No saved 400 game'); return; }
+  host.f4Target = R.target; host.f4Win = R.teamwin ? 'team' : 'player'; host.f4Timer = R.timer; host.f4Sort = R.sort !== false;
+  const old = host.players.slice(), np = new Array(host.players.length).fill(null);
+  R.players.forEach(q => { let pl = old.find(x => x && x.kind === 'phone' && x.pid && x.pid === q.pid);
+    if (pl) { pl.slot = q.slot; } else { pl = makePlayer(q.slot, q.kind === 'bot' ? 'bot' : 'phone', q.name); pl.pid = q.pid || ''; if (pl.kind === 'phone') { pl.connected = false; pl.conn = null; } }
+    pl.name = q.name; np[q.slot] = pl; });
+  old.forEach(x => { if (x && x.kind === 'phone' && x.connected && !np.includes(x)) { x.conn && (x.conn.player = null); host.pending.push({ pid: x.pid, name: x.name, conn: x.conn }); } });
+  host.players = np; host.f4Resume = R; host.mode = 'f400';
+  GAMES.f400.minPhones0 = GAMES.f400.minPhones; GAMES.f400.minPhones = 0; host.botsFillWas = host.botsFill;
+  toast('▶ Resuming 400 · hand ' + ((R.sheet ? R.sheet.rows.length : 0) + 1)); startMatch(); GAMES.f400.minPhones = GAMES.f400.minPhones0;
+}
+function drawResumeNote() { const R = host.mode === 'f400' && f4SaveInfo(); if (!R) return; const w = 470, x = W / 2 - w / 2, y = H - 64;
+  rr(x, y, w, 46, 23); ctx.fillStyle = 'rgba(255,255,255,.95)'; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = '#e8384f'; ctx.stroke();
+  text('💾 Saved 400 game (' + R.when + ', hand ' + R.hand + ') · resume it from the leader phone', W / 2, y + 29, 15, TOY.navy, 'center', 800); }
 function freeChars() { const used = new Set(host.players.filter(Boolean).map(p => p.char)); return ROSTER.map((_, i) => i).filter(i => !used.has(i)); }
 function setChar(p, ci) { p.char = ci; } // colour stays tied to the seat (P1 red, P2 blue, P3 yellow, P4 green)
 function pickChar(p, ci) {
@@ -6851,7 +6869,7 @@ function phaseInfo(p) {
   if (host.game && host.game.panel && host.phase === 'play') { try { msg.panel = host.game.panel(p); } catch (e) { msg.panel = ''; } try { msg.stick = !!(host.game.stick && host.game.stick(p)); } catch (e) {} }
   if (G) { msg.title = G.title; msg.how = G.how; msg.button = G.button; msg.buttonB = G.buttonB ? ROSTER[p.char].ability.name : ''; msg.ability = G.buttonB ? ROSTER[p.char].ability : null; }
   const l = leader();
-  Object.assign(msg, { paused: host.paused, mode: host.mode, bots: host.botsFill, fit: host.fit, sound: audioState.sound, music: audioState.music, audioLocked: !audioOn(), session: !!(G && G.session), shTimer: host.shTimer, fourColour: host.fourColour, botBomb: host.botBomb, botBombSet: !!host.botBombBuf, seatMode: host.seatMode, sydRounds: host.sydRounds, nmRounds: host.nmRounds, f4Target: host.f4Target, f4Sort: host.f4Sort, f4Win: host.f4Win, f4Timer: host.f4Timer, hasPhoto: !!(p && p.photo), ttCam: host.ttCam, hasNight: !!(host.session.shit && Object.keys(host.session.shit).length),
+  Object.assign(msg, { paused: host.paused, mode: host.mode, bots: host.botsFill, fit: host.fit, sound: audioState.sound, music: audioState.music, audioLocked: !audioOn(), session: !!(G && G.session), shTimer: host.shTimer, fourColour: host.fourColour, botBomb: host.botBomb, botBombSet: !!host.botBombBuf, seatMode: host.seatMode, sydRounds: host.sydRounds, nmRounds: host.nmRounds, f4Target: host.f4Target, f4Sort: host.f4Sort, f4Win: host.f4Win, f4Timer: host.f4Timer, f4Save: f4SaveInfo(), hasPhoto: !!(p && p.photo), ttCam: host.ttCam, hasNight: !!(host.session.shit && Object.keys(host.session.shit).length),
     leaderName: l ? l.name : '', count: humans().length, char: p.char, controls: host.controls, fight: !!(G && G.fighter),
     role: host.game && (host.phase === 'play' || host.phase === 'intro') ? (host.inGame && !host.inGame.has(p.slot) ? 'spectator' : host.game.roleOf ? host.game.roleOf(p.slot) : 'fighter') : 'fighter', gestures: !!(G && G.gestures && host.controls === 'gestures' && p.kind === 'phone'), race: !!(G && G.race) });
   if (APP) Object.assign(msg, { code: host.net.code || '', net: host.net.status, url: host.net.url || '', appBots: host.appBots || 0, shDecks: host.shDecks || 0, solo: !!host.appSolo,
@@ -7454,7 +7472,7 @@ function hostDraw() {
   ctx.setTransform(view.s, 0, 0, view.s, view.ox + sx * view.s, view.oy + sy * view.s);
   ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   host.buttons = [];
-  if (host.phase === 'lobby') drawLobby();
+  if (host.phase === 'lobby') { drawLobby(); drawResumeNote(); }
   else {
     host.game.draw();
     const pj = gl3 && host.game.proj && host.game.projParts !== false ? host.game.proj : null;
@@ -11535,7 +11553,10 @@ const Four100 = {
     const SHEET = { target: (TEAMWIN ? 'team ' : '') + TARGET, names: ORD.filter(i => g.ps[i]).map(i => g.ps[i].p.name), teams: ORD.filter(i => g.ps[i]).map(i => i % 2), rows: [], winner: null };
     host.f4Sheet = (host.f4Sheet || []).slice(-5); host.f4Sheet.push(SHEET);
     function say(m, t = 3) { g.msg = m; g.msgT = t; }
-    function refresh() { broadcastPhase(); }
+    function save() { if (g.phase !== 'sort' && g.phase !== 'bid' && g.phase !== 'play') return; if (g.trick.length) return;
+      try { lsSet('cc_f400_save', JSON.stringify({ v: 1, t: Date.now(), target: TARGET, teamwin: TEAMWIN, timer: TURN, sort: host.f4Sort !== false, dealer: g.dealer, turn: g.turn, phase: g.phase, need: g.need, handNo: g.handNo,
+        players: g.ps.map(o => ({ slot: o.p.slot, pid: o.p.pid || '', name: o.p.name, kind: o.p.kind, score: o.score, bid: o.bid, won: o.won, ready: !!g.ready[o.p.slot], hand: o.hand.map(c => [c.r, c.s, c.id]) })), sheet: SHEET, sheets: host.f4Sheet })); } catch (e) {} }
+    function refresh() { save(); broadcastPhase(); }
     function startTurn() { g.turnT = TURN || 1e9; g.turnAge = 0; g.warned = false; g.warned5 = false; const o = cur(); if (o && o.p.kind === 'phone') buzz(o.p, 60); refresh(); }
     function deal() {
       let deck, ok = false;
@@ -11587,7 +11608,7 @@ const Four100 = {
       const winners = TEAMWIN ? g.ps.filter(o => teamScore(team(o)) >= TARGET) : g.ps.filter(o => o.score >= TARGET && partner(o).score >= 0);
       if (slam) g.winTeam = team(slam);
       else if (winners.length) { const ts = [...new Set(winners.map(team))]; g.winTeam = ts.length === 1 ? ts[0] : (teamScore(0) >= teamScore(1) ? 0 : 1); }
-      if (g.winTeam != null) { SHEET.winner = teamName(g.winTeam); g.phase = 'over'; g.endT = 0; SFX.win(); SFX.cheer(); say((slam ? slam.p.name + ' took all 13! ' : '') + teamName(g.winTeam) + ' win!', 9); }
+      if (g.winTeam != null) { lsSet('cc_f400_save', ''); SHEET.winner = teamName(g.winTeam); g.phase = 'over'; g.endT = 0; SFX.win(); SFX.cheer(); say((slam ? slam.p.name + ' took all 13! ' : '') + teamName(g.winTeam) + ' win!', 9); }
       else { g.phase = 'hand'; g.phaseT = 9; SFX.ding && SFX.ding(); }
       refresh();
     }
@@ -11618,7 +11639,15 @@ const Four100 = {
       if (wins.length) return wins.slice().sort((x, y) => (x.s === 2) - (y.s === 2) || x.r - y.r)[0];
       return low(L);
     }
-    deal();
+    const R = host.f4Resume; host.f4Resume = null;
+    if (R && R.players.length === g.ps.length) {
+      g.ps.forEach(o => { const q = R.players.find(x => x.slot === o.p.slot) || {}; o.score = q.score || 0; o.bid = q.bid; o.won = q.won || 0; o.hand = (q.hand || []).map(([r, s2, id]) => ({ r, s: s2, id })); if (q.ready) g.ready[o.p.slot] = true;
+        o.madeSnd = o.bid != null && o.won >= o.bid; o.brokeSnd = o.bid != null && o.won < o.bid && o.bid - o.won > o.hand.length; });
+      g.dealer = R.dealer; g.turn = R.turn; g.need = R.need; g.handNo = R.handNo;
+      host.f4Sheet.pop(); host.f4Sheet = (R.sheets || []).slice(-6); const last = host.f4Sheet[host.f4Sheet.length - 1]; if (last) { Object.assign(SHEET, last); host.f4Sheet[host.f4Sheet.length - 1] = SHEET; } else host.f4Sheet.push(SHEET);
+      g.phase = R.phase; if (g.phase === 'sort') { g.phaseT = TURN ? 90 : 1e9; g.ps.forEach(o => { if (o.p.kind === 'bot') g.ready[o.p.slot] = true; }); } else startTurn();
+      say('▶ Welcome back! Carrying on from hand ' + (SHEET.rows.length + 1), 4); refresh();
+    } else deal();
     g.update = dt => {
       g.t += dt; if (g.msgT > 0) g.msgT -= dt; if (g.tvSheetT > 0) g.tvSheetT -= dt; if (g.bidPop && (g.bidPop.t -= dt) <= 0) g.bidPop = null; if (g.flag && (g.flag.t -= dt) <= 0) g.flag = null;
       g.cannons = g.cannons.filter(c => fireCannon(c, dt));
@@ -14742,7 +14771,7 @@ function ctlConnect() {
 }
 function lostHost() {
   if (!ctl.joined) { $('#joinErr').textContent = 'Connection lost. Try again.'; $('#joinGo').disabled = false; return; }
-  banner(APP ? 'Reconnecting…' : 'Reconnecting to the TV…');
+  banner(APP ? 'Reconnecting…' : 'Reconnecting to the TV…'); ctl.photoSent = false;
   clearTimeout(ctl.retry); ctl.retry = setTimeout(ctlConnect, 1500);
 }
 function banner(m) { const b = $('#netBanner'); if (m) { b.textContent = m; b.classList.remove('hidden'); } else b.classList.add('hidden'); }
@@ -14833,7 +14862,7 @@ function renderPad() {
         ${MODE_CAT[d.mode] === 'active' ? `<div class="row">${[['qdraw', '🤠 Quick Draw'], ['shake', '📳 Shake Race'], ['head', '🤪 Forehead'], ['says', '📱 Phone Says']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'talk' ? `<div class="row">${[['whosaid', '🕵 Who Said It?'], ['likely', '👉 Most Likely'], ['hot', '🌶 Hot Takes'], ['meld', '🧠 Mind Meld'], ['lie', '🤥 2 Truths 1 Lie']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'social' ? `<div class="row">${[['bomb', '💣 Bomb Squad'], ['draw', '🎨 Draw & Pass'], ['heist', '💰 Heist'], ['odd', '🕵 Odd One Out']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
-        ${MODE_CAT[d.mode] === 'cards' ? `<div class="row">${[['shit', '💩 Shithead'], ['big2', '🂡 Big 2'], ['f400', '♥ 400'], ['cards', '🃏 Colour Clash']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` + (d.mode === 'f400' ? `<div class="row">${B('cardopt', '🎯 Play to ' + (d.f4Target || 41), 'f4target', true)}${B('cardopt', d.f4Win === 'team' ? '👥 Win: team total' : '👤 Win: one player', 'f4win', true)}${B('cardopt', d.f4Timer === 0 ? '⏱ Timer: off' : '⏱ ' + (d.f4Timer || 30) + 's turns', 'f4timer', true)}${B('cardopt', d.f4Sort === false ? '🃏 Sort buttons: off' : '🃏 Sort buttons: on', 'f4sort', d.f4Sort !== false)}</div>` : '') + (d.mode === 'shit' ? `<div class="row">${B('cardopt', '⏱ ' + d.shTimer + 's turns', 'timer')}${B('cardopt', d.fourColour ? '4-colour ON' : '4-colour', 'four', d.fourColour)}${B('cardopt', '💺 Seats: ' + ({ off: 'Stay', shuffle: 'Shuffle', chase: 'Loser chases' }[d.seatMode] || 'Stay'), 'seats', d.seatMode !== 'off')}${B('cardopt', '🤖 Bot bombs: ' + ({ boom: 'Boom', none: 'Silent', mine: 'Mine', random: 'Random', bot: 'Custom' }[d.botBomb] || 'Boom'), 'botbomb', d.botBomb !== 'boom')}${d.hasNight ? B('newnight', 'New night') : ''}</div>` : '') : ''}
+        ${MODE_CAT[d.mode] === 'cards' ? `<div class="row">${[['shit', '💩 Shithead'], ['big2', '🂡 Big 2'], ['f400', '♥ 400'], ['cards', '🃏 Colour Clash']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` + (d.mode === 'f400' && d.f4Save ? `<div class="recbox" style="border-color:#e8384f"><div class="small" style="opacity:1"><span style="font-weight:800">💾 Saved game</span> · ${esc(d.f4Save.when)} · hand ${d.f4Save.hand}<br>${esc(d.f4Save.names)}</div><div class="row">${B('f4resume', '▶ Resume saved game', 'go', true, 'go')}${B('f4resume', 'Discard', 'drop')}</div></div>` : '') + (d.mode === 'f400' ? `<div class="row">${B('cardopt', '🎯 Play to ' + (d.f4Target || 41), 'f4target', true)}${B('cardopt', d.f4Win === 'team' ? '👥 Win: team total' : '👤 Win: one player', 'f4win', true)}${B('cardopt', d.f4Timer === 0 ? '⏱ Timer: off' : '⏱ ' + (d.f4Timer || 30) + 's turns', 'f4timer', true)}${B('cardopt', d.f4Sort === false ? '🃏 Sort buttons: off' : '🃏 Sort buttons: on', 'f4sort', d.f4Sort !== false)}</div>` : '') + (d.mode === 'shit' ? `<div class="row">${B('cardopt', '⏱ ' + d.shTimer + 's turns', 'timer')}${B('cardopt', d.fourColour ? '4-colour ON' : '4-colour', 'four', d.fourColour)}${B('cardopt', '💺 Seats: ' + ({ off: 'Stay', shuffle: 'Shuffle', chase: 'Loser chases' }[d.seatMode] || 'Stay'), 'seats', d.seatMode !== 'off')}${B('cardopt', '🤖 Bot bombs: ' + ({ boom: 'Boom', none: 'Silent', mine: 'Mine', random: 'Random', bot: 'Custom' }[d.botBomb] || 'Boom'), 'botbomb', d.botBomb !== 'boom')}${d.hasNight ? B('newnight', 'New night') : ''}</div>` : '') : ''}
         ${!['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(MODE_CAT[d.mode]) ? `<div class="row">${[['arena', '⚔ Arena'], ['smash', '🥊 Fighters'], ['race', '🏁 Racing'], ['raid', '🤝 Co-op'], ['gems', '🏆 5v5']].map(([m, l]) => B('mode', l, m, MODE_CAT[d.mode] === MODE_CAT[m])).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'party' ? `<div class="row">${['cup', 'goal', 'sumo', 'tile'].map(m => B('mode', MODE_NAMES[m].replace('🏆 ', ''), m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'team' ? `<div class="row">${[['gems', '💎 Gem Grab'], ['zones', '🚩 Zones'], ['ball', '⚽ Toy Ball'], ['train', '🚂 Train']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
