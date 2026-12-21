@@ -11488,7 +11488,7 @@ const Four100 = {
     const TARGET = host.f4Target || 41, TEAMWIN = host.f4Win === 'team', ORD = [0, 2, 1, 3];
     const g = { t: 0, done: false, sheetOpen: {}, err: {}, tvSheetT: 0, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
     players.slice(0, 4).forEach(p => g.ps.push({ p, hand: [], score: 0, bid: null, won: 0, delta: 0 }));
-    const N = g.ps.length, nextI = i => (i + 1) % N, // clockwise round the TV table: bottom → left → top → right cur = () => g.ps[g.turn];
+    const N = g.ps.length, nextI = i => (i + 1) % N, /* clockwise round the TV table: bottom, left, top, right */ cur = () => g.ps[g.turn];
     const idx = o => g.ps.indexOf(o), partner = o => g.ps[(idx(o) + 2) % N], team = o => idx(o) % 2;
     const teamName = k => g.ps.filter((_, i) => i % 2 === k).map(o => o.p.name).join(' & ');
     const teamScore = k => g.ps.filter((_, i) => i % 2 === k).reduce((s, o) => s + o.score, 0);
