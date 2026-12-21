@@ -252,6 +252,7 @@ html,body{background:var(--sky1)}
 #padMsg .rmap span.w{background:#8a93b8}#padMsg .rmap span.p{background:#000}#padMsg .rmap span.g{background:#5b64a8}#padMsg .rmap span b{font-size:10px;color:#ffd23f;margin:0;display:inline}
 #padMsg .rmap i{width:84%;height:84%;border-radius:4px;font-style:normal;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid #fff}#padMsg .rmap i.gh{opacity:.75;border-style:dashed}#padMsg .rmap .me i{outline:2px solid #ffd23f}
 .rxrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.rxb{font-size:24px;line-height:1;padding:8px 9px;border-radius:14px;border:2px solid #c9cfee;background:#eef1ff;box-shadow:0 3px 0 #c9cfee}.rxb:active{transform:scale(.9)}
+#padMsg .f4board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 4px}#padMsg .f4board .bb{border-radius:14px;padding:5px 2px 6px;background:#fff;border:3px solid #ff9a1f;display:flex;flex-direction:column;align-items:center;line-height:1.1}#padMsg .f4board .bb.tb{border-color:#2fa8ff}#padMsg .f4board .bb .nm{font-size:11px;font-weight:700;color:#1b1f5e;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#padMsg .f4board .bb .bv{font-size:34px;font-weight:900;color:#1b1f5e}#padMsg .f4board .bb.ta .bv{color:#e07a10}#padMsg .f4board .bb.tb .bv{color:#1e6fd9}#padMsg .f4board .bb .wn{font-size:11px;font-weight:800;color:#5a6390}#padMsg .f4board .bb .wn.ok{color:#1b7a3a}#padMsg .f4board .bb.me{background:#fff6d6}#padMsg .f4board .bb.now{animation:f4pulse 1s infinite;background:#fff1b8}@keyframes f4pulse{50%{box-shadow:0 0 0 5px rgba(255,210,63,.6)}}#padMsg .f4tally{font-size:13px;font-weight:800;color:#1b1f5e;margin-bottom:4px}
 #padMsg .cdbar{position:sticky;bottom:-2px;margin:12px -6px -6px;height:30px;border-radius:15px;background:rgba(27,31,94,.12);overflow:hidden;z-index:3}#padMsg .cdbar>i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#22d39b,#7cf5c4);border-radius:15px;transition:width .25s linear}#padMsg .cdbar.red>i{background:linear-gradient(90deg,#ff3b55,#ff7a8a)}#padMsg .cdbar>span{position:relative;display:block;text-align:center;line-height:30px;font-weight:800;color:#1b1f5e}#padMsg .cdbar.red>span{color:#fff}
 #padMsg .f4paper{background:#fffbe6;background-image:repeating-linear-gradient(#fffbe6 0 25px,#c9d6f5 25px 26px);border:2px solid #e3d9b0;border-radius:12px;padding:10px 8px;margin:8px 0;color:#1b1f5e;text-align:left;font-family:'Comic Sans MS','Chalkboard SE','Marker Felt',cursive}#padMsg .f4paper .gh{font-weight:800;font-size:15px;color:#c0392b;margin:4px 0 2px}#padMsg .f4s{width:100%;border-collapse:collapse;font-size:12px}#padMsg .f4s th{font-size:11px;color:#1b1f5e;padding:2px;border-bottom:2px solid #c0392b;word-break:break-word}#padMsg .f4s td{text-align:center;padding:2px 1px;border-bottom:1px solid #c9d6f5;line-height:1.15}#padMsg .f4s td.n{color:#8a93b8;font-size:11px}#padMsg .f4s .mk{color:#1b7a3a}#padMsg .f4s .bk{color:#c0392b}#padMsg .f4s .t{display:block;font-weight:800;font-size:14px;color:#1b1f5e}#padMsg .f4s th.ta{color:#e07a10}#padMsg .f4s th.tb{color:#1e6fd9}
 #padMsg [data-sort] .pcard{touch-action:none;transition:box-shadow .15s}#padMsg [data-sort] .pcard.dragging{position:relative;z-index:9;transition:none;box-shadow:0 14px 24px rgba(20,24,60,.35)}#padMsg [data-sort] .pcard.dropL{box-shadow:-6px 0 0 #ffc61a}#padMsg [data-sort] .pcard.dropR{box-shadow:6px 0 0 #ffc61a}.sortrow .pbtn{font-size:14px;padding:8px 10px}
@@ -11487,7 +11488,7 @@ const Four100 = {
   how: "Two teams of two: partners sit opposite. Hearts are always trumps. Everyone bids how many tricks they'll win (at least 2), and the table must bid 11+ or it's redealt. Make your bid to score it, miss and you lose it. Bids of 5+ are worth extra. First to the target (41 by default) wins, as long as their partner is above zero. Drag your cards to arrange them, and open the score sheet any time.",
   create(players) {
     const TURN = host.f4Timer === 0 ? 0 : (host.f4Timer || 30), TARGET = host.f4Target || 41, TEAMWIN = host.f4Win === 'team', ORD = [0, 2, 1, 3];
-    const g = { t: 0, done: false, sheetOpen: {}, err: {}, tvSheetT: 0, ready: {}, turnAge: 0, warned: false, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
+    const g = { t: 0, done: false, sheetOpen: {}, err: {}, tvSheetT: 0, ready: {}, bidPop: null, turnAge: 0, warned: false, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
     players.slice(0, 4).forEach(p => g.ps.push({ p, hand: [], score: 0, bid: null, won: 0, delta: 0 }));
     const N = g.ps.length, nextI = i => (i + 1) % N, /* clockwise round the TV table: bottom, left, top, right */ cur = () => g.ps[g.turn];
     const idx = o => g.ps.indexOf(o), partner = o => g.ps[(idx(o) + 2) % N], team = o => idx(o) % 2;
@@ -11513,7 +11514,7 @@ const Four100 = {
     }
     const bidTotal = () => g.ps.reduce((s, o) => s + (o.bid || 0), 0);
     function placeBid(o, b) {
-      b = Math.max(F4.minBid(o.score), Math.min(13, b | 0)); o.bid = b; SFX.pop(); say(o.p.name + ' bids ' + b);
+      b = Math.max(F4.minBid(o.score), Math.min(13, b | 0)); o.bid = b; SFX.pop(); g.bidPop = { o, b, t: 2.6 }; burst && burst(...seat(o), o.p.color || '#ffd23f', 14, 240, 5, 0.4);
       if (g.ps.every(x => x.bid != null)) {
         const tot = bidTotal();
         if (tot < g.need) { say('Only ' + tot + ' bid, table needs ' + g.need + ': redeal!', 3); g.phase = 'redeal'; g.phaseT = 2.6; g.dealer = nextI(g.dealer); refresh(); return; }
@@ -11581,7 +11582,7 @@ const Four100 = {
     }
     deal();
     g.update = dt => {
-      g.t += dt; if (g.msgT > 0) g.msgT -= dt; if (g.tvSheetT > 0) g.tvSheetT -= dt; fx.update(dt);
+      g.t += dt; if (g.msgT > 0) g.msgT -= dt; if (g.tvSheetT > 0) g.tvSheetT -= dt; if (g.bidPop && (g.bidPop.t -= dt) <= 0) g.bidPop = null; fx.update(dt);
       if (g.phase === 'over') { g.endT += dt; if (g.endT > 9) g.done = true; return; }
       if (g.phase === 'deal') { g.phaseT -= dt; if (g.phaseT <= 0) { g.phase = 'sort'; g.phaseT = TURN ? 90 : 1e9; g.ready = {}; g.ps.forEach(o => { if (o.p.kind === 'bot') g.ready[o.p.slot] = true; }); say('Arrange your cards, then tap Ready', 4); refresh(); } return; }
       if (g.phase === 'sort') { g.phaseT -= dt; if (g.phaseT <= 0 || g.ps.every(o => g.ready[o.p.slot])) { g.phase = 'bid'; say(cur().p.name + ' bids first', 2.5); startTurn(); } return; }
@@ -11633,16 +11634,17 @@ const Four100 = {
         return `<b>${g.ready[p.slot] ? '✓ Ready' : '🃏 Arrange your hand'}</b>` + top + `<div class="small" style="opacity:1">${g.ready[p.slot] ? 'Waiting for ' + waitOn.join(', ') + ' · you can still move cards' : 'No rush: sort your cards, then tap Ready. Bidding starts when everyone is ready.'}</div>` +
           handView(() => false) + (g.ready[p.slot] ? '' : '<button class="pbtn big go" data-c="pp" data-v="ready">✓ Ready to bid</button>') + (TURN ? bar(g.phaseT, 90) : '') + sheetBtns; }
       if (g.phase === 'deal' || g.phase === 'redeal') return `<b>${g.phase === 'redeal' ? '🔄 Not enough bid: redealing' : '🃏 Dealing…'}</b>` + top;
-      const bids = g.ps.map(x => `${esc(x.p.name)}: ${x.bid == null ? '…' : x.bid}${g.phase === 'play' ? ' (' + x.won + ')' : ''}`).join(' · ');
+      const board = `<div class="f4board">${ORD.filter(i => g.ps[i]).map(i => g.ps[i]).map(x => `<div class="bb ${team(x) ? 'tb' : 'ta'}${x === o ? ' me' : ''}${x === cur() && g.phase === 'bid' ? ' now' : ''}"><span class="nm">${x === o ? 'You' : esc(x.p.name)}${x === mate ? ' 🤝' : ''}</span><span class="bv">${x.bid == null ? (x === cur() && g.phase === 'bid' ? '🤔' : '–') : x.bid}</span>${g.phase !== 'bid' && x.bid != null ? `<span class="wn${x.won >= x.bid ? ' ok' : ''}">won ${x.won}${x.won >= x.bid ? ' ✓' : ''}</span>` : ''}</div>`).join('')}</div>` +
+        `<div class="f4tally">Table: ${bidTotal()} bid · ${g.need} needed${g.phase === 'bid' && bidTotal() < g.need ? ' (' + (g.need - bidTotal()) + ' short)' : ''}</div>`;
       if (g.phase === 'bid') {
         const mn = F4.minBid(o.score), last = g.ps.filter(x => x.bid == null).length === 1;
         const btns = mine ? `<div class="row" style="flex-wrap:wrap">${Array.from({ length: 14 - mn }, (_, k) => mn + k).map(b => `<button class="pbtn${b === mn ? ' go' : ''}" data-c="pp" data-v="bid:${b}">${b}<span style="font-size:.7em;opacity:.75"> · ${F4.val(b, o.score)}pts</span></button>`).join('')}</div>` : '';
         return `<b>${mine ? '⭐ Your bid: how many tricks will you win?' : 'Waiting for ' + esc(cur().p.name) + ' to bid'}</b>` + top +
-          `<div class="small" style="opacity:1">Bids: ${bids} · table so far ${bidTotal()}/${g.need}${mine && last && bidTotal() + mn < g.need ? ' · <span style="font-weight:800;color:#e8384f">you need ' + (g.need - bidTotal()) + ' or it redeals</span>' : ''}</div>` + handView(() => false) + btns + (mine && TURN ? bar(g.turnT, TURN) : '') + sheetBtns;
+          board + (mine && last && bidTotal() + mn < g.need ? `<div class="small" style="opacity:1;font-weight:800;color:#e8384f">You're last: bid ${g.need - bidTotal()}+ or it redeals</div>` : '') + handView(() => false) + btns + (mine && TURN ? bar(g.turnT, TURN) : '') + sheetBtns;
       }
       const ls = leadSuit();
       return `<b>${g.phase === 'trick' ? esc(trickWin().o.p.name) + ' takes the trick' : mine ? (ls == null ? '⭐ Your lead: play anything' : '⭐ Your turn: follow ' + SUITS[ls] + ' if you can') : 'Waiting for ' + esc(cur().p.name)}</b>` + top +
-        `<div class="small" style="opacity:1">You bid <span style="font-weight:800">${o.bid}</span>, won <span style="font-weight:800">${o.won}</span> · partner ${mate.won}/${mate.bid}</div>` +
+        board +
         handView(c => mine && g.phase === 'play' && !legal(o, c)) + (g.err[p.slot] ? `<div class="small" style="opacity:1;color:#ff9aab">${esc(g.err[p.slot])}</div>` : '') +
         (mine && g.phase === 'play' ? `<div class="small" style="opacity:1">${g.sel[p.slot] ? 'Tap it again or press Play' : 'Tap a card to pick it'}</div>${g.sel[p.slot] ? '<div class="row"><button class="pbtn big go" data-c="pp" data-v="play">Play ▶</button></div>' : ''}` : '') + (mine && TURN && g.phase === 'play' ? bar(g.turnT, TURN) : '') + sheetBtns;
     };
@@ -11656,14 +11658,24 @@ const Four100 = {
         text(teamName(k), x + 14, y + 25, 15, TOY.navy, 'left', 700); toyText(String(teamScore(k)), x + 254, y + 20, 22, k ? '#2fa8ff' : '#ff9a1f', 'center', TOY.navy); });
       toyText('♥ Hearts are trumps · ' + (TEAMWIN ? 'team total ' : 'first player to ') + TARGET, 150, 74, 15, '#fff', 'center', TOY.navy);
       g.ps.forEach((o, i) => { const [x, y] = seatXY(i, N), act = cur() === o && (g.phase === 'bid' || g.phase === 'play');
-        const badge = g.phase === 'bid' ? (o.bid == null ? null : ['BID ' + o.bid, TOY.coral]) : o.bid != null && g.phase !== 'deal' ? [o.won + ' / ' + o.bid, o.won >= o.bid ? '#22b573' : '#8a93b8'] : null;
+        const badge = null; /* bids now show as the big chips beside each seat */
         seatCard(x, y, o.p, act, (team(o) ? '🔵 ' : '🟠 ') + 'Score ' + o.score, g.phase === 'sort' ? (g.ready[o.p.slot] ? ['✓ READY', '#22b573'] : ['SORTING', '#8a93b8']) : act && TURN ? ['⏱ ' + Math.max(0, Math.ceil(g.turnT)), g.turnT <= 10 ? '#e8384f' : TOY.coral] : act ? ['TURN', TOY.coral] : badge);
         if (act && badge) { rr(x - 102, y - 66, 72, 26, 13); ctx.fillStyle = badge[1]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = TOY.navy; ctx.stroke(); toyText(badge[0], x - 66, y - 53, 14, '#fff', 'center', TOY.navy); }
+        if (g.phase !== 'deal' && g.phase !== 'sort') { const cx = x + (x > W * 0.75 ? -132 : 132), cy = y, tc = team(o) ? '#2fa8ff' : '#ff9a1f', thinking = o.bid == null && act && g.phase === 'bid', pul = thinking ? 1 + Math.sin(g.t * 6) * 0.08 : 1;
+          if (o.bid != null || thinking) { ctx.save(); ctx.translate(cx, cy); ctx.scale(pul, pul); ctx.beginPath(); ctx.arc(0, 0, 36, 0, 7); ctx.fillStyle = thinking ? '#fff6d6' : tc; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = TOY.navy; ctx.stroke();
+            if (o.bid != null && g.phase !== 'bid') { ctx.beginPath(); ctx.arc(0, 0, 43, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, o.won / Math.max(1, o.bid))); ctx.lineWidth = 7; ctx.strokeStyle = o.won >= o.bid ? '#22d39b' : '#ffd23f'; ctx.stroke(); }
+            toyText(o.bid != null ? String(o.bid) : '?', 0, 2, 34, '#fff', 'center', TOY.navy); ctx.restore();
+            toyText(o.bid == null ? 'BIDDING' : g.phase === 'bid' ? 'BID' : 'WON ' + o.won, cx, cy - 52, 13, '#fff', 'center', TOY.navy); } }
         const k = g.phase === 'deal' ? 0 : Math.min(13, o.hand.length); for (let j = 0; j < k; j++) drawPBack(x - 60 + j * 9, y + (y > TCY ? -84 : 84), 0.36);
         if (i === g.dealer) toyText('DEALER', x, y + (y > TCY ? 62 : -62), 13, TOY.sun, 'center', TOY.navy); });
       g.trick.forEach(t => { if (!t.c.fly) { const [x, y] = trickXY(t.o); drawPCard(x, y, t.c, 1.15, 0, true); } });
       if (g.phase === 'sort') toyText('Everyone arranges their hand · bidding starts when all are ready', W / 2, TCY + 10, 22, '#fff', 'center', TOY.navy);
-      if (g.phase === 'bid') toyText((cur() ? cur().p.name + ' is bidding' : '') + ' · table ' + bidTotal() + '/' + g.need, W / 2, TCY + 10, 24, '#fff', 'center', TOY.navy);
+      if (g.phase === 'bid') { toyText(cur() ? cur().p.name + ' is bidding…' : '', W / 2, TCY - 14, 26, '#fff', 'center', TOY.navy);
+        const bw2 = 300, bx2 = W / 2 - bw2 / 2, by2 = TCY + 16, f = Math.min(1, bidTotal() / g.need); rr(bx2, by2, bw2, 22, 11); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fill(); if (f > 0) { rr(bx2, by2, Math.max(22, bw2 * f), 22, 11); ctx.fillStyle = f >= 1 ? '#22d39b' : '#ffd23f'; ctx.fill(); }
+        toyText('Table ' + bidTotal() + ' / ' + g.need + ' needed', W / 2, by2 + 44, 17, '#fff', 'center', TOY.navy); }
+      if (g.bidPop) { const bp = g.bidPop, a2 = Math.min(1, bp.t * 2), sc = 1 + Math.max(0, bp.t - 2.3) * 1.6; ctx.save(); ctx.globalAlpha = a2; ctx.translate(W / 2, TCY - 92); ctx.scale(sc, sc);
+        rr(-250, -44, 500, 88, 30); ctx.fillStyle = team(bp.o) ? '#2fa8ff' : '#ff9a1f'; ctx.fill(); ctx.lineWidth = 6; ctx.strokeStyle = TOY.navy; ctx.stroke();
+        headline(bp.o.p.name.toUpperCase() + ' BIDS ' + bp.b, 0, 2, 40, '#fff', TOY.navy); ctx.restore(); }
       if (g.phase === 'play' && !g.trick.length) toyText(cur().p.name + ' leads', W / 2, TCY + 10, 26, '#fff', 'center', TOY.navy);
       fx.draw();
       if ((g.phase === 'hand' || g.phase === 'over' || g.tvSheetT > 0) && SHEET.rows.length) {
