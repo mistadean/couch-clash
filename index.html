@@ -11479,22 +11479,7 @@ const BigTwo = {
 /* ---------------- ♥ 400 (ARBA'MEYEH) ----------------
    Lebanese/Syrian partnership trick-taking. Partners sit opposite, hearts are always trumps,
    everyone bids once, table must bid enough or it's redealt, first to 41 (partner above zero) wins. */
-/* cartoon hand for the 400 partner dap: points along +x, mir = -1 flips it */
-function f4Hand(x, y, s, ang, pose, cuff, mir, alpha = 1, flip = 1) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(ang); ctx.scale(s * mir, s * flip);
-  const skin = '#f0c09a', ink = TOY.navy, cap = (x1, y1, x2, y2, w) => { ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineWidth = w + 6; ctx.strokeStyle = ink; ctx.stroke(); ctx.lineWidth = w; ctx.strokeStyle = skin; ctx.stroke(); };
-  rr(-92, -27, 50, 54, 10); ctx.fillStyle = cuff; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = ink; ctx.stroke();
-  rr(-96, -30, 14, 60, 6); ctx.fillStyle = shade(cuff, -0.25); ctx.fill(); ctx.stroke();
-  rr(-48, -26, 52, 52, 18); ctx.fillStyle = skin; ctx.fill(); ctx.lineWidth = 4; ctx.strokeStyle = ink; ctx.stroke();
-  const len = { open: 34, grip: 20, fist: 9, snap: 26 }[pose] || 30;
-  for (let k = 0; k < 4; k++) { const fy = -18 + k * 12, L = pose === 'snap' ? (k === 0 ? 4 : k === 1 ? 30 : 14) : pose === 'grip' ? len - k * 2 : len - Math.abs(k - 1.2) * 3;
-    if (pose === 'fist') { ctx.beginPath(); ctx.arc(8, fy, 7.5, 0, 7); ctx.fillStyle = skin; ctx.fill(); ctx.lineWidth = 3.5; ctx.strokeStyle = ink; ctx.stroke(); }
-    else cap(2, fy, 2 + L, fy + (pose === 'grip' ? 6 : 0), 10); }
-  if (pose === 'fist') cap(-14, -2, 6, -2, 11);
-  else if (pose === 'snap') { cap(-10, -24, 4, -34, 11); ctx.fillStyle = '#ffd23f'; for (let k = 0; k < 3; k++) { const a = -1.2 + k * 0.6; ctx.beginPath(); ctx.moveTo(14 + Math.cos(a) * 12, -38 + Math.sin(a) * 12); ctx.lineTo(14 + Math.cos(a) * 24, -38 + Math.sin(a) * 24); ctx.lineWidth = 4; ctx.strokeStyle = '#ffd23f'; ctx.stroke(); } }
-  else cap(-16, -24, pose === 'grip' ? 4 : 0, pose === 'grip' ? -30 : -44, 11);
-  ctx.restore();
-}
+const F4IMG = {}; ['arm_l_o', 'arm_r_o', 'clasp_o', 'arm_l_b', 'arm_r_b', 'clasp_b'].forEach(n => { const im = new Image(); im.src = 'assets/f400/' + n + '.webp'; F4IMG[n] = im; });
 const F4 = {
   minBid: s => s >= 50 ? 5 : s >= 40 ? 4 : s >= 30 ? 3 : 2,
   minTotal: hi => hi >= 50 ? 14 : hi >= 40 ? 13 : hi >= 30 ? 12 : 11,
@@ -11721,21 +11706,6 @@ const Four100 = {
         toyText('Table ' + bidTotal() + ' / ' + g.need + ' needed', W / 2, by2 + 44, 17, '#fff', 'center', TOY.navy); }
       if (g.flag) { const fl = g.flag, a3 = Math.min(1, fl.t * 2); ctx.save(); ctx.globalAlpha = a3; rr(W / 2 - 220, TCY - 136, 440, 64, 24); ctx.fillStyle = fl.kind === 'made' ? '#22b573' : '#8a93b8'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = TOY.navy; ctx.stroke();
         toyText(fl.o.p.name + (fl.kind === 'made' ? ' made their bid!' : ' has broken'), W / 2, TCY - 104, 26, '#fff', 'center', TOY.navy); ctx.restore(); }
-      if (g.dap) { const d = g.dap, t = d.t, ease = u => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3), col = team(d.A) ? '#2fa8ff' : '#ff9a1f', fade = Math.min(1, (1.9 - t) * 3);
-        const [ax, ay] = seat(d.A), [bx, by] = seat(d.B), mx = (ax + bx) / 2, my = (ay + by) / 2, L = Math.hypot(bx - ax, by - ay), ux = (bx - ax) / L, uy = (by - ay) / L, th = Math.atan2(uy, ux);
-        ctx.save(); ctx.globalAlpha = Math.min(1, t * 4, (1.9 - t) * 3) * 0.6; ctx.fillStyle = 'rgba(20,24,60,.45)'; ctx.fillRect(0, 0, W, H); ctx.restore();
-        /* how far each hand is from the middle: reach out, slam, hold, let go back into the name tag */
-        const reach = L / 2 - 70, gapAt = t < 0.5 ? 12 + (reach - 12) * (1 - ease(t / 0.5)) + 40 * (1 - ease(t / 0.5)) * 0 : t < 0.62 ? 12 + 48 * (1 - ease((t - 0.5) / 0.12)) : t < 1.35 ? 12 : 12 + (reach - 12) * ease((t - 1.35) / 0.55);
-        const gapIn = t < 0.5 ? 60 + (reach - 60) * (1 - ease(t / 0.5)) : gapAt;
-        const pump = t >= 0.62 && t < 1.35 ? Math.sin(Math.min(1, (t - 0.62) / 0.36) * Math.PI) * 10 : 0, tilt = t < 0.5 ? 0 : t < 0.62 ? 0.55 * ease((t - 0.5) / 0.12) : t < 1.35 ? 0.55 : 0.55 * (1 - ease((t - 1.35) / 0.55));
-        const pose = t < 0.55 ? 'open' : t < 1.4 ? 'grip' : 'open', sc = 1.5 + (t > 0.62 && t < 0.72 ? (0.72 - t) * 1.2 : 0);
-        [[d.A, -1], [d.B, 1]].forEach(([o, side]) => { const dx = side < 0 ? ux : -ux, dy = side < 0 ? uy : -uy, px = -dy, py = dx;
-          const hx = mx - dx * gapIn + px * pump * side, hy = my - dy * gapIn + py * pump * side, [sx, sy] = seat(o), tx = sx + dx * 58, ty = sy + dy * 58;
-          const ang = Math.atan2(dy, dx) + (side < 0 ? -tilt : tilt), wx = hx - Math.cos(ang) * 92 * sc, wy = hy - Math.sin(ang) * 92 * sc;
-          ctx.save(); ctx.globalAlpha = fade; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(wx, wy); ctx.lineWidth = 46; ctx.strokeStyle = TOY.navy; ctx.stroke(); ctx.lineWidth = 38; ctx.strokeStyle = col; ctx.stroke();
-          ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.moveTo(tx - px * 8, ty - py * 8); ctx.lineTo(wx - px * 8, wy - py * 8); ctx.stroke(); ctx.restore();
-          f4Hand(hx, hy, sc, ang, pose, col, 1, fade, side < 0 ? 1 : -1); });
-        if (t > 0.62) { const a4 = Math.min(1, (t - 0.62) * 4, (1.9 - t) * 3); ctx.save(); ctx.globalAlpha = a4; const horiz = Math.abs(ux) > 0.5; headline(d.A.p.name.split(' ').pop().toUpperCase() + ' & ' + d.B.p.name.split(' ').pop().toUpperCase() + ' BOTH MADE IT', horiz ? mx : mx + 300, horiz ? my + 125 : my - 105, horiz ? 30 : 24, '#fff', col); ctx.restore(); } }
       if (g.conf.length) { for (const q of g.conf) { const fl = Math.cos(q.f); ctx.save(); ctx.globalAlpha = Math.min(1, (q.life - q.age) * 1.5); ctx.translate(q.x, q.y); ctx.rotate(q.r);
           if (q.streamer) { ctx.strokeStyle = q.col; ctx.lineWidth = q.w * (0.5 + Math.abs(fl) * 0.5); ctx.lineCap = 'round'; ctx.beginPath(); for (let k = 0; k <= 6; k++) { const yy = -q.h / 2 + q.h * k / 6, xx = Math.sin(k * 1.2 + q.f) * 6; if (k) ctx.lineTo(xx, yy); else ctx.moveTo(xx, yy); } ctx.stroke(); }
           else { ctx.scale(1, fl); ctx.fillStyle = q.col; ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(-q.w / 2, 0, q.w, q.h / 2); }
@@ -11767,6 +11737,24 @@ const Four100 = {
           text((r.delta > 0 ? '+' : '') + r.delta, bx + 390, yy, 20, r.delta > 0 ? '#22b573' : '#e8384f', 'center', 900); text(String(r.score), bx + 470, yy, 20, TOY.navy, 'center', 900); });
       }
       if (g.msgT > 0 && g.phase !== 'hand') { ctx.globalAlpha = Math.min(1, g.msgT * 2); toyText(g.msg, W / 2, TCY + 120, 24, '#fff', 'center', TOY.navy); ctx.globalAlpha = 1; }
+      if (g.dap) { const d = g.dap, t = d.t, ease = u => 1 - Math.pow(1 - Math.max(0, Math.min(1, u)), 3), k = team(d.A) ? 'b' : 'o', col = team(d.A) ? '#2fa8ff' : '#ff9a1f', fade = Math.max(0, Math.min(1, (1.9 - t) * 3));
+        const okI = im => im && im.complete && im.naturalWidth;
+        const [ax, ay] = seat(d.A), [bx, by] = seat(d.B), horiz = Math.abs(ax - bx) > Math.abs(ay - by);
+        /* the 'left' arm comes from the left seat (or the top seat for a top/bottom pair) */
+        const [p1, p2] = horiz ? (ax < bx ? [[ax, ay], [bx, by]] : [[bx, by], [ax, ay]]) : (ay < by ? [[ax, ay], [bx, by]] : [[bx, by], [ax, ay]]);
+        const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2, L = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]), rot = horiz ? 0 : Math.PI / 2;
+        ctx.save(); ctx.globalAlpha = Math.min(1, t * 4, (1.9 - t) * 3) * 0.55; ctx.fillStyle = 'rgba(20,24,60,.5)'; ctx.fillRect(0, 0, W, H); ctx.restore();
+        if (t < 0.55) {
+          const u = ease(t / 0.55), tip = (L / 2 - 70) * (1 - u) + 4, iL = F4IMG['arm_l_' + k], iR = F4IMG['arm_r_' + k], sc = 0.62;
+          ctx.save(); ctx.globalAlpha = Math.min(1, t * 6); ctx.translate(mx, my); ctx.rotate(rot);
+          if (okI(iL)) ctx.drawImage(iL, -tip - iL.naturalWidth * sc, -iL.naturalHeight * sc * 0.56, iL.naturalWidth * sc, iL.naturalHeight * sc);
+          if (okI(iR)) ctx.drawImage(iR, tip, -iR.naturalHeight * sc * 0.56, iR.naturalWidth * sc, iR.naturalHeight * sc);
+          ctx.restore();
+        } else {
+          const u = t - 0.55, pop = 1 + Math.max(0, 0.14 - u) * 2.4, bob = Math.sin(Math.min(1, u / 0.5) * Math.PI) * 8, ic = F4IMG['clasp_' + k], sc = 0.72 * pop;
+          if (okI(ic)) { ctx.save(); ctx.globalAlpha = fade; ctx.translate(mx, my + bob); ctx.drawImage(ic, -ic.naturalWidth * sc / 2, -ic.naturalHeight * sc * 0.62, ic.naturalWidth * sc, ic.naturalHeight * sc); ctx.restore(); }
+        }
+        if (t > 0.6) { const a4 = Math.min(1, (t - 0.6) * 4, (1.9 - t) * 3); ctx.save(); ctx.globalAlpha = a4; headline(d.A.p.name.split(' ').pop().toUpperCase() + ' & ' + d.B.p.name.split(' ').pop().toUpperCase() + ' BOTH MADE IT', horiz ? mx : mx + 300, horiz ? my + 150 : my - 105, horiz ? 30 : 24, '#fff', col); ctx.restore(); } }
       if (g.phase === 'over') { headline(teamName(g.winTeam).toUpperCase() + ' WIN!', W / 2, 110, 52, TOY.sun, TOY.orange); confetti(50, 1); }
     };
     return g;
