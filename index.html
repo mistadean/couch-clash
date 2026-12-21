@@ -6465,7 +6465,7 @@ const PLAYER_COLORS = [['#ff4d5e', '#b32435'], ['#3fa9ff', '#1670b8'], ['#ffd23f
   ['#a66bff', '#6a35c4'], ['#ff6fcf', '#c22f93'], ['#3fe0d0', '#1a9c90'], ['#a8e040', '#6a9a1a'], ['#c49a6c', '#8a6238']];
 const MAXP = 10;
 // How many players each mode takes. Extra people in the lobby watch that game from their phones.
-const MODE_MAX = { troll: 8, night: 8, haul: 8, syd: 6, cup: 4, goal: 4, sumo: 4, tile: 4, arena: 4, smash: 4, duel: 4, tag: 4, race: 4, fort: 10, raid: 10, gems: 10, zones: 10, ball: 10, train: 10, odd: 10, cards: 8, shit: 10, big2: 4, bomb: 10, draw: 10, heist: 10, whosaid: 10, likely: 10, hot: 10, meld: 10, lie: 10, qdraw: 10, shake: 10, head: 10, says: 10, robo: 8, arms: 10, dice: 8, turf: 10 };
+const MODE_MAX = { troll: 8, night: 8, haul: 8, syd: 6, cup: 4, goal: 4, sumo: 4, tile: 4, arena: 4, smash: 4, duel: 4, tag: 4, race: 4, fort: 10, raid: 10, gems: 10, zones: 10, ball: 10, train: 10, odd: 10, cards: 8, shit: 10, big2: 4, f400: 4, bomb: 10, draw: 10, heist: 10, whosaid: 10, likely: 10, hot: 10, meld: 10, lie: 10, qdraw: 10, shake: 10, head: 10, says: 10, robo: 8, arms: 10, dice: 8, turf: 10 };
 // Bots fill up to this many seats: a full 5v5 for team modes, 4 for everything else.
 const botTarget = m => APP && m === 'shit' ? Math.min(MAXP, Math.max(2, humans().length + (host.appBots || 0))) : botTarget0(m);
 const botTarget0 = m => GAMES[m] && GAMES[m].noBots ? 0 : GAMES[m] && GAMES[m].practiceBots ? (active().filter(p => p.kind === 'phone').length >= 3 ? 0 : 4) : MODE_CAT[m] === 'team' ? 10 : Math.min(4, MODE_MAX[m] || 4);
@@ -6757,8 +6757,8 @@ function onCtrlClose(conn) {
   if (host.phase === 'lobby') { host.players[p.slot] = null; toast(p.name + ' left'); }
   broadcastPhase(); // leadership may have moved to another phone
 }
-const MODES = ['troll', 'night', 'haul', 'syd', 'cup', 'arena', 'goal', 'sumo', 'tile', 'smash', 'duel', 'tag', 'race', 'fort', 'raid', 'gems', 'zones', 'ball', 'train', 'odd', 'cards', 'shit', 'big2', 'bomb', 'draw', 'heist', 'whosaid', 'likely', 'hot', 'meld', 'lie', 'qdraw', 'shake', 'head', 'says', 'robo', 'arms', 'dice', 'turf'];
-const MODE_CAT = { troll: 'strat', night: 'strat', haul: 'strat', syd: 'strat', cup: 'party', goal: 'party', sumo: 'party', tile: 'party', arena: 'arena', smash: 'fight', duel: 'fight', tag: 'fight', race: 'race', fort: 'coop', raid: 'coop', gems: 'team', zones: 'team', ball: 'team', train: 'team', odd: 'social', cards: 'cards', shit: 'cards', big2: 'cards', bomb: 'social', draw: 'social', heist: 'social', whosaid: 'talk', likely: 'talk', hot: 'talk', meld: 'talk', lie: 'talk', qdraw: 'active', shake: 'active', head: 'active', says: 'active', robo: 'strat', arms: 'strat', dice: 'strat', turf: 'strat' };
+const MODES = ['troll', 'night', 'haul', 'syd', 'cup', 'arena', 'goal', 'sumo', 'tile', 'smash', 'duel', 'tag', 'race', 'fort', 'raid', 'gems', 'zones', 'ball', 'train', 'odd', 'cards', 'shit', 'big2', 'f400', 'bomb', 'draw', 'heist', 'whosaid', 'likely', 'hot', 'meld', 'lie', 'qdraw', 'shake', 'head', 'says', 'robo', 'arms', 'dice', 'turf'];
+const MODE_CAT = { troll: 'strat', night: 'strat', haul: 'strat', syd: 'strat', cup: 'party', goal: 'party', sumo: 'party', tile: 'party', arena: 'arena', smash: 'fight', duel: 'fight', tag: 'fight', race: 'race', fort: 'coop', raid: 'coop', gems: 'team', zones: 'team', ball: 'team', train: 'team', odd: 'social', cards: 'cards', shit: 'cards', big2: 'cards', f400: 'cards', bomb: 'social', draw: 'social', heist: 'social', whosaid: 'talk', likely: 'talk', hot: 'talk', meld: 'talk', lie: 'talk', qdraw: 'active', shake: 'active', head: 'active', says: 'active', robo: 'strat', arms: 'strat', dice: 'strat', turf: 'strat' };
 const GESTURE_KINDS = ['jab', 'charge', 'cancel', 'heavy', 'jump', 'block', 'unblock', 'dash', 'dashend', 'special', 'item'];
 const GESTURE_HELP = [['Tap', 'Jab'], ['Hold, release', 'Heavy hit'], ['Swipe ↑', 'Jump / dodge'], ['Swipe ↓ + hold', 'Block'], ['Swipe ← →', 'Dash attack'], ['Double-tap', 'Special ability'], ['Jab, jab, heavy', 'Combo finisher']];
 function hostCmd(p, c, v) {
@@ -6887,7 +6887,7 @@ function startMatch() {
   const n = humans().length;
   const want = botTarget(host.mode);
   for (let i = 0; i < MAXP && active().length < want; i++) {
-    if (!host.players[i] && (host.botsFill || n < 2 || host.mode === 'tag')) {
+    if (!host.players[i] && (host.botsFill || n < 2 || host.mode === 'tag' || host.mode === 'f400')) {
       const b = makePlayer(i, 'bot', ''); b.name = charsOn() ? ROSTER[b.char].name : ['Bot Gus', 'Bot Mack', 'Bot Benny', 'Bot Stavros', 'Bot Kev', 'Bot Dazza', 'Bot Nico', 'Bot Sully', 'Bot Jimmy', 'Bot Lou'][i]; b.prevA = false; host.players[i] = b;
     }
   }
@@ -7514,7 +7514,7 @@ function coverImg(mode, big) {
 COVER_MODES.forEach(m => coverImg(m, false)); // thumbnails are small: load them all up front
 const LOBBY_CATS = [
   ['party', 'Arcade', TOY.grape, 'lastParty', ['cup', 'goal', 'sumo', 'tile']],
-  ['cards', 'Cards', '#ff9a5a', 'lastCards', ['shit', 'big2', 'cards']],
+  ['cards', 'Cards', '#ff9a5a', 'lastCards', ['shit', 'big2', 'f400', 'cards']],
   ['social', 'Party', TOY.sun, 'lastSocial', ['odd', 'draw', 'bomb', 'heist']],
   ['strat', 'Strategy', TOY.coral, 'lastStrat', ['troll', 'dice', 'turf', 'robo', 'arms', 'night', 'haul', 'syd']],
   ['talk', 'Talk', '#ff8fb5', 'lastTalk', ['whosaid', 'likely', 'hot', 'meld', 'lie']],
@@ -11469,6 +11469,190 @@ const BigTwo = {
   },
 };
 
+/* ---------------- ♥ 400 (ARBA'MEYEH) ----------------
+   Lebanese/Syrian partnership trick-taking. Partners sit opposite, hearts are always trumps,
+   everyone bids once, table must bid enough or it's redealt, first to 41 (partner above zero) wins. */
+const F4 = {
+  minBid: s => s >= 50 ? 5 : s >= 40 ? 4 : s >= 30 ? 3 : 2,
+  minTotal: hi => hi >= 50 ? 14 : hi >= 40 ? 13 : hi >= 30 ? 12 : 11,
+  val: (b, s) => (s >= 30 ? [0, 0, 2, 3, 4, 5, 6, 14, 16, 27, 40, 40, 40, 40] : [0, 0, 2, 3, 4, 10, 12, 14, 16, 27, 40, 40, 40, 40])[b],
+  suitOrd: [2, 3, 0, 1], // display: ♥ ♠ ♦ ♣
+  sortHand: h => h.sort((a, b) => F4.suitOrd.indexOf(a.s) - F4.suitOrd.indexOf(b.s) || b.r - a.r),
+  beats: (c, w) => c.s === 2 && w.s !== 2 ? true : c.s === w.s && c.r > w.r,
+};
+const Four100 = {
+  title: "400 (Arba'meyeh)", accent: '#e8384f', phones: true, minPhones: 1, botsOk: true, panelGame: true,
+  how: "Two teams of two: partners sit opposite. Hearts are always trumps. Everyone bids how many tricks they'll win (at least 2), and the table must bid 11+ or it's redealt. Make your bid to score it, miss and you lose it. Bids of 5+ are worth extra. First to 41 wins, as long as their partner is above zero.",
+  create(players) {
+    const g = { t: 0, done: false, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
+    players.slice(0, 4).forEach(p => g.ps.push({ p, hand: [], score: 0, bid: null, won: 0, delta: 0 }));
+    const N = g.ps.length, nextI = i => (i + N - 1) % N, cur = () => g.ps[g.turn];
+    const idx = o => g.ps.indexOf(o), partner = o => g.ps[(idx(o) + 2) % N], team = o => idx(o) % 2;
+    const teamName = k => g.ps.filter((_, i) => i % 2 === k).map(o => o.p.name).join(' & ');
+    const teamScore = k => g.ps.filter((_, i) => i % 2 === k).reduce((s, o) => s + o.score, 0);
+    const fx = cardFX(), face = c => (x, y, s2, r) => drawPCard(x, y, c, s2, r, true), back = (x, y, s2, r) => drawPBack(x, y, s2, r);
+    const seat = o => seatXY(idx(o), N), trickXY = o => { const [x, y] = seat(o); return [W / 2 + (x - W / 2) * 0.34, TCY + 10 + (y - TCY - 10) * 0.34]; };
+    g.dealer = Math.floor(Math.random() * N);
+    function say(m, t = 3) { g.msg = m; g.msgT = t; }
+    function refresh() { broadcastPhase(); }
+    function startTurn() { g.turnT = 30; const o = cur(); if (o && o.p.kind === 'phone') buzz(o.p, 60); refresh(); }
+    function deal() {
+      let deck, ok = false;
+      for (let tries = 0; tries < 40 && !ok; tries++) { deck = makeDeck(1); ok = g.ps.every((_, i) => deck.slice(i * 13, i * 13 + 13).some(c => c.r >= 11 && c.r <= 13)); }
+      g.ps.forEach((o, i) => { o.hand = F4.sortHand(deck.slice(i * 13, i * 13 + 13)); o.bid = null; o.won = 0; o.delta = 0; });
+      g.trick = []; g.lastTrick = null; g.sel = {}; g.handNo++;
+      g.need = F4.minTotal(Math.max(...g.ps.map(o => o.score)));
+      g.phase = 'deal'; g.phaseT = 0.4 + 13 * N * 0.016 + 0.3;
+      for (let k = 0; k < 13; k++) g.ps.forEach((o, i) => fx.fly(back, [W / 2, TCY], seatXY(i, N), { delay: 0.3 + (k * N + i) * 0.016, dur: 0.26, s0: 0.9, s1: 0.4, arc: 30, onStart: () => tone(520 + Math.random() * 200, 300, 0.03, 'triangle', 0.025) }));
+      g.turn = nextI(g.dealer); say(g.ps[g.dealer].p.name + ' deals · ' + cur().p.name + ' bids first', 3); refresh();
+    }
+    const bidTotal = () => g.ps.reduce((s, o) => s + (o.bid || 0), 0);
+    function placeBid(o, b) {
+      b = Math.max(F4.minBid(o.score), Math.min(13, b | 0)); o.bid = b; SFX.pop(); say(o.p.name + ' bids ' + b);
+      if (g.ps.every(x => x.bid != null)) {
+        const tot = bidTotal();
+        if (tot < g.need) { say('Only ' + tot + ' bid, table needs ' + g.need + ': redeal!', 3); g.phase = 'redeal'; g.phaseT = 2.6; g.dealer = nextI(g.dealer); refresh(); return; }
+        g.phase = 'play'; g.turn = nextI(g.dealer); say(tot + ' tricks bid · ' + cur().p.name + ' leads', 2.5); startTurn(); return;
+      }
+      g.turn = nextI(g.turn); startTurn();
+    }
+    const leadSuit = () => g.trick.length ? g.trick[0].c.s : null;
+    const legal = (o, c) => { const ls = leadSuit(); return ls == null || c.s === ls || !o.hand.some(x => x.s === ls); };
+    const trickWin = () => g.trick.reduce((w, t) => !w || F4.beats(t.c, w.c) ? t : w, null);
+    function playCard(o, c) {
+      if (!legal(o, c)) return 'Follow suit: play a ' + SUITS[leadSuit()];
+      o.hand = o.hand.filter(x => x !== c); g.sel[o.p.slot] = null;
+      c.fly = true; fx.fly(face(c), seat(o), trickXY(o), { dur: 0.3, s0: 0.5, s1: 1.1, arc: 50, done: () => { c.fly = false; } });
+      g.trick.push({ o, c }); SFX.pop();
+      if (g.trick.length === N) { const w = trickWin(); g.phase = 'trick'; g.phaseT = 1.5; say(w.o.p.name + ' takes it' + (w.c.s === 2 && leadSuit() !== 2 ? ' with a heart!' : ''), 1.5); refresh(); return null; }
+      g.turn = nextI(g.turn); startTurn(); return null;
+    }
+    function endTrick() {
+      const w = trickWin(); w.o.won++; g.lastTrick = { cards: g.trick.slice(), by: w.o };
+      g.trick.forEach((t, i) => fx.fly(face(t.c), trickXY(t.o), seat(w.o), { dur: 0.45, s0: 1.1, s1: 0.4, arc: 20, delay: i * 0.03 }));
+      g.trick = []; g.turn = idx(w.o);
+      if (g.ps.every(o => !o.hand.length)) return endHand();
+      g.phase = 'play'; startTurn();
+    }
+    function endHand() {
+      let slam = null;
+      g.ps.forEach(o => { const v = F4.val(o.bid, o.score), made = o.won >= o.bid; o.delta = made ? v : -v; if (o.bid === 13 && made) slam = o; });
+      g.ps.forEach(o => o.score += o.delta);
+      g.result = g.ps.map(o => ({ name: o.p.name, bid: o.bid, won: o.won, delta: o.delta, score: o.score, col: o.p.color }));
+      const winners = g.ps.filter(o => o.score >= 41 && partner(o).score > 0);
+      if (slam) g.winTeam = team(slam);
+      else if (winners.length) { const ts = [...new Set(winners.map(team))]; g.winTeam = ts.length === 1 ? ts[0] : (teamScore(0) >= teamScore(1) ? 0 : 1); }
+      if (g.winTeam != null) { g.phase = 'over'; g.endT = 0; SFX.win(); SFX.cheer(); say((slam ? slam.p.name + ' took all 13! ' : '') + teamName(g.winTeam) + ' win!', 9); }
+      else { g.phase = 'hand'; g.phaseT = 9; SFX.ding && SFX.ding(); }
+      refresh();
+    }
+    // ---- bots ----
+    function estimate(o) {
+      const h = o.hand, by = s => h.filter(c => c.s === s).sort((a, b) => b.r - a.r), H = by(2); let e = 0;
+      H.forEach(c => { if (c.r === 14) e += 1; else if (c.r === 13) e += H.length >= 2 ? 0.9 : 0.4; else if (c.r === 12) e += H.length >= 3 ? 0.7 : 0.2; else if (c.r === 11) e += H.length >= 4 ? 0.4 : 0; });
+      if (H.length > 4) e += (H.length - 4) * 0.8;
+      [0, 1, 3].forEach(s => { const L = by(s); if (L[0] && L[0].r === 14) e += L.length <= 5 ? 1 : 0.7; if (L.some(c => c.r === 13) && L.length >= 2 && L.length <= 4) e += 0.55;
+        if (H.length >= 3) e += L.length === 0 ? 0.8 : L.length === 1 ? 0.4 : 0; });
+      return e;
+    }
+    function botBid(o) {
+      const e = estimate(o), mn = F4.minBid(o.score); let b = Math.max(mn, Math.round(e + 0.2));
+      if (g.ps.filter(x => x.bid == null).length === 1) { const short = g.need - bidTotal(); if (b < short && short <= e + 2) b = short; }
+      return Math.min(13, b);
+    }
+    function botCard(o) {
+      const L = o.hand.filter(c => legal(o, c)), low = a => a.slice().sort((x, y) => (x.s === 2) - (y.s === 2) || x.r - y.r)[0];
+      if (!g.trick.length) {
+        const ace = L.find(c => c.s !== 2 && c.r === 14); if (ace) return ace;
+        const H = L.filter(c => c.s === 2).sort((a, b) => b.r - a.r); if (H.length >= 5 || (H[0] && H[0].r === 14 && H.length >= 3)) return H[0];
+        const non = L.filter(c => c.s !== 2); if (non.length) { const cnt = s => non.filter(c => c.s === s).length; return non.slice().sort((a, b) => cnt(b.s) - cnt(a.s) || a.r - b.r)[0]; }
+        return L.slice().sort((a, b) => a.r - b.r)[0];
+      }
+      const w = trickWin(), mateWins = w.o === partner(o), wins = L.filter(c => F4.beats(c, w.c));
+      if (mateWins && (g.trick.length === N - 1 || w.c.r >= 13 || (w.c.s === 2 && leadSuit() !== 2))) return low(L);
+      if (wins.length) return wins.slice().sort((x, y) => (x.s === 2) - (y.s === 2) || x.r - y.r)[0];
+      return low(L);
+    }
+    deal();
+    g.update = dt => {
+      g.t += dt; if (g.msgT > 0) g.msgT -= dt; fx.update(dt);
+      if (g.phase === 'over') { g.endT += dt; if (g.endT > 9) g.done = true; return; }
+      if (g.phase === 'deal') { g.phaseT -= dt; if (g.phaseT <= 0) { g.phase = 'bid'; startTurn(); } return; }
+      if (g.phase === 'redeal') { g.phaseT -= dt; if (g.phaseT <= 0) deal(); return; }
+      if (g.phase === 'trick') { g.phaseT -= dt; if (g.phaseT <= 0) endTrick(); return; }
+      if (g.phase === 'hand') { g.phaseT -= dt; if (g.phaseT <= 0) { g.dealer = nextI(g.dealer); deal(); } return; }
+      const o = cur(); g.turnT -= dt;
+      const botGo = o.p.kind === 'bot' && g.turnT < 29.1, late = g.turnT <= 0;
+      if (!botGo && !late) return;
+      if (g.phase === 'bid') placeBid(o, botBid(o));
+      else if (g.phase === 'play') playCard(o, botCard(o));
+    };
+    g.onPick = (p, v) => {
+      const me = g.ps.find(x => x.p === p); if (!me || typeof v !== 'string') return;
+      if (v === 'ok' && g.phase === 'hand') { me.ok = true; if (g.ps.every(o => o.ok || o.p.kind === 'bot')) g.phaseT = Math.min(g.phaseT, 0.6); sendPhase(p); return; }
+      if (cur() !== me) return;
+      if (g.phase === 'bid' && v.startsWith('bid:')) { placeBid(me, +v.slice(4)); return; }
+      if (g.phase === 'play' && v[0] === 'c') { const c = me.hand[+v.slice(1)]; if (!c) return;
+        if (g.sel[p.slot] === c) { const err = playCard(me, c); if (err) { say(err, 2); buzz(p, 80); sendPhase(p); } }
+        else { g.sel[p.slot] = c; sendPhase(p); } return; }
+      if (g.phase === 'play' && v === 'play') { const c = g.sel[p.slot]; if (c && me.hand.includes(c)) { const err = playCard(me, c); if (err) { buzz(p, 80); sendPhase(p); } } }
+    };
+    g.panel = p => {
+      const o = g.ps.find(x => x.p === p); if (!o) return '<b>👀 Watching</b>';
+      const mine = cur() === o, mate = partner(o), my = team(o);
+      const top = `<div class="small" style="opacity:1">♥ trumps · Your team <span style="font-weight:800">${o.score} + ${mate.score}</span> (with ${esc(mate.p.name)}) · Them <span style="font-weight:800">${teamScore(1 - my)}</span></div>`;
+      const hsz = o.hand.length <= 8 ? false : 'sm';
+      if (g.phase === 'over') return `<b>${g.winTeam === my ? '🏆 Your team wins!' : esc(teamName(g.winTeam)) + ' win!'}</b>` + top;
+      if (g.phase === 'hand') return `<b>Hand ${g.handNo} done</b>` + g.result.map(r => `<div class="small" style="opacity:1">${esc(r.name)}: bid ${r.bid}, won ${r.won} → <span style="font-weight:800">${r.delta > 0 ? '+' : ''}${r.delta}</span> (${r.score})</div>`).join('') + top +
+        (o.ok ? '<div class="small">Waiting for the others…</div>' : '<button class="pbtn big go" data-c="pp" data-v="ok">👍 OK, next hand</button>');
+      const handView = (on) => `<div class="hand">${o.hand.map((c, i) => pcardHTML(c, 'c' + i, on(c), g.sel[p.slot] === c, hsz)).join('')}</div>`;
+      if (g.phase === 'deal' || g.phase === 'redeal') return `<b>${g.phase === 'redeal' ? '🔄 Not enough bid: redealing' : '🃏 Dealing…'}</b>` + top;
+      const bids = g.ps.map(x => `${esc(x.p.name)}: ${x.bid == null ? '…' : x.bid}${g.phase === 'play' ? ' (' + x.won + ')' : ''}`).join(' · ');
+      if (g.phase === 'bid') {
+        const mn = F4.minBid(o.score), last = g.ps.filter(x => x.bid == null).length === 1;
+        const btns = mine ? `<div class="row" style="flex-wrap:wrap">${Array.from({ length: 14 - mn }, (_, k) => mn + k).map(b => `<button class="pbtn${b === mn ? ' go' : ''}" data-c="pp" data-v="bid:${b}">${b}<span style="font-size:.7em;opacity:.75"> · ${F4.val(b, o.score)}pts</span></button>`).join('')}</div>` : '';
+        return `<b>${mine ? '⭐ Your bid: how many tricks will you win?' : 'Waiting for ' + esc(cur().p.name) + ' to bid'}</b>` + top +
+          `<div class="small" style="opacity:1">Bids: ${bids} · table so far ${bidTotal()}/${g.need}${mine && last && bidTotal() + mn < g.need ? ' · <span style="font-weight:800;color:#e8384f">you need ' + (g.need - bidTotal()) + ' or it redeals</span>' : ''}</div>` + handView(() => true) + btns;
+      }
+      const ls = leadSuit();
+      return `<b>${g.phase === 'trick' ? esc(trickWin().o.p.name) + ' takes the trick' : mine ? (ls == null ? '⭐ Your lead: play anything' : '⭐ Your turn: follow ' + SUITS[ls] + ' if you can') : 'Waiting for ' + esc(cur().p.name)}</b>` + top +
+        `<div class="small" style="opacity:1">You bid <span style="font-weight:800">${o.bid}</span>, won <span style="font-weight:800">${o.won}</span> · partner ${mate.won}/${mate.bid}</div>` +
+        handView(c => mine && g.phase === 'play' && legal(o, c)) +
+        (mine && g.phase === 'play' ? `<div class="small" style="opacity:1">${g.sel[p.slot] ? 'Tap it again or press Play' : 'Tap a card to pick it'}</div>${g.sel[p.slot] ? '<div class="row"><button class="pbtn big go" data-c="pp" data-v="play">Play ▶</button></div>' : ''}` : '');
+    };
+    g.ranking = () => g.ps.slice().sort((a, b) => (team(b) === g.winTeam) - (team(a) === g.winTeam) || b.score - a.score).map(o => o.p.slot);
+    g.resultLine = () => g.winTeam != null ? '♥ ' + teamName(g.winTeam) + ' win 400!' : '';
+    g.bot = () => {};
+    g.draw = () => {
+      feltTable('400', '#e8384f');
+      // team scoreboard
+      [0, 1].forEach(k => { const x = W - 300, y = 26 + k * 44; rr(x, y, 280, 38, 14); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = k ? '#2fa8ff' : '#ff9a1f'; ctx.stroke();
+        text(teamName(k), x + 14, y + 25, 15, TOY.navy, 'left', 700); toyText(String(teamScore(k)), x + 254, y + 20, 22, k ? '#2fa8ff' : '#ff9a1f', 'center', TOY.navy); });
+      toyText('♥ Hearts are trumps · first to 41', 150, 74, 15, '#fff', 'center', TOY.navy);
+      g.ps.forEach((o, i) => { const [x, y] = seatXY(i, N), act = cur() === o && (g.phase === 'bid' || g.phase === 'play');
+        const badge = g.phase === 'bid' ? (o.bid == null ? null : ['BID ' + o.bid, TOY.coral]) : o.bid != null && g.phase !== 'deal' ? [o.won + ' / ' + o.bid, o.won >= o.bid ? '#22b573' : '#8a93b8'] : null;
+        seatCard(x, y, o.p, act, (team(o) ? '🔵 ' : '🟠 ') + 'Score ' + o.score, act ? ['⏱ ' + Math.max(0, Math.ceil(g.turnT)), TOY.coral] : badge);
+        if (act && badge) { rr(x - 102, y - 66, 72, 26, 13); ctx.fillStyle = badge[1]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = TOY.navy; ctx.stroke(); toyText(badge[0], x - 66, y - 53, 14, '#fff', 'center', TOY.navy); }
+        const k = g.phase === 'deal' ? 0 : Math.min(13, o.hand.length); for (let j = 0; j < k; j++) drawPBack(x - 60 + j * 9, y + (y > TCY ? -84 : 84), 0.36);
+        if (i === g.dealer) toyText('DEALER', x, y + (y > TCY ? 62 : -62), 13, TOY.sun, 'center', TOY.navy); });
+      g.trick.forEach(t => { if (!t.c.fly) { const [x, y] = trickXY(t.o); drawPCard(x, y, t.c, 1.15, 0, true); } });
+      if (g.phase === 'bid') toyText((cur() ? cur().p.name + ' is bidding' : '') + ' · table ' + bidTotal() + '/' + g.need, W / 2, TCY + 10, 24, '#fff', 'center', TOY.navy);
+      if (g.phase === 'play' && !g.trick.length) toyText(cur().p.name + ' leads', W / 2, TCY + 10, 26, '#fff', 'center', TOY.navy);
+      fx.draw();
+      if ((g.phase === 'hand' || g.phase === 'over') && g.result.length) {
+        const bw = 520, bh = 70 + g.result.length * 40, bx = W / 2 - bw / 2, by = TCY - bh / 2;
+        rr(bx, by, bw, bh, 24); ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = TOY.navy; ctx.stroke();
+        toyText(g.phase === 'over' ? 'FINAL HAND' : 'HAND ' + g.handNo, W / 2, by + 34, 24, TOY.coral, 'center', TOY.navy);
+        g.result.forEach((r, k) => { const yy = by + 74 + k * 40; text(r.name, bx + 30, yy, 18, r.col, 'left', 800); text('bid ' + r.bid + ' · won ' + r.won, bx + 250, yy, 16, TOY.navy, 'center', 700);
+          text((r.delta > 0 ? '+' : '') + r.delta, bx + 390, yy, 20, r.delta > 0 ? '#22b573' : '#e8384f', 'center', 900); text(String(r.score), bx + 470, yy, 20, TOY.navy, 'center', 900); });
+      }
+      if (g.msgT > 0 && g.phase !== 'hand') { ctx.globalAlpha = Math.min(1, g.msgT * 2); toyText(g.msg, W / 2, TCY + 120, 24, '#fff', 'center', TOY.navy); ctx.globalAlpha = 1; }
+      if (g.phase === 'over') { headline(teamName(g.winTeam).toUpperCase() + ' WIN!', W / 2, 110, 52, TOY.sun, TOY.orange); confetti(50, 1); }
+    };
+    return g;
+  },
+};
+
 /* =====================================================================
    SCREEN-ONLY PARTY GAMES: things you can't do with a deck of cards.
    Bomb Squad · Draw & Pass · The Heist  (+ Secret Missions, which run in the lobby between games)
@@ -14357,7 +14541,7 @@ const TrollToll = { title: 'Troll Toll', accent: '#5fae4b', phones: true, minPho
     banner('QUEST BEGINS! CHECK YOUR SECRET QUEST', TOY.sun); startTurn(); return g;
   } };
 
-const GAMES = { troll: TrollToll, night: NightMarket, haul: Haul, syd: SurvivingSydney, robo: RoboRumble, arms: ArmsRace, dice: LiarsDice, turf: TurfWars, qdraw: QuickDraw, shake: ShakeRace, head: Forehead, says: PhoneSays, whosaid: WhoSaid, likely: MostLikely, hot: HotTakes, meld: MindMeld, lie: TwoTruths, bomb: BombSquad, draw: DrawPass, heist: Heist, shit: Shithead, big2: BigTwo, odd: OddOneOut, cards: ColourClash, gems: TeamGems, zones: TeamZones, ball: TeamBall, train: TeamTrain, raid: GloomRaid, fort: FortFrenzy, goal: GoalGuard, sumo: IceSumo, tile: TileTakeover, arena: BattleArena, smash: FightSmash, duel: FightDuel, tag: FightTag, race: Racing };
+const GAMES = { troll: TrollToll, night: NightMarket, haul: Haul, syd: SurvivingSydney, robo: RoboRumble, arms: ArmsRace, dice: LiarsDice, turf: TurfWars, qdraw: QuickDraw, shake: ShakeRace, head: Forehead, says: PhoneSays, whosaid: WhoSaid, likely: MostLikely, hot: HotTakes, meld: MindMeld, lie: TwoTruths, bomb: BombSquad, draw: DrawPass, heist: Heist, shit: Shithead, big2: BigTwo, f400: Four100, odd: OddOneOut, cards: ColourClash, gems: TeamGems, zones: TeamZones, ball: TeamBall, train: TeamTrain, raid: GloomRaid, fort: FortFrenzy, goal: GoalGuard, sumo: IceSumo, tile: TileTakeover, arena: BattleArena, smash: FightSmash, duel: FightDuel, tag: FightTag, race: Racing };
 window.CC = { host, ctl: null }; // handle for debugging in the browser console
 
 /* =====================================================================
@@ -14465,7 +14649,7 @@ function showMsg(html, interactive) {
   if (html) { if (m._html !== html) { m.innerHTML = html; m._html = html; if (APP) appStrip(m); if (m.querySelector('[data-react]')) window.reactT0 = performance.now(); } m.classList.remove('hidden'); } else { m.classList.add('hidden'); m._html = ''; }
 }
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-const MODE_NAMES = { troll: '🧌 Troll Toll', night: '🏮 Night Market', haul: '🛻 Haul', syd: '🏙 Surviving Sydney', cup: '🏆 Party Cup', arena: '⚔ Battle Arena', goal: 'Goal Guard', sumo: 'Ice Sumo', tile: 'Tile Takeover', smash: '🥊 Sky Brawl (FFA)', duel: '🥊 Duel (1v1)', tag: '🥊 Tag Team (2v2)', race: '🏁 Racing', fort: '🏰 Fort Frenzy', raid: '👊 Gloom Raid', gems: '💎 Gem Grab', zones: '🚩 Zone Control', ball: '⚽ Toy Ball', train: '🚂 Push the Train', odd: '🕵 Odd One Out', cards: '🃏 Colour Clash', shit: '💩 Shithead', big2: '🂡 Big 2', bomb: '💣 Bomb Squad', draw: '🎨 Draw & Pass', heist: '💰 The Heist', whosaid: '🕵 Who Said That?', likely: '👉 Most Likely To', hot: '🌶 Hot Takes', meld: '🧠 Mind Meld', lie: '🤥 Two Truths & a Lie', qdraw: '🤠 Quick Draw', shake: '📳 Shake Race', head: '🤪 Forehead', says: '📱 Phone Says', robo: '🤖 Robo Rumble', arms: '💥 Arms Race', dice: "🎲 Liar's Dice", turf: '🗺 Turf Wars' };
+const MODE_NAMES = { troll: '🧌 Troll Toll', night: '🏮 Night Market', haul: '🛻 Haul', syd: '🏙 Surviving Sydney', cup: '🏆 Party Cup', arena: '⚔ Battle Arena', goal: 'Goal Guard', sumo: 'Ice Sumo', tile: 'Tile Takeover', smash: '🥊 Sky Brawl (FFA)', duel: '🥊 Duel (1v1)', tag: '🥊 Tag Team (2v2)', race: '🏁 Racing', fort: '🏰 Fort Frenzy', raid: '👊 Gloom Raid', gems: '💎 Gem Grab', zones: '🚩 Zone Control', ball: '⚽ Toy Ball', train: '🚂 Push the Train', odd: '🕵 Odd One Out', cards: '🃏 Colour Clash', shit: '💩 Shithead', big2: '🂡 Big 2', f400: '♥ 400', bomb: '💣 Bomb Squad', draw: '🎨 Draw & Pass', heist: '💰 The Heist', whosaid: '🕵 Who Said That?', likely: '👉 Most Likely To', hot: '🌶 Hot Takes', meld: '🧠 Mind Meld', lie: '🤥 Two Truths & a Lie', qdraw: '🤠 Quick Draw', shake: '📳 Shake Race', head: '🤪 Forehead', says: '📱 Phone Says', robo: '🤖 Robo Rumble', arms: '💥 Arms Race', dice: "🎲 Liar's Dice", turf: '🗺 Turf Wars' };
 function renderPad() {
   const d = ctl.info; if (!d) return;
   $('#chip').style.background = d.color; $('#pname').textContent = 'P' + (d.slot + 1) + ' · ' + d.name; $('#pname').style.color = d.color;
@@ -14511,7 +14695,7 @@ function renderPad() {
         ${MODE_CAT[d.mode] === 'active' ? `<div class="row">${[['qdraw', '🤠 Quick Draw'], ['shake', '📳 Shake Race'], ['head', '🤪 Forehead'], ['says', '📱 Phone Says']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'talk' ? `<div class="row">${[['whosaid', '🕵 Who Said It?'], ['likely', '👉 Most Likely'], ['hot', '🌶 Hot Takes'], ['meld', '🧠 Mind Meld'], ['lie', '🤥 2 Truths 1 Lie']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'social' ? `<div class="row">${[['bomb', '💣 Bomb Squad'], ['draw', '🎨 Draw & Pass'], ['heist', '💰 Heist'], ['odd', '🕵 Odd One Out']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
-        ${MODE_CAT[d.mode] === 'cards' ? `<div class="row">${[['shit', '💩 Shithead'], ['big2', '🂡 Big 2'], ['cards', '🃏 Colour Clash']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` + (d.mode === 'shit' ? `<div class="row">${B('cardopt', '⏱ ' + d.shTimer + 's turns', 'timer')}${B('cardopt', d.fourColour ? '4-colour ON' : '4-colour', 'four', d.fourColour)}${B('cardopt', '💺 Seats: ' + ({ off: 'Stay', shuffle: 'Shuffle', chase: 'Loser chases' }[d.seatMode] || 'Stay'), 'seats', d.seatMode !== 'off')}${B('cardopt', '🤖 Bot bombs: ' + ({ boom: 'Boom', none: 'Silent', mine: 'Mine', random: 'Random', bot: 'Custom' }[d.botBomb] || 'Boom'), 'botbomb', d.botBomb !== 'boom')}${d.hasNight ? B('newnight', 'New night') : ''}</div>` : '') : ''}
+        ${MODE_CAT[d.mode] === 'cards' ? `<div class="row">${[['shit', '💩 Shithead'], ['big2', '🂡 Big 2'], ['f400', '♥ 400'], ['cards', '🃏 Colour Clash']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` + (d.mode === 'shit' ? `<div class="row">${B('cardopt', '⏱ ' + d.shTimer + 's turns', 'timer')}${B('cardopt', d.fourColour ? '4-colour ON' : '4-colour', 'four', d.fourColour)}${B('cardopt', '💺 Seats: ' + ({ off: 'Stay', shuffle: 'Shuffle', chase: 'Loser chases' }[d.seatMode] || 'Stay'), 'seats', d.seatMode !== 'off')}${B('cardopt', '🤖 Bot bombs: ' + ({ boom: 'Boom', none: 'Silent', mine: 'Mine', random: 'Random', bot: 'Custom' }[d.botBomb] || 'Boom'), 'botbomb', d.botBomb !== 'boom')}${d.hasNight ? B('newnight', 'New night') : ''}</div>` : '') : ''}
         ${!['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(MODE_CAT[d.mode]) ? `<div class="row">${[['arena', '⚔ Arena'], ['smash', '🥊 Fighters'], ['race', '🏁 Racing'], ['raid', '🤝 Co-op'], ['gems', '🏆 5v5']].map(([m, l]) => B('mode', l, m, MODE_CAT[d.mode] === MODE_CAT[m])).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'party' ? `<div class="row">${['cup', 'goal', 'sumo', 'tile'].map(m => B('mode', MODE_NAMES[m].replace('🏆 ', ''), m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'team' ? `<div class="row">${[['gems', '💎 Gem Grab'], ['zones', '🚩 Zones'], ['ball', '⚽ Toy Ball'], ['train', '🚂 Train']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
