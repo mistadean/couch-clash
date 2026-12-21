@@ -11500,6 +11500,7 @@ const Four100 = {
     const ding = (fs, len = 0.12, type = 'triangle', vol = 0.06) => fs.forEach((f, k) => setTimeout(() => tone(f, f, len, type, vol), k * 110));
     const SND = { bid: b => b >= 5 ? ding([392, 523, 659, 784], 0.16, 'square', 0.05) : ding([440 + b * 40, 660 + b * 40], 0.1),
       made: () => ding([523, 659, 784, 1047], 0.14, 'triangle', 0.07), broke: () => ding([392, 370, 349, 262], 0.22, 'sawtooth', 0.035) };
+    const confettiGun = o => { const [x, y] = seat(o), cx = x + (x > W * 0.75 ? -132 : 132); ['#ff5470', '#ffd23f', '#22d39b', '#2fa8ff', '#b48cff'].forEach((c, k) => { burst(cx, y, c, 16, 340, 7, 1.1); setTimeout(() => burst(cx + (k - 2) * 14, y - 30, c, 10, 260, 6, 0.9), 180 + k * 60); }); };
     const fx = cardFX(), face = c => (x, y, s2, r) => drawPCard(x, y, c, s2, r, true), back = (x, y, s2, r) => drawPBack(x, y, s2, r);
     const seat = o => seatXY(idx(o), N), trickXY = o => { const [x, y] = seat(o); return [W / 2 + (x - W / 2) * 0.34, TCY + 10 + (y - TCY - 10) * 0.34]; };
     g.dealer = Math.floor(Math.random() * N);
@@ -11542,8 +11543,8 @@ const Four100 = {
     function endTrick() {
       const w = trickWin(); w.o.won++; g.lastTrick = { cards: g.trick.slice(), by: w.o };
       const left = w.o.hand.length; let snd = null;
-      g.ps.forEach(o => { if (o.bid == null) return; if (!o.madeSnd && o.won >= o.bid) { o.madeSnd = true; snd = snd || ['made', o]; } else if (!o.brokeSnd && o.won < o.bid && o.bid - o.won > left) { o.brokeSnd = true; snd = snd || ['broke', o]; } });
-      if (snd) { SND[snd[0]](); g.flag = { o: snd[1], kind: snd[0], t: 2.4 }; }
+      g.ps.forEach(o => { if (o.bid == null) return; if (!o.madeSnd && o.won >= o.bid) { o.madeSnd = true; playBombSnd(o.p); confettiGun(o); } else if (!o.brokeSnd && o.won < o.bid && o.bid - o.won > left) { o.brokeSnd = true; snd = snd || o; } });
+      if (snd) { SND.broke(); g.flag = { o: snd, kind: 'broke', t: 2.4 }; }
       g.trick.forEach((t, i) => fx.fly(face(t.c), trickXY(t.o), seat(w.o), { dur: 0.45, s0: 1.1, s1: 0.4, arc: 20, delay: i * 0.03 }));
       g.trick = []; g.turn = idx(w.o);
       if (g.ps.every(o => !o.hand.length)) return endHand();
@@ -14714,9 +14715,9 @@ function motionStart() { if (SENS.on) return; SENS.on = true;
 function motionOn() { const ok = () => { motionStart(); ctlSend({ t: 'cmd', c: 'pp', v: 'motion:ok' }); };
   try { const asks = []; if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) asks.push(DeviceMotionEvent.requestPermission()); if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) asks.push(DeviceOrientationEvent.requestPermission());
     if (asks.length) Promise.all(asks).then(r => { if (r.every(x => x === 'granted')) ok(); else alert('Motion was blocked. You can still play with the TAP button.'); }).catch(() => ok()); else ok(); } catch (e) { ok(); } }
-function recRow(d) { return `<div class="recbox"><div class="small" style="opacity:1"><b style="display:inline;font-size:15px">🎙 Your bomb sound</b> · plays ${APP ? 'for everyone' : 'on the TV'} when you bomb the pile</div><div class="row">` +
+function recRow(d) { return `<div class="recbox"><div class="small" style="opacity:1"><b style="display:inline;font-size:15px">🎙 Your ${d.mode === 'f400' ? 'victory' : 'bomb'} sound</b> · plays ${APP ? 'for everyone' : 'on the TV'} ${d.mode === 'f400' ? 'when you make your bid' : 'when you bomb the pile'}</div><div class="row">` +
   `<button class="pbtn" data-rec="bomb">${d.bombSnd ? 'Re-record' : 'Record (3s)'}</button>` + (d.bombSnd ? `<button class="pbtn" data-recplay="1">▶ Hear it</button><button class="pbtn" data-c="bombsnd" data-v="">Remove</button>` : '') + `</div>` +
-  (d.leader && d.botBomb === 'bot' ? `<div class="small" style="opacity:1;margin-top:6px"><b style="display:inline;font-size:14px">🤖 Bots' bomb sound</b></div><div class="row"><button class="pbtn" data-rec="bot">${d.botBombSet ? 'Re-record bot sound' : 'Record bot sound'}</button>${d.botBombSet ? '<button class="pbtn" data-c="bombtest" data-v="bot">▶ Hear it</button>' : ''}</div>` : '') + `</div>`; }
+  (d.leader && d.botBomb === 'bot' && d.mode !== 'f400' ? `<div class="small" style="opacity:1;margin-top:6px"><b style="display:inline;font-size:14px">🤖 Bots' bomb sound</b></div><div class="row"><button class="pbtn" data-rec="bot">${d.botBombSet ? 'Re-record bot sound' : 'Record bot sound'}</button>${d.botBombSet ? '<button class="pbtn" data-c="bombtest" data-v="bot">▶ Hear it</button>' : ''}</div>` : '') + `</div>`; }
 function showMsg(html, interactive) {
   const m = $('#padMsg'); m.classList.toggle('interactive', !!interactive);
   if (html) { if (m._html !== html) { m.innerHTML = html; m._html = html; if (APP) appStrip(m); if (m.querySelector('[data-react]')) window.reactT0 = performance.now(); } m.classList.remove('hidden'); } else { m.classList.add('hidden'); m._html = ''; }
@@ -14781,7 +14782,7 @@ function renderPad() {
     } else {
       html = `<b>${picker ? 'Pick your character' : "✅ You're in, " + esc(d.name) + '!'}</b>${picker}Waiting for ${esc(d.leaderName || 'the leader')} to start.<div class="small">Game: ${esc(MODE_NAMES[d.mode] || '')}</div>`;
     }
-    if (d.mode === 'shit') html += recRow(d);
+    if (d.mode === 'shit' || d.mode === 'f400') html += recRow(d);
     html += `<div class="recbox"><div class="small" style="opacity:1"><span style="font-weight:800">📷 Your photo</span> · shows on the TV instead of your initials</div><div class="row"><button class="pbtn" data-photo="user">${d.hasPhoto ? 'New selfie' : 'Take a selfie'}</button><button class="pbtn" data-photo="any">Choose photo</button>${d.hasPhoto ? '<button class="pbtn" data-photo="clear">Remove</button>' : ''}</div></div>`;
     if (d.missions && d.missions.length) html += `<div class="missions"><b>🎯 Your secret missions</b><div class="small">Don't let anyone see! Tap when you pull one off.</div>${d.missions.map((m, i) => `<div class="mis"><span>${esc(m)}</span><button class="pbtn go" data-c="mis" data-v="${i}">Did it ✓</button></div>`).join('')}<div class="small" style="opacity:1">Missions done: ${d.missionPts || 0}</div></div>`;
   } else if ((d.phase === 'play' || d.phase === 'intro') && d.role === 'bench' && !d.paused) {
