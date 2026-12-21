@@ -6724,6 +6724,17 @@ function startHostNet(tries = 0) {
   });
 }
 function send(conn, msg) { if (conn && conn.open) { try { conn.send(msg); } catch (e) {} } }
+function openSeats() { return host.phase === 'play' || host.phase === 'intro' ? host.players.filter(p => p && p.kind === 'phone' && (!p.connected || p.away)) : []; }
+function sendWait(conn) { send(conn, { t: 'wait', open: openSeats().map(p => ({ slot: p.slot, name: p.name, away: !!p.away })) }); }
+function tagIn(conn, slot) {
+  const q = host.pending.find(x => x.conn === conn), seat = host.players[slot];
+  if (!q || !seat || !openSeats().includes(seat)) { sendWait(conn); return; }
+  const was = seat.name, oldConn = seat.connected ? seat.conn : null, oldPid = seat.pid;
+  host.pending = host.pending.filter(x => x !== q);
+  if (oldConn) { oldConn.player = null; host.pending.push({ pid: oldPid, name: was, conn: oldConn }); }
+  seat.pid = q.pid; seat.conn = conn; conn.player = seat; seat.connected = true; seat.away = false; seat.name = q.name; seat.photo = null; seat.bombBuf = null; seat.bombSnd = null;
+  SFX.join(); toast('🔄 ' + q.name + ' tagged in for ' + was); broadcastPhase();
+}
 function onCtrlMsg(conn, d) {
   if (!d || typeof d !== 'object') return;
   if (d.t === 'hi') {
@@ -6742,10 +6753,11 @@ function onCtrlMsg(conn, d) {
       broadcastPhase(); if (APP) appStreamTo(conn);
     } else {
       if (!host.pending.find(q => q.pid === pid)) host.pending.push({ pid, name, conn });
-      send(conn, { t: 'wait' }); if (APP) appStreamTo(conn);
+      sendWait(conn); if (APP) appStreamTo(conn);
     }
     return;
   }
+  if (d.t === 'cmd' && d.c === 'tagin' && !conn.player) { tagIn(conn, +d.v); return; }
   const p = conn.player; if (!p) return;
   if (d.t === 'in') {
     if (d.a && !p.input.a) p.aLatch = true; if (d.b && !p.input.b) p.bLatch = true; // never lose a quick tap
@@ -6757,7 +6769,7 @@ function onCtrlClose(conn) {
   if (APP && conn.peer) { const c = appNet.calls.get(conn.peer); if (c) { try { c.close(); } catch (e) {} appNet.calls.delete(conn.peer); } }
   host.pending = host.pending.filter(q => q.conn !== conn);
   const p = conn.player; if (!p || p.conn !== conn) return;
-  p.connected = false; p.input = { x: 0, y: 0, a: false };
+  p.connected = false; p.input = { x: 0, y: 0, a: false }; p.dropT = performance.now();
   if (host.phase === 'lobby') { host.players[p.slot] = null; toast(p.name + ' left'); }
   broadcastPhase(); // leadership may have moved to another phone
 }
@@ -6767,6 +6779,7 @@ const GESTURE_KINDS = ['jab', 'charge', 'cancel', 'heavy', 'jump', 'block', 'unb
 const GESTURE_HELP = [['Tap', 'Jab'], ['Hold, release', 'Heavy hit'], ['Swipe ↑', 'Jump / dodge'], ['Swipe ↓ + hold', 'Block'], ['Swipe ← →', 'Dash attack'], ['Double-tap', 'Special ability'], ['Jab, jab, heavy', 'Combo finisher']];
 function hostCmd(p, c, v) {
   const inGame = host.phase === 'play' || host.phase === 'intro';
+  if (c === 'away') { p.away = inGame && v === '1'; toast(p.away ? '☕ ' + p.name + ' stepped away' : '👋 ' + p.name + ' is back'); broadcastPhase(); return; }
   if (c === 'pause') { if (inGame) setPaused(true, p); return; }
   if (c === 'resume') { setPaused(false, p); return; }
   if (c === 'tag') { if (host.phase === 'play' && host.game && host.game.requestTag) host.game.requestTag(p); return; }
@@ -6850,7 +6863,7 @@ function phaseInfo(p) {
   return msg;
 }
 function sendPhase(p) { if (p.kind === 'phone') send(p.conn, phaseInfo(p)); }
-function broadcastPhase() { setSong(host.phase === 'lobby' || host.phase === 'podium' ? 'lobby' : 'game'); active().forEach(sendPhase); }
+function broadcastPhase() { setSong(host.phase === 'lobby' || host.phase === 'podium' ? 'lobby' : 'game'); active().forEach(sendPhase); host.pending.forEach(q => sendWait(q.conn)); }
 function buzz(p, ms = 80) { if (p && p.kind === 'phone') send(p.conn, { t: 'buzz', ms }); }
 
 function onKeyPress(code) {
@@ -11494,7 +11507,7 @@ const Four100 = {
   create(players) {
     const TURN = host.f4Timer === 0 ? 0 : (host.f4Timer || 30), TARGET = host.f4Target || 41, TEAMWIN = host.f4Win === 'team', ORD = [0, 2, 1, 3];
     const g = { t: 0, done: false, sheetOpen: {}, err: {}, tvSheetT: 0, ready: {}, bidPop: null, dap: null, dapQ: [], conf: [], cannons: [], turnAge: 0, warned: false, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
-    players.slice(0, 4).forEach(p => g.ps.push({ p, hand: [], score: 0, bid: null, won: 0, delta: 0 }));
+    players.slice(0, 4).forEach(p => p.away = false); players.slice(0, 4).forEach(p => g.ps.push({ p, hand: [], score: 0, bid: null, won: 0, delta: 0 }));
     const N = g.ps.length, nextI = i => (i + 1) % N, /* clockwise round the TV table: bottom, left, top, right */ cur = () => g.ps[g.turn];
     const idx = o => g.ps.indexOf(o), partner = o => g.ps[(idx(o) + 2) % N], team = o => idx(o) % 2;
     const teamName = k => g.ps.filter((_, i) => i % 2 === k).map(o => o.p.name).join(' & ');
@@ -11611,14 +11624,15 @@ const Four100 = {
         if (d.t > 1.9) g.dap = null; } fx.update(dt);
       if (g.phase === 'over') { g.endT += dt; if (g.endT > 9) g.done = true; return; }
       if (g.phase === 'deal') { g.phaseT -= dt; if (g.phaseT <= 0) { g.phase = 'sort'; g.phaseT = TURN ? 90 : 1e9; g.ready = {}; g.ps.forEach(o => { if (o.p.kind === 'bot') g.ready[o.p.slot] = true; }); say('Arrange your cards, then tap Ready', 4); refresh(); } return; }
-      if (g.phase === 'sort') { g.phaseT -= dt; if (g.phaseT <= 0 || g.ps.every(o => g.ready[o.p.slot])) { g.phase = 'bid'; say(cur().p.name + ' bids first', 2.5); startTurn(); } return; }
+      if (g.phase === 'sort') { g.phaseT -= dt; if (g.phaseT <= 0 || g.ps.every(o => g.ready[o.p.slot] || o.p.away || !o.p.connected)) { g.phase = 'bid'; say(cur().p.name + ' bids first', 2.5); startTurn(); } return; }
       if (g.phase === 'redeal') { g.phaseT -= dt; if (g.phaseT <= 0) deal(); return; }
       if (g.phase === 'trick') { g.phaseT -= dt; if (g.phaseT <= 0) endTrick(); return; }
       if (g.phase === 'hand') { g.phaseT -= dt; if (g.phaseT <= 0) { g.dealer = nextI(g.dealer); deal(); } return; }
       const o = cur(); g.turnT -= dt; g.turnAge += dt;
       if (o.p.kind === 'phone' && TURN && !g.warned && g.turnT <= 10) { g.warned = true; buzz(o.p, 120); }
       if (o.p.kind === 'phone' && TURN && !g.warned5 && g.turnT <= 5) { g.warned5 = true; buzz(o.p, 400); }
-      if (o.p.kind === 'bot') { if (g.turnAge < 0.9) return; if (g.phase === 'bid') placeBid(o, botBid(o)); else if (g.phase === 'play') playCard(o, botCard(o)); return; }
+      const auto = o.p.kind === 'bot' || o.p.away || (o.p.kind === 'phone' && !o.p.connected && g.turnAge > 10);
+      if (auto) { if (g.turnAge < (o.p.kind === 'bot' ? 0.9 : 1.6)) return; if (g.phase === 'bid') placeBid(o, botBid(o)); else if (g.phase === 'play') playCard(o, botCard(o)); return; }
       if (!TURN || g.turnT > 0) return;
       /* time's up: make the safe move, not a clever one */
       if (g.phase === 'bid') { say('⏱ ' + o.p.name + ' ran out of time: minimum bid', 2.5); placeBid(o, F4.minBid(o.score)); }
@@ -11640,12 +11654,13 @@ const Four100 = {
         else { g.sel[p.slot] = c; sendPhase(p); } return; }
       if (g.phase === 'play' && v === 'play') { const c = g.sel[p.slot]; if (c && me.hand.includes(c)) { const err = playCard(me, c); if (err) { buzz(p, 80); sendPhase(p); } } }
     };
-    const sheetHTML = (only) => { const L = (host.f4Sheet || []).slice(only ? -1 : 0); return L.map((G0, gi) => `<div class="gh">Game ${(host.f4Sheet.length - L.length) + gi + 1} · to ${G0.target}${G0.winner ? ' · 🏆 ' + esc(G0.winner) : ''}</div><table class="f4s"><tr><th></th>${G0.names.map((n, k) => `<th class="${G0.teams[k] ? 'tb' : 'ta'}">${esc(n)}</th>`).join('')}</tr>` +
+    const top0 = () => ''; const sheetHTML = (only) => { const L = (host.f4Sheet || []).slice(only ? -1 : 0); return L.map((G0, gi) => `<div class="gh">Game ${(host.f4Sheet.length - L.length) + gi + 1} · to ${G0.target}${G0.winner ? ' · 🏆 ' + esc(G0.winner) : ''}</div><table class="f4s"><tr><th></th>${G0.names.map((n, k) => `<th class="${G0.teams[k] ? 'tb' : 'ta'}">${esc(n)}</th>`).join('')}</tr>` +
       (G0.rows.length ? G0.rows.map((r, ri) => `<tr><td class="n">${ri + 1}</td>${r.map(c => `<td class="${c.d > 0 ? 'mk' : 'bk'}">${c.b} ${c.d > 0 ? '✓' : '✗'} <small>(${c.w})</small><span class="t">${c.t}</span></td>`).join('')}</tr>`).join('') : `<tr><td colspan="5" class="n">No hands yet</td></tr>`) + `</table>`).join(''); };
     g.panel = p => {
       const o = g.ps.find(x => x.p === p);
-      const sheetBtns = `<div class="row"><button class="pbtn" data-c="pp" data-v="sheet">${o && g.sheetOpen[p.slot] ? '🃏 Back to my cards' : '📝 Score sheet'}</button><button class="pbtn" data-c="pp" data-v="tvsheet">📺 ${g.tvSheetT > 0 ? 'Hide sheet on TV' : 'Sheet on TV'}</button></div>`;
+      const sheetBtns = `<div class="row"><button class="pbtn" data-c="away" data-v="1">🚶 Step away</button><button class="pbtn" data-c="pp" data-v="sheet">${o && g.sheetOpen[p.slot] ? '🃏 Back to my cards' : '📝 Score sheet'}</button><button class="pbtn" data-c="pp" data-v="tvsheet">📺 ${g.tvSheetT > 0 ? 'Hide sheet on TV' : 'Sheet on TV'}</button></div>`;
       if (!o) return '<b>👀 Watching</b><div class="f4paper">' + sheetHTML(true) + '</div>';
+      if (p.away) return `<b>☕ You've stepped away</b><div class="small" style="opacity:1">A bot is playing your cards until you're back. Someone else can also tag in for you from their phone.</div>` + top0() + '<button class="pbtn big go" data-c="away" data-v="0">👋 I\'m back</button>';
       if (g.sheetOpen[p.slot]) return `<b>📝 Score sheet</b><div class="small" style="opacity:1">Each box: bid ✓ made / ✗ broke (tricks won), running total underneath. Orange vs blue team.</div><div class="f4paper">${sheetHTML(false)}</div>` + sheetBtns;
       const mine = cur() === o, mate = partner(o), my = team(o);
       const top = `<div class="small" style="opacity:1">♥ trumps · Your team <span style="font-weight:800">${o.score} + ${mate.score}</span> (with ${esc(mate.p.name)}) · Them <span style="font-weight:800">${teamScore(1 - my)}</span></div>`;
@@ -11685,7 +11700,7 @@ const Four100 = {
       toyText('♥ Hearts are trumps · ' + (TEAMWIN ? 'team total ' : 'first player to ') + TARGET, 150, 74, 15, '#fff', 'center', TOY.navy);
       g.ps.forEach((o, i) => { const [x, y] = seatXY(i, N), act = cur() === o && (g.phase === 'bid' || g.phase === 'play');
         const badge = null; /* bids now show as the big chips beside each seat */
-        seatCard(x, y, o.p, act, (team(o) ? '🔵 ' : '🟠 ') + 'Score ' + o.score, g.phase === 'sort' ? (g.ready[o.p.slot] ? ['✓ READY', '#22b573'] : ['SORTING', '#8a93b8']) : act && TURN ? ['⏱ ' + Math.max(0, Math.ceil(g.turnT)), g.turnT <= 10 ? '#e8384f' : TOY.coral] : act ? ['TURN', TOY.coral] : badge);
+        seatCard(x, y, o.p, act, (team(o) ? '🔵 ' : '🟠 ') + 'Score ' + o.score, o.p.away || (o.p.kind === 'phone' && !o.p.connected) ? ['AWAY · BOT', '#8a93b8'] : g.phase === 'sort' ? (g.ready[o.p.slot] ? ['✓ READY', '#22b573'] : ['SORTING', '#8a93b8']) : act && TURN ? ['⏱ ' + Math.max(0, Math.ceil(g.turnT)), g.turnT <= 10 ? '#e8384f' : TOY.coral] : act ? ['TURN', TOY.coral] : badge);
         if (act && badge) { rr(x - 102, y - 66, 72, 26, 13); ctx.fillStyle = badge[1]; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = TOY.navy; ctx.stroke(); toyText(badge[0], x - 66, y - 53, 14, '#fff', 'center', TOY.navy); }
         if (g.phase !== 'deal' && g.phase !== 'sort') { const cx = x + (x > W * 0.75 ? -132 : 132), cy = y, tc = team(o) ? '#2fa8ff' : '#ff9a1f', thinking = o.bid == null && act && g.phase === 'bid', pul = thinking ? 1 + Math.sin(g.t * 6) * 0.08 : 1;
           if (o.bid != null || thinking) { ctx.save(); ctx.translate(cx, cy); ctx.scale(pul, pul); ctx.beginPath(); ctx.arc(0, 0, 36, 0, 7); ctx.fillStyle = thinking ? '#fff6d6' : tc; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = TOY.navy; ctx.stroke();
@@ -14729,15 +14744,15 @@ function pickPhoto(kind) {
   if (kind === 'clear') { try { localStorage.removeItem('cc_photo'); } catch (x) {} ctlSend({ t: 'cmd', c: 'photo', v: '' }); return; }
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; if (kind === 'user') inp.setAttribute('capture', 'user');
   inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const rd = new FileReader();
-    rd.onload = () => { const im = new Image(); im.onload = () => { const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), m = Math.min(im.width, im.height);
-      x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2.6, m, m, 0, 0, S, S); const url = cv.toDataURL('image/jpeg', 0.8);
+    rd.onload = () => { const im = new Image(); im.onload = () => { const S = 112, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), m = Math.min(im.width, im.height);
+      x.drawImage(im, (im.width - m) / 2, (im.height - m) / 2.6, m, m, 0, 0, S, S); const url = cv.toDataURL('image/jpeg', 0.72);
       try { localStorage.setItem('cc_photo', url); } catch (e2) {} ctlSend({ t: 'cmd', c: 'photo', v: url }); }; im.src = rd.result; }; rd.readAsDataURL(f); };
   inp.click(); }
 function onHostMsg(d) {
   if (d && d.hasPhoto === false && !ctl.photoSent) { ctl.photoSent = true; try { const u = localStorage.getItem('cc_photo'); if (u) ctlSend({ t: 'cmd', c: 'photo', v: u }); } catch (e) {} }
   if (!d || typeof d !== 'object') return;
   if (d.t === 'full') { $('#joinErr').textContent = 'That room is full (10 players).'; $('#joinGo').disabled = false; return; }
-  if (d.t === 'wait') { enterPad(); showMsg('<b>Game in progress</b>You will join when this round ends.'); return; }
+  if (d.t === 'wait') { enterPad(); const open = d.open || []; showMsg('<b>Game in progress</b>' + (open.length ? '<div class="small" style="opacity:1">Someone has stepped away or dropped out. Take their seat and keep their score:</div>' + open.map(o => `<button class="pbtn big go" data-c="tagin" data-v="${o.slot}">🔄 Tag in for ${esc(o.name)}${o.away ? ' (away)' : ''}</button>`).join('') + '<div class="small">Or wait and you will join next game.</div>' : 'You will join when this round ends. If a player steps away, you can tag in for them here.'), open.length > 0); return; }
   if (d.t === 'buzz') { try { navigator.vibrate && navigator.vibrate(d.ms); } catch (e) {} return; }
   if (d.t === 'cd') { ctl.cdStart = performance.now(); ctl.cdEnd = ctl.cdStart + (+d.ms || 0); return; }
   if (d.t === 'item') { raceItem(d.item); return; }
