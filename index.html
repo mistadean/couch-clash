@@ -252,6 +252,7 @@ html,body{background:var(--sky1)}
 #padMsg .rmap span.w{background:#8a93b8}#padMsg .rmap span.p{background:#000}#padMsg .rmap span.g{background:#5b64a8}#padMsg .rmap span b{font-size:10px;color:#ffd23f;margin:0;display:inline}
 #padMsg .rmap i{width:84%;height:84%;border-radius:4px;font-style:normal;font-weight:900;font-size:11px;display:flex;align-items:center;justify-content:center;color:#fff;border:1px solid #fff}#padMsg .rmap i.gh{opacity:.75;border-style:dashed}#padMsg .rmap .me i{outline:2px solid #ffd23f}
 .rxrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}.rxb{font-size:24px;line-height:1;padding:8px 9px;border-radius:14px;border:2px solid #c9cfee;background:#eef1ff;box-shadow:0 3px 0 #c9cfee}.rxb:active{transform:scale(.9)}
+#padMsg .f4paper{background:#fffbe6;background-image:repeating-linear-gradient(#fffbe6 0 25px,#c9d6f5 25px 26px);border:2px solid #e3d9b0;border-radius:12px;padding:10px 8px;margin:8px 0;color:#1b1f5e;text-align:left;font-family:'Comic Sans MS','Chalkboard SE','Marker Felt',cursive}#padMsg .f4paper .gh{font-weight:800;font-size:15px;color:#c0392b;margin:4px 0 2px}#padMsg .f4s{width:100%;border-collapse:collapse;font-size:12px}#padMsg .f4s th{font-size:11px;color:#1b1f5e;padding:2px;border-bottom:2px solid #c0392b;word-break:break-word}#padMsg .f4s td{text-align:center;padding:2px 1px;border-bottom:1px solid #c9d6f5;line-height:1.15}#padMsg .f4s td.n{color:#8a93b8;font-size:11px}#padMsg .f4s .mk{color:#1b7a3a}#padMsg .f4s .bk{color:#c0392b}#padMsg .f4s .t{display:block;font-weight:800;font-size:14px;color:#1b1f5e}#padMsg .f4s th.ta{color:#e07a10}#padMsg .f4s th.tb{color:#1e6fd9}
 #padMsg [data-sort] .pcard{touch-action:none;transition:box-shadow .15s}#padMsg [data-sort] .pcard.dragging{position:relative;z-index:9;transition:none;box-shadow:0 14px 24px rgba(20,24,60,.35)}#padMsg [data-sort] .pcard.dropL{box-shadow:-6px 0 0 #ffc61a}#padMsg [data-sort] .pcard.dropR{box-shadow:6px 0 0 #ffc61a}.sortrow .pbtn{font-size:14px;padding:8px 10px}
 .recbox{margin-top:12px;padding:10px;border-radius:16px;background:#fff6e0;border:2px dashed #ffc61a}.pbtn.recording{background:#ff5a6e!important;color:#fff!important;animation:recp 1s infinite}@keyframes recp{50%{opacity:.6}}
 #padMsg .syd-cash{font:38px "Lilita One",system-ui;color:#2bb35a;-webkit-text-stroke:1.5px #1b1f5e;line-height:1.1}.syd-dot{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid #1b1f5e;margin-right:6px;vertical-align:-1px}.syd-lv{font-size:12px;color:#ff3a5c;display:inline!important}.syd-row{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;padding:5px 8px;margin:3px 0;border-radius:10px;background:#f4f6fd;font-size:14px}.syd-act{display:flex;gap:4px;flex-shrink:0}#padMsg .pbtn.mini{font-size:12px;padding:5px 8px;margin:0;min-height:0}.syd-props{margin-top:10px;max-height:34vh;overflow:auto}.syd-trade{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:6px 0}.syd-pick{display:block;width:100%;text-align:left;font-size:13px;padding:6px 8px;margin:3px 0;border-radius:10px;border:2px solid #c9cfee;background:#fff;color:#1b1f5e}.syd-pick.on{border-color:#1b1f5e;background:#ffe9a8}
@@ -6615,7 +6616,7 @@ function musicTick() {
    ===================================================================== */
 const canvas = $('#tv'); let ctx = canvas.getContext('2d');
 let view = { s: 1, ox: 0, oy: 0, dpr: 1 };
-const host = { session: {}, sessionGames: {}, sessionLast: {}, shTimer: 35, fourColour: false, botBomb: 'boom', botBombBuf: null, seatMode: 'off', seatsPrev: null, sydRounds: 12, nmRounds: 12, ttCam: true,
+const host = { session: {}, sessionGames: {}, sessionLast: {}, shTimer: 35, fourColour: false, botBomb: 'boom', botBombBuf: null, seatMode: 'off', seatsPrev: null, sydRounds: 12, nmRounds: 12, f4Target: 41, f4Sort: true, f4Sheet: [], ttCam: true,
   started: false, paused: false, controls: lsGet('cc_controls') === 'buttons' ? 'buttons' : 'gestures', fit: clamp(+(lsGet('cc_fit') || 1), 0.8, 1), phase: 'lobby', players: Array(10).fill(null), inGame: null, botsFill: true, mode: 'robo',
   cup: [], cupIndex: 0, game: null, timer: 0, results: null, pending: [], buttons: [], t: 0, shake: 0,
   net: { status: 'off', code: '', err: '', url: '', qr: null }, toast: '', toastT: 0,
@@ -6782,7 +6783,7 @@ function hostCmd(p, c, v) {
     case 'start': if (host.phase === 'lobby') startMatch(); return;
     case 'skip': if (host.phase === 'results' || host.phase === 'podium') host.timer = 0; return;
     case 'mode': if (host.phase === 'lobby' && MODES.includes(v)) { host.mode = v; SFX.click(); } break;
-    case 'cardopt': if (host.phase === 'lobby' && (v === 'timer' || v === 'four' || v === 'botbomb' || v === 'seats' || v === 'sydmins' || v === 'nmrounds' || v === 'ttcam')) { cardOpt(v); return; } break;
+    case 'cardopt': if (host.phase === 'lobby' && (v === 'timer' || v === 'four' || v === 'botbomb' || v === 'seats' || v === 'sydmins' || v === 'nmrounds' || v === 'ttcam' || v === 'f4target' || v === 'f4sort')) { cardOpt(v); return; } break;
     case 'newnight': if (host.phase === 'lobby') { resetSession(); return; } break;
     case 'appbots': if (host.phase === 'lobby') { host.appBots = clamp((host.appBots || 0) + (+v > 0 ? 1 : -1), 0, MAXP - humans().length); lsSet('sh_bots', host.appBots); SFX.click(); } break;
     case 'decks': if (host.phase === 'lobby' && [0, 1, 2, 3].includes(+v)) { host.shDecks = +v; lsSet('sh_decks', host.shDecks); SFX.click(); } break;
@@ -6833,7 +6834,7 @@ function phaseInfo(p) {
   if (host.game && host.game.panel && host.phase === 'play') { try { msg.panel = host.game.panel(p); } catch (e) { msg.panel = ''; } try { msg.stick = !!(host.game.stick && host.game.stick(p)); } catch (e) {} }
   if (G) { msg.title = G.title; msg.how = G.how; msg.button = G.button; msg.buttonB = G.buttonB ? ROSTER[p.char].ability.name : ''; msg.ability = G.buttonB ? ROSTER[p.char].ability : null; }
   const l = leader();
-  Object.assign(msg, { paused: host.paused, mode: host.mode, bots: host.botsFill, fit: host.fit, sound: audioState.sound, music: audioState.music, audioLocked: !audioOn(), session: !!(G && G.session), shTimer: host.shTimer, fourColour: host.fourColour, botBomb: host.botBomb, botBombSet: !!host.botBombBuf, seatMode: host.seatMode, sydRounds: host.sydRounds, nmRounds: host.nmRounds, ttCam: host.ttCam, hasNight: !!(host.session.shit && Object.keys(host.session.shit).length),
+  Object.assign(msg, { paused: host.paused, mode: host.mode, bots: host.botsFill, fit: host.fit, sound: audioState.sound, music: audioState.music, audioLocked: !audioOn(), session: !!(G && G.session), shTimer: host.shTimer, fourColour: host.fourColour, botBomb: host.botBomb, botBombSet: !!host.botBombBuf, seatMode: host.seatMode, sydRounds: host.sydRounds, nmRounds: host.nmRounds, f4Target: host.f4Target, f4Sort: host.f4Sort, ttCam: host.ttCam, hasNight: !!(host.session.shit && Object.keys(host.session.shit).length),
     leaderName: l ? l.name : '', count: humans().length, char: p.char, controls: host.controls, fight: !!(G && G.fighter),
     role: host.game && (host.phase === 'play' || host.phase === 'intro') ? (host.inGame && !host.inGame.has(p.slot) ? 'spectator' : host.game.roleOf ? host.game.roleOf(p.slot) : 'fighter') : 'fighter', gestures: !!(G && G.gestures && host.controls === 'gestures' && p.kind === 'phone'), race: !!(G && G.race) });
   if (APP) Object.assign(msg, { code: host.net.code || '', net: host.net.status, url: host.net.url || '', appBots: host.appBots || 0, shDecks: host.shDecks || 0, solo: !!host.appSolo,
@@ -11482,9 +11483,10 @@ const F4 = {
 };
 const Four100 = {
   title: "400 (Arba'meyeh)", accent: '#e8384f', phones: true, minPhones: 1, botsOk: true, panelGame: true,
-  how: "Two teams of two: partners sit opposite. Hearts are always trumps. Everyone bids how many tricks they'll win (at least 2), and the table must bid 11+ or it's redealt. Make your bid to score it, miss and you lose it. Bids of 5+ are worth extra. First to 41 wins, as long as their partner is above zero.",
+  how: "Two teams of two: partners sit opposite. Hearts are always trumps. Everyone bids how many tricks they'll win (at least 2), and the table must bid 11+ or it's redealt. Make your bid to score it, miss and you lose it. Bids of 5+ are worth extra. First to the target (41 by default) wins, as long as their partner is above zero. Drag your cards to arrange them, and open the score sheet any time.",
   create(players) {
-    const g = { t: 0, done: false, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
+    const TARGET = host.f4Target || 41, ORD = [0, 2, 1, 3];
+    const g = { t: 0, done: false, sheetOpen: {}, err: {}, tvSheetT: 0, panelGame: true, ps: [], dealer: 0, phase: 'deal', phaseT: 0, turn: 0, turnT: 30, trick: [], lastTrick: null, handNo: 0, msg: '', msgT: 0, sel: {}, winTeam: null, endT: 0, result: [], need: 11 };
     players.slice(0, 4).forEach(p => g.ps.push({ p, hand: [], score: 0, bid: null, won: 0, delta: 0 }));
     const N = g.ps.length, nextI = i => (i + N - 1) % N, cur = () => g.ps[g.turn];
     const idx = o => g.ps.indexOf(o), partner = o => g.ps[(idx(o) + 2) % N], team = o => idx(o) % 2;
@@ -11493,13 +11495,15 @@ const Four100 = {
     const fx = cardFX(), face = c => (x, y, s2, r) => drawPCard(x, y, c, s2, r, true), back = (x, y, s2, r) => drawPBack(x, y, s2, r);
     const seat = o => seatXY(idx(o), N), trickXY = o => { const [x, y] = seat(o); return [W / 2 + (x - W / 2) * 0.34, TCY + 10 + (y - TCY - 10) * 0.34]; };
     g.dealer = Math.floor(Math.random() * N);
+    const SHEET = { target: TARGET, names: ORD.filter(i => g.ps[i]).map(i => g.ps[i].p.name), teams: ORD.filter(i => g.ps[i]).map(i => i % 2), rows: [], winner: null };
+    host.f4Sheet = (host.f4Sheet || []).slice(-5); host.f4Sheet.push(SHEET);
     function say(m, t = 3) { g.msg = m; g.msgT = t; }
     function refresh() { broadcastPhase(); }
     function startTurn() { g.turnT = 30; const o = cur(); if (o && o.p.kind === 'phone') buzz(o.p, 60); refresh(); }
     function deal() {
       let deck, ok = false;
       for (let tries = 0; tries < 40 && !ok; tries++) { deck = makeDeck(1); ok = g.ps.every((_, i) => deck.slice(i * 13, i * 13 + 13).some(c => c.r >= 11 && c.r <= 13)); }
-      g.ps.forEach((o, i) => { o.hand = F4.sortHand(deck.slice(i * 13, i * 13 + 13)); o.bid = null; o.won = 0; o.delta = 0; });
+      g.ps.forEach((o, i) => { o.hand = deck.slice(i * 13, i * 13 + 13); o.bid = null; o.won = 0; o.delta = 0; });
       g.trick = []; g.lastTrick = null; g.sel = {}; g.handNo++;
       g.need = F4.minTotal(Math.max(...g.ps.map(o => o.score)));
       g.phase = 'deal'; g.phaseT = 0.4 + 13 * N * 0.016 + 0.3;
@@ -11538,11 +11542,12 @@ const Four100 = {
       let slam = null;
       g.ps.forEach(o => { const v = F4.val(o.bid, o.score), made = o.won >= o.bid; o.delta = made ? v : -v; if (o.bid === 13 && made) slam = o; });
       g.ps.forEach(o => o.score += o.delta);
+      SHEET.rows.push(ORD.filter(i => g.ps[i]).map(i => { const o = g.ps[i]; return { b: o.bid, w: o.won, d: o.delta, t: o.score }; }));
       g.result = g.ps.map(o => ({ name: o.p.name, bid: o.bid, won: o.won, delta: o.delta, score: o.score, col: o.p.color }));
-      const winners = g.ps.filter(o => o.score >= 41 && partner(o).score > 0);
+      const winners = g.ps.filter(o => o.score >= TARGET && partner(o).score > 0);
       if (slam) g.winTeam = team(slam);
       else if (winners.length) { const ts = [...new Set(winners.map(team))]; g.winTeam = ts.length === 1 ? ts[0] : (teamScore(0) >= teamScore(1) ? 0 : 1); }
-      if (g.winTeam != null) { g.phase = 'over'; g.endT = 0; SFX.win(); SFX.cheer(); say((slam ? slam.p.name + ' took all 13! ' : '') + teamName(g.winTeam) + ' win!', 9); }
+      if (g.winTeam != null) { SHEET.winner = teamName(g.winTeam); g.phase = 'over'; g.endT = 0; SFX.win(); SFX.cheer(); say((slam ? slam.p.name + ' took all 13! ' : '') + teamName(g.winTeam) + ' win!', 9); }
       else { g.phase = 'hand'; g.phaseT = 9; SFX.ding && SFX.ding(); }
       refresh();
     }
@@ -11575,7 +11580,7 @@ const Four100 = {
     }
     deal();
     g.update = dt => {
-      g.t += dt; if (g.msgT > 0) g.msgT -= dt; fx.update(dt);
+      g.t += dt; if (g.msgT > 0) g.msgT -= dt; if (g.tvSheetT > 0) g.tvSheetT -= dt; fx.update(dt);
       if (g.phase === 'over') { g.endT += dt; if (g.endT > 9) g.done = true; return; }
       if (g.phase === 'deal') { g.phaseT -= dt; if (g.phaseT <= 0) { g.phase = 'bid'; startTurn(); } return; }
       if (g.phase === 'redeal') { g.phaseT -= dt; if (g.phaseT <= 0) deal(); return; }
@@ -11589,36 +11594,47 @@ const Four100 = {
     };
     g.onPick = (p, v) => {
       const me = g.ps.find(x => x.p === p); if (!me || typeof v !== 'string') return;
+      if (v === 'sheet') { g.sheetOpen[p.slot] = !g.sheetOpen[p.slot]; sendPhase(p); return; }
+      if (v === 'tvsheet') { g.tvSheetT = g.tvSheetT > 0 ? 0 : 15; sendPhase(p); return; }
+      if (v.startsWith('mv:')) { const H0 = me.hand, [f, t] = v.slice(3).split(':').map(Number); if (H0[f] && t >= 0 && t < H0.length && f !== t) { const [c] = H0.splice(f, 1); H0.splice(t, 0, c); } sendPhase(p); return; }
+      if ((v === 'sort:s' || v === 'sort:r') && host.f4Sort !== false) { if (v === 'sort:s') F4.sortHand(me.hand); else me.hand.sort((x, y) => (y.s === 2) - (x.s === 2) || y.r - x.r || F4.suitOrd.indexOf(x.s) - F4.suitOrd.indexOf(y.s)); sendPhase(p); return; }
       if (v === 'ok' && g.phase === 'hand') { me.ok = true; if (g.ps.every(o => o.ok || o.p.kind === 'bot')) g.phaseT = Math.min(g.phaseT, 0.6); sendPhase(p); return; }
       if (cur() !== me) return;
       if (g.phase === 'bid' && v.startsWith('bid:')) { placeBid(me, +v.slice(4)); return; }
       if (g.phase === 'play' && v[0] === 'c') { const c = me.hand[+v.slice(1)]; if (!c) return;
+        if (!legal(me, c)) { g.err[p.slot] = 'You must follow ' + SUITS[leadSuit()] + ' while you have one'; g.sel[p.slot] = null; buzz(p, 80); sendPhase(p); return; } g.err[p.slot] = '';
         if (g.sel[p.slot] === c) { const err = playCard(me, c); if (err) { say(err, 2); buzz(p, 80); sendPhase(p); } }
         else { g.sel[p.slot] = c; sendPhase(p); } return; }
       if (g.phase === 'play' && v === 'play') { const c = g.sel[p.slot]; if (c && me.hand.includes(c)) { const err = playCard(me, c); if (err) { buzz(p, 80); sendPhase(p); } } }
     };
+    const sheetHTML = (only) => { const L = (host.f4Sheet || []).slice(only ? -1 : 0); return L.map((G0, gi) => `<div class="gh">Game ${(host.f4Sheet.length - L.length) + gi + 1} · to ${G0.target}${G0.winner ? ' · 🏆 ' + esc(G0.winner) : ''}</div><table class="f4s"><tr><th></th>${G0.names.map((n, k) => `<th class="${G0.teams[k] ? 'tb' : 'ta'}">${esc(n)}</th>`).join('')}</tr>` +
+      (G0.rows.length ? G0.rows.map((r, ri) => `<tr><td class="n">${ri + 1}</td>${r.map(c => `<td class="${c.d > 0 ? 'mk' : 'bk'}">${c.b} ${c.d > 0 ? '✓' : '✗'} <small>(${c.w})</small><span class="t">${c.t}</span></td>`).join('')}</tr>`).join('') : `<tr><td colspan="5" class="n">No hands yet</td></tr>`) + `</table>`).join(''); };
     g.panel = p => {
-      const o = g.ps.find(x => x.p === p); if (!o) return '<b>👀 Watching</b>';
+      const o = g.ps.find(x => x.p === p);
+      const sheetBtns = `<div class="row"><button class="pbtn" data-c="pp" data-v="sheet">${o && g.sheetOpen[p.slot] ? '🃏 Back to my cards' : '📝 Score sheet'}</button><button class="pbtn" data-c="pp" data-v="tvsheet">📺 ${g.tvSheetT > 0 ? 'Hide sheet on TV' : 'Sheet on TV'}</button></div>`;
+      if (!o) return '<b>👀 Watching</b><div class="f4paper">' + sheetHTML(true) + '</div>';
+      if (g.sheetOpen[p.slot]) return `<b>📝 Score sheet</b><div class="small" style="opacity:1">Each box: bid ✓ made / ✗ broke (tricks won), running total underneath. Orange vs blue team.</div><div class="f4paper">${sheetHTML(false)}</div>` + sheetBtns;
       const mine = cur() === o, mate = partner(o), my = team(o);
       const top = `<div class="small" style="opacity:1">♥ trumps · Your team <span style="font-weight:800">${o.score} + ${mate.score}</span> (with ${esc(mate.p.name)}) · Them <span style="font-weight:800">${teamScore(1 - my)}</span></div>`;
       const hsz = o.hand.length <= 8 ? false : 'sm';
-      if (g.phase === 'over') return `<b>${g.winTeam === my ? '🏆 Your team wins!' : esc(teamName(g.winTeam)) + ' win!'}</b>` + top;
-      if (g.phase === 'hand') return `<b>Hand ${g.handNo} done</b>` + g.result.map(r => `<div class="small" style="opacity:1">${esc(r.name)}: bid ${r.bid}, won ${r.won} → <span style="font-weight:800">${r.delta > 0 ? '+' : ''}${r.delta}</span> (${r.score})</div>`).join('') + top +
-        (o.ok ? '<div class="small">Waiting for the others…</div>' : '<button class="pbtn big go" data-c="pp" data-v="ok">👍 OK, next hand</button>');
-      const handView = (on) => `<div class="hand">${o.hand.map((c, i) => pcardHTML(c, 'c' + i, on(c), g.sel[p.slot] === c, hsz)).join('')}</div>`;
+      if (g.phase === 'over') return `<b>${g.winTeam === my ? '🏆 Your team wins!' : esc(teamName(g.winTeam)) + ' win!'}</b>` + top + '<div class="f4paper">' + sheetHTML(true) + '</div>';
+      if (g.phase === 'hand') return `<b>Hand ${SHEET.rows.length} done</b>` + g.result.map(r => `<div class="small" style="opacity:1">${esc(r.name)}: bid ${r.bid}, won ${r.won} → <span style="font-weight:800">${r.delta > 0 ? '+' : ''}${r.delta}</span> (${r.score})</div>`).join('') + top +
+        (o.ok ? '<div class="small">Waiting for the others…</div>' : '<button class="pbtn big go" data-c="pp" data-v="ok">👍 OK, next hand</button>') + sheetBtns;
+      const handView = (dim) => `<div class="hand" data-sort="1">${o.hand.map((c, i) => pcardHTML(c, 'c' + i, true, g.sel[p.slot] === c, hsz).replace('class="pcard', dim(c) ? 'class="pcard dim' : 'class="pcard')).join('')}</div>` +
+        `<div class="small" style="opacity:1">Drag cards to arrange them</div>` + (host.f4Sort !== false ? `<div class="row sortrow"><button class="pbtn" data-c="pp" data-v="sort:s">Sort by suit</button><button class="pbtn" data-c="pp" data-v="sort:r">Sort by power</button></div>` : '');
       if (g.phase === 'deal' || g.phase === 'redeal') return `<b>${g.phase === 'redeal' ? '🔄 Not enough bid: redealing' : '🃏 Dealing…'}</b>` + top;
       const bids = g.ps.map(x => `${esc(x.p.name)}: ${x.bid == null ? '…' : x.bid}${g.phase === 'play' ? ' (' + x.won + ')' : ''}`).join(' · ');
       if (g.phase === 'bid') {
         const mn = F4.minBid(o.score), last = g.ps.filter(x => x.bid == null).length === 1;
         const btns = mine ? `<div class="row" style="flex-wrap:wrap">${Array.from({ length: 14 - mn }, (_, k) => mn + k).map(b => `<button class="pbtn${b === mn ? ' go' : ''}" data-c="pp" data-v="bid:${b}">${b}<span style="font-size:.7em;opacity:.75"> · ${F4.val(b, o.score)}pts</span></button>`).join('')}</div>` : '';
         return `<b>${mine ? '⭐ Your bid: how many tricks will you win?' : 'Waiting for ' + esc(cur().p.name) + ' to bid'}</b>` + top +
-          `<div class="small" style="opacity:1">Bids: ${bids} · table so far ${bidTotal()}/${g.need}${mine && last && bidTotal() + mn < g.need ? ' · <span style="font-weight:800;color:#e8384f">you need ' + (g.need - bidTotal()) + ' or it redeals</span>' : ''}</div>` + handView(() => true) + btns;
+          `<div class="small" style="opacity:1">Bids: ${bids} · table so far ${bidTotal()}/${g.need}${mine && last && bidTotal() + mn < g.need ? ' · <span style="font-weight:800;color:#e8384f">you need ' + (g.need - bidTotal()) + ' or it redeals</span>' : ''}</div>` + handView(() => false) + btns + sheetBtns;
       }
       const ls = leadSuit();
       return `<b>${g.phase === 'trick' ? esc(trickWin().o.p.name) + ' takes the trick' : mine ? (ls == null ? '⭐ Your lead: play anything' : '⭐ Your turn: follow ' + SUITS[ls] + ' if you can') : 'Waiting for ' + esc(cur().p.name)}</b>` + top +
         `<div class="small" style="opacity:1">You bid <span style="font-weight:800">${o.bid}</span>, won <span style="font-weight:800">${o.won}</span> · partner ${mate.won}/${mate.bid}</div>` +
-        handView(c => mine && g.phase === 'play' && legal(o, c)) +
-        (mine && g.phase === 'play' ? `<div class="small" style="opacity:1">${g.sel[p.slot] ? 'Tap it again or press Play' : 'Tap a card to pick it'}</div>${g.sel[p.slot] ? '<div class="row"><button class="pbtn big go" data-c="pp" data-v="play">Play ▶</button></div>' : ''}` : '');
+        handView(c => mine && g.phase === 'play' && !legal(o, c)) + (g.err[p.slot] ? `<div class="small" style="opacity:1;color:#ff9aab">${esc(g.err[p.slot])}</div>` : '') +
+        (mine && g.phase === 'play' ? `<div class="small" style="opacity:1">${g.sel[p.slot] ? 'Tap it again or press Play' : 'Tap a card to pick it'}</div>${g.sel[p.slot] ? '<div class="row"><button class="pbtn big go" data-c="pp" data-v="play">Play ▶</button></div>' : ''}` : '') + sheetBtns;
     };
     g.ranking = () => g.ps.slice().sort((a, b) => (team(b) === g.winTeam) - (team(a) === g.winTeam) || b.score - a.score).map(o => o.p.slot);
     g.resultLine = () => g.winTeam != null ? '♥ ' + teamName(g.winTeam) + ' win 400!' : '';
@@ -11628,7 +11644,7 @@ const Four100 = {
       // team scoreboard
       [0, 1].forEach(k => { const x = W - 300, y = 26 + k * 44; rr(x, y, 280, 38, 14); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = k ? '#2fa8ff' : '#ff9a1f'; ctx.stroke();
         text(teamName(k), x + 14, y + 25, 15, TOY.navy, 'left', 700); toyText(String(teamScore(k)), x + 254, y + 20, 22, k ? '#2fa8ff' : '#ff9a1f', 'center', TOY.navy); });
-      toyText('♥ Hearts are trumps · first to 41', 150, 74, 15, '#fff', 'center', TOY.navy);
+      toyText('♥ Hearts are trumps · first to ' + TARGET, 150, 74, 15, '#fff', 'center', TOY.navy);
       g.ps.forEach((o, i) => { const [x, y] = seatXY(i, N), act = cur() === o && (g.phase === 'bid' || g.phase === 'play');
         const badge = g.phase === 'bid' ? (o.bid == null ? null : ['BID ' + o.bid, TOY.coral]) : o.bid != null && g.phase !== 'deal' ? [o.won + ' / ' + o.bid, o.won >= o.bid ? '#22b573' : '#8a93b8'] : null;
         seatCard(x, y, o.p, act, (team(o) ? '🔵 ' : '🟠 ') + 'Score ' + o.score, act ? ['⏱ ' + Math.max(0, Math.ceil(g.turnT)), TOY.coral] : badge);
@@ -11639,10 +11655,24 @@ const Four100 = {
       if (g.phase === 'bid') toyText((cur() ? cur().p.name + ' is bidding' : '') + ' · table ' + bidTotal() + '/' + g.need, W / 2, TCY + 10, 24, '#fff', 'center', TOY.navy);
       if (g.phase === 'play' && !g.trick.length) toyText(cur().p.name + ' leads', W / 2, TCY + 10, 26, '#fff', 'center', TOY.navy);
       fx.draw();
-      if ((g.phase === 'hand' || g.phase === 'over') && g.result.length) {
+      if ((g.phase === 'hand' || g.phase === 'over' || g.tvSheetT > 0) && SHEET.rows.length) {
+        const cols = SHEET.names.length, rows = SHEET.rows.slice(-9), first = SHEET.rows.length - rows.length, cw = 132, bw = 70 + cols * cw, rh = 40, bh = 96 + rows.length * rh, bx = W / 2 - bw / 2, by = Math.max(96, TCY - bh / 2);
+        ctx.save(); ctx.translate(bx + bw / 2, by + bh / 2); ctx.rotate(-0.012); ctx.translate(-bx - bw / 2, -by - bh / 2);
+        rr(bx, by, bw, bh, 10); ctx.fillStyle = '#fffbe6'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#d8cc9c'; ctx.stroke();
+        ctx.strokeStyle = '#c9d6f5'; ctx.lineWidth = 1.5; for (let yy = by + 72; yy < by + bh - 6; yy += rh) { ctx.beginPath(); ctx.moveTo(bx + 8, yy); ctx.lineTo(bx + bw - 8, yy); ctx.stroke(); }
+        ctx.strokeStyle = '#f2a0a0'; ctx.beginPath(); ctx.moveTo(bx + 56, by + 8); ctx.lineTo(bx + 56, by + bh - 8); ctx.stroke();
+        const hand = "'Comic Sans MS','Chalkboard SE','Marker Felt',cursive";
+        ctx.textAlign = 'center'; ctx.font = '800 22px ' + hand; ctx.fillStyle = '#c0392b'; ctx.fillText('Score sheet · to ' + TARGET + (g.phase === 'hand' ? ' · hand ' + SHEET.rows.length : ''), W / 2, by + 32);
+        SHEET.names.forEach((n, k) => { ctx.font = '800 17px ' + hand; ctx.fillStyle = SHEET.teams[k] ? '#1e6fd9' : '#e07a10'; ctx.fillText(n.length > 12 ? n.slice(0, 11) + '…' : n, bx + 56 + cw * (k + 0.5), by + 62); });
+        rows.forEach((r, ri) => { const yy = by + 72 + ri * rh + rh / 2 + 6, last = ri === rows.length - 1 && g.phase === 'hand';
+          ctx.font = '600 15px ' + hand; ctx.fillStyle = '#8a93b8'; ctx.fillText(String(first + ri + 1), bx + 30, yy);
+          r.forEach((c, k) => { const cx = bx + 56 + cw * (k + 0.5); ctx.font = (last ? '800 ' : '600 ') + '16px ' + hand; ctx.fillStyle = c.d > 0 ? '#1b7a3a' : '#c0392b'; ctx.fillText(c.b + (c.d > 0 ? ' ✓ ' : ' ✗ ') + (c.d > 0 ? '+' : '') + c.d, cx - 22, yy);
+            ctx.font = '800 20px ' + hand; ctx.fillStyle = '#1b1f5e'; ctx.fillText(String(c.t), cx + 40, yy); }); });
+        ctx.restore();
+      } else if ((g.phase === 'hand' || g.phase === 'over') && g.result.length) {
         const bw = 520, bh = 70 + g.result.length * 40, bx = W / 2 - bw / 2, by = TCY - bh / 2;
         rr(bx, by, bw, bh, 24); ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = TOY.navy; ctx.stroke();
-        toyText(g.phase === 'over' ? 'FINAL HAND' : 'HAND ' + g.handNo, W / 2, by + 34, 24, TOY.coral, 'center', TOY.navy);
+        toyText(g.phase === 'over' ? 'FINAL HAND' : 'HAND ' + SHEET.rows.length, W / 2, by + 34, 24, TOY.coral, 'center', TOY.navy);
         g.result.forEach((r, k) => { const yy = by + 74 + k * 40; text(r.name, bx + 30, yy, 18, r.col, 'left', 800); text('bid ' + r.bid + ' · won ' + r.won, bx + 250, yy, 16, TOY.navy, 'center', 700);
           text((r.delta > 0 ? '+' : '') + r.delta, bx + 390, yy, 20, r.delta > 0 ? '#22b573' : '#e8384f', 'center', 900); text(String(r.score), bx + 470, yy, 20, TOY.navy, 'center', 900); });
       }
@@ -11902,7 +11932,7 @@ const MISSIONS = ['Get {p} to say "mate"', 'Get {p} to high-five you', 'Get {p} 
 function missionFor(p) { const others = active().filter(q => q !== p && q.kind !== 'bot'); const t = MISSIONS[Math.floor(Math.random() * MISSIONS.length)]; const o = others.length ? others[Math.floor(Math.random() * others.length)].name : 'someone'; return t.replace('{p}', o); }
 const BOTBOMB = { boom: 'Normal boom', none: 'Silent', mine: "Leader's sound", random: 'Random player sound', bot: 'Recorded bot sound' }, BOTBOMB_K = Object.keys(BOTBOMB);
 const SEATMODE = { off: 'Seats stay', shuffle: 'Shuffle seats every game', chase: 'Loser sits after the winner' };
-function cardOpt(k) { if (k === 'ttcam') { host.ttCam = !host.ttCam; toast('Troll Toll camera: ' + (host.ttCam ? 'follow' : 'fixed')); } if (k === 'nmrounds') { const L = [8, 12, 16]; host.nmRounds = L[(L.indexOf(host.nmRounds) + 1) % L.length]; toast('Night Market: ' + host.nmRounds + ' rounds'); } if (k === 'sydmins') { const L = [8, 12, 16, 20]; host.sydRounds = L[(L.indexOf(host.sydRounds) + 1) % L.length]; toast('Surviving Sydney: ' + host.sydRounds + ' rounds'); } if (k === 'seats') { const K = Object.keys(SEATMODE); host.seatMode = K[(K.indexOf(host.seatMode) + 1) % K.length]; toast(SEATMODE[host.seatMode]); } if (k === 'botbomb') { host.botBomb = BOTBOMB_K[(BOTBOMB_K.indexOf(host.botBomb) + 1) % BOTBOMB_K.length]; toast('Bot bombs: ' + BOTBOMB[host.botBomb] + (host.botBomb === 'bot' && !host.botBombBuf ? ' (record it on the leader phone)' : '')); } if (k === 'timer') { host.shTimer = host.shTimer === 35 ? 60 : host.shTimer === 60 ? 15 : 35; toast(host.shTimer === 15 ? 'Fast turns: 15 seconds' : host.shTimer === 60 ? 'Relaxed turns: 60 seconds' : 'Normal turns: 35 seconds'); } if (k === 'four') { host.fourColour = !host.fourColour; toast(host.fourColour ? '4-colour deck: diamonds blue, clubs green' : 'Classic red and black deck'); } SFX.pop(); broadcastPhase(); }
+function cardOpt(k) { if (k === 'f4target') { const L = [21, 31, 41, 51, 61]; host.f4Target = L[(L.indexOf(host.f4Target) + 1) % L.length]; toast('400: play to ' + host.f4Target); } if (k === 'f4sort') { host.f4Sort = !host.f4Sort; toast('400 sort buttons: ' + (host.f4Sort ? 'on' : 'off (drag only)')); } if (k === 'ttcam') { host.ttCam = !host.ttCam; toast('Troll Toll camera: ' + (host.ttCam ? 'follow' : 'fixed')); } if (k === 'nmrounds') { const L = [8, 12, 16]; host.nmRounds = L[(L.indexOf(host.nmRounds) + 1) % L.length]; toast('Night Market: ' + host.nmRounds + ' rounds'); } if (k === 'sydmins') { const L = [8, 12, 16, 20]; host.sydRounds = L[(L.indexOf(host.sydRounds) + 1) % L.length]; toast('Surviving Sydney: ' + host.sydRounds + ' rounds'); } if (k === 'seats') { const K = Object.keys(SEATMODE); host.seatMode = K[(K.indexOf(host.seatMode) + 1) % K.length]; toast(SEATMODE[host.seatMode]); } if (k === 'botbomb') { host.botBomb = BOTBOMB_K[(BOTBOMB_K.indexOf(host.botBomb) + 1) % BOTBOMB_K.length]; toast('Bot bombs: ' + BOTBOMB[host.botBomb] + (host.botBomb === 'bot' && !host.botBombBuf ? ' (record it on the leader phone)' : '')); } if (k === 'timer') { host.shTimer = host.shTimer === 35 ? 60 : host.shTimer === 60 ? 15 : 35; toast(host.shTimer === 15 ? 'Fast turns: 15 seconds' : host.shTimer === 60 ? 'Relaxed turns: 60 seconds' : 'Normal turns: 35 seconds'); } if (k === 'four') { host.fourColour = !host.fourColour; toast(host.fourColour ? '4-colour deck: diamonds blue, clubs green' : 'Classic red and black deck'); } SFX.pop(); broadcastPhase(); }
 function ensureMissions() { if (!host.missionsOn) return; let added = false; for (const p of active()) if (p.kind === 'phone') { p.missions = p.missions || []; while (p.missions.length < 2) { p.missions.push(missionFor(p)); added = true; } p.missionPts = p.missionPts || 0; } if (added) broadcastPhase(); }
 function claimMission(p, i) { if (!host.missionsOn || !p.missions || !p.missions[i]) return; const m = p.missions.splice(i, 1)[0]; p.missionPts = (p.missionPts || 0) + 1; toast('🎯 ' + p.name + ' completed a secret mission: ' + m); SFX.cheer(); ensureMissions(); broadcastPhase(); }
 
@@ -14695,7 +14725,7 @@ function renderPad() {
         ${MODE_CAT[d.mode] === 'active' ? `<div class="row">${[['qdraw', '🤠 Quick Draw'], ['shake', '📳 Shake Race'], ['head', '🤪 Forehead'], ['says', '📱 Phone Says']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'talk' ? `<div class="row">${[['whosaid', '🕵 Who Said It?'], ['likely', '👉 Most Likely'], ['hot', '🌶 Hot Takes'], ['meld', '🧠 Mind Meld'], ['lie', '🤥 2 Truths 1 Lie']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'social' ? `<div class="row">${[['bomb', '💣 Bomb Squad'], ['draw', '🎨 Draw & Pass'], ['heist', '💰 Heist'], ['odd', '🕵 Odd One Out']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
-        ${MODE_CAT[d.mode] === 'cards' ? `<div class="row">${[['shit', '💩 Shithead'], ['big2', '🂡 Big 2'], ['f400', '♥ 400'], ['cards', '🃏 Colour Clash']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` + (d.mode === 'shit' ? `<div class="row">${B('cardopt', '⏱ ' + d.shTimer + 's turns', 'timer')}${B('cardopt', d.fourColour ? '4-colour ON' : '4-colour', 'four', d.fourColour)}${B('cardopt', '💺 Seats: ' + ({ off: 'Stay', shuffle: 'Shuffle', chase: 'Loser chases' }[d.seatMode] || 'Stay'), 'seats', d.seatMode !== 'off')}${B('cardopt', '🤖 Bot bombs: ' + ({ boom: 'Boom', none: 'Silent', mine: 'Mine', random: 'Random', bot: 'Custom' }[d.botBomb] || 'Boom'), 'botbomb', d.botBomb !== 'boom')}${d.hasNight ? B('newnight', 'New night') : ''}</div>` : '') : ''}
+        ${MODE_CAT[d.mode] === 'cards' ? `<div class="row">${[['shit', '💩 Shithead'], ['big2', '🂡 Big 2'], ['f400', '♥ 400'], ['cards', '🃏 Colour Clash']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` + (d.mode === 'f400' ? `<div class="row">${B('cardopt', '🎯 Play to ' + (d.f4Target || 41), 'f4target', true)}${B('cardopt', d.f4Sort === false ? '🃏 Sort buttons: off' : '🃏 Sort buttons: on', 'f4sort', d.f4Sort !== false)}</div>` : '') + (d.mode === 'shit' ? `<div class="row">${B('cardopt', '⏱ ' + d.shTimer + 's turns', 'timer')}${B('cardopt', d.fourColour ? '4-colour ON' : '4-colour', 'four', d.fourColour)}${B('cardopt', '💺 Seats: ' + ({ off: 'Stay', shuffle: 'Shuffle', chase: 'Loser chases' }[d.seatMode] || 'Stay'), 'seats', d.seatMode !== 'off')}${B('cardopt', '🤖 Bot bombs: ' + ({ boom: 'Boom', none: 'Silent', mine: 'Mine', random: 'Random', bot: 'Custom' }[d.botBomb] || 'Boom'), 'botbomb', d.botBomb !== 'boom')}${d.hasNight ? B('newnight', 'New night') : ''}</div>` : '') : ''}
         ${!['party', 'cards', 'social', 'talk', 'active', 'strat'].includes(MODE_CAT[d.mode]) ? `<div class="row">${[['arena', '⚔ Arena'], ['smash', '🥊 Fighters'], ['race', '🏁 Racing'], ['raid', '🤝 Co-op'], ['gems', '🏆 5v5']].map(([m, l]) => B('mode', l, m, MODE_CAT[d.mode] === MODE_CAT[m])).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'party' ? `<div class="row">${['cup', 'goal', 'sumo', 'tile'].map(m => B('mode', MODE_NAMES[m].replace('🏆 ', ''), m, d.mode === m)).join('')}</div>` : ''}
         ${MODE_CAT[d.mode] === 'team' ? `<div class="row">${[['gems', '💎 Gem Grab'], ['zones', '🚩 Zones'], ['ball', '⚽ Toy Ball'], ['train', '🚂 Train']].map(([m, l]) => B('mode', l, m, d.mode === m)).join('')}</div>` : ''}
