@@ -6779,7 +6779,7 @@ const GESTURE_KINDS = ['jab', 'charge', 'cancel', 'heavy', 'jump', 'block', 'unb
 const GESTURE_HELP = [['Tap', 'Jab'], ['Hold, release', 'Heavy hit'], ['Swipe ↑', 'Jump / dodge'], ['Swipe ↓ + hold', 'Block'], ['Swipe ← →', 'Dash attack'], ['Double-tap', 'Special ability'], ['Jab, jab, heavy', 'Combo finisher']];
 function hostCmd(p, c, v) {
   const inGame = host.phase === 'play' || host.phase === 'intro';
-  if (c === 'away') { p.away = inGame && v === '1'; toast(p.away ? '☕ ' + p.name + ' stepped away' : '👋 ' + p.name + ' is back'); broadcastPhase(); return; }
+  if (c === 'away') { p.away = inGame && String(v) === '1'; toast(p.away ? '☕ ' + p.name + ' stepped away' : '👋 ' + p.name + ' is back'); broadcastPhase(); return; }
   if (c === 'pause') { if (inGame) setPaused(true, p); return; }
   if (c === 'resume') { setPaused(false, p); return; }
   if (c === 'tag') { if (host.phase === 'play' && host.game && host.game.requestTag) host.game.requestTag(p); return; }
