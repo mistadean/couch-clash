@@ -7510,13 +7510,19 @@ function drawPaused() {
   const l = leader(); if (l) toyText('👑 ' + l.name + ' can also restart or quit', W / 2, H / 2 + 56, 22, '#5a66a8', 'center', null);
 }
 function drawDisconnects() {
-  const off = active().filter(p => p.kind === 'phone' && !p.connected);
-  off.forEach((p, i) => {
-    const y = H - 54 - i * 44;
-    rr(14, y + 4, 310, 36, 18); ctx.fillStyle = 'rgba(16,30,90,.3)'; ctx.fill();
-    rr(14, y, 310, 36, 18); ctx.fillStyle = TOY.coral; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = TOY.navy; ctx.stroke();
-    toyText('📵 ' + p.name + ' disconnected', 169, y + 19, 17, '#fff', 'center', TOY.navy);
-  });
+  const open = (host.phase === 'play' || host.phase === 'intro') ? openSeats() : [];
+  if (!open.length) return;
+  /* a seat is free: show how to join and tag in, bottom-left */
+  const n = host.net, qs = 112, pw = 330, ph = 150 + open.length * 26, px = 14, py = H - ph - 14, pul = 0.5 + Math.sin(host.t * 3) * 0.5;
+  rr(px + 3, py + 5, pw, ph, 20); ctx.fillStyle = 'rgba(16,30,90,.3)'; ctx.fill();
+  rr(px, py, pw, ph, 20); ctx.fillStyle = 'rgba(255,255,255,.96)'; ctx.fill(); ctx.lineWidth = 4 + pul * 2; ctx.strokeStyle = TOY.coral; ctx.stroke();
+  toyText('🔄 TAG IN', px + pw / 2, py + 24, 20, TOY.coral, 'center', TOY.navy);
+  open.forEach((p, i) => text((p.away ? '☕ ' : '📵 ') + p.name + (p.away ? ' stepped away' : ' dropped out'), px + pw / 2, py + 52 + i * 26, 15, TOY.navy, 'center', 800));
+  const qy = py + 40 + open.length * 26;
+  if (n && n.qr && n.qr.complete && n.qr.naturalWidth) { ctx.imageSmoothingEnabled = false; ctx.drawImage(n.qr, px + 16, qy, qs - 16, qs - 16); ctx.imageSmoothingEnabled = true; }
+  text('Scan, or join with code', px + 112 + (pw - 112) / 2, qy + 18, 13, '#6a76b8', 'center', 700);
+  toyText(n && n.code ? n.code : '…', px + 112 + (pw - 112) / 2, qy + 56, 34, '#7cf5c4', 'center', TOY.navy);
+  text('then tap "Tag in"', px + 112 + (pw - 112) / 2, qy + 88, 13, '#6a76b8', 'center', 700);
 }
 function bgGradient(c1, c2) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, c1); g.addColorStop(1, c2);
