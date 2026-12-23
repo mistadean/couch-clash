@@ -1,5 +1,5 @@
 // The list of games, and one wrapper that makes them all behave the same way for the TV.
-import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
+import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{food}from'./food.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
 // id, name, teams?, builder, how to play
 export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
@@ -9,6 +9,7 @@ export const GAMES=[
 ['panic','Bin Night Panic',1,panic,'Two jobs. Sorters put scraps on the coloured squares, throwers toss them in the matching bin while its lid is open. Lids snap shut, bins roll past both crews. Swap jobs at half time.'],
 ['cabana','Cabana Wars',1,cabana,'Claim the most sand. Take gear from your crate and set it up. Pinch theirs and it becomes yours, up to nine pieces each. The tide is coming in.'],
 ['rubbish','Hard Rubbish',1,rubbish,'Load your ute with junk from the kerb. Couches are worth five, but you\'ll crawl unless someone stands beside you to help. Nick things off their ute too.'],
+['food','Long Lunch',1,food,'Food fight! Every food throws differently. With empty hands, tap to catch what is coming. Four splats and you are covered. Wash off at the tap. When Nan looks out, freeze.'],
 ['cleanup','Council Cleanup',1,cleanup,'Get the good junk off the kerb, across the road and onto the glowing outlines. Wait on the median. Big things need two: grab an end each. One or two players are one crew, three or more is a race.'],
 ['mow','Mow Wars',1,mow,'Mow the most lawn in your colour. The big button is a boost. Ram people to spin them out, and dodge the sprinklers.'],
 ['swoop','Swooping Season',1,swoop,'One team rides between home and school, the other swoops them. Trees are safe, and your helmet blocks one hit. Swap at half time.'],
