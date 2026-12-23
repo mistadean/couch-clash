@@ -16,7 +16,7 @@ export function sizzle(scene,cues){
  // ground: the hardware shop car park with a strip of fake grass
  {const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#a9a49b';g.fillRect(0,0,1024,1024);for(let i=0;i<7000;i++){g.fillStyle=random()<.5?'#bdb8ae55':'#8d887f55';g.fillRect(random()*1024,random()*1024,3,3)}
   g.fillStyle='#d9301f33';g.fillRect(0,0,500,1024);g.fillStyle='#2f7be033';g.fillRect(524,0,500,1024);g.fillStyle='#fffdf4';for(let i=0;i<9;i++)g.fillRect(506,190+i*96,12,56);for(const s of[0,1])for(let i=0;i<4;i++)g.fillRect((s?600:90)+i*110,880,8,144);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(2*X+.6,2*Z+1.6),new T.MeshLambertMaterial({map:t}));m.rotation.x=-PI/2;m.receiveShadow=true;scene.add(m);const o=new T.Mesh(new T.PlaneGeometry(160,120),new T.MeshLambertMaterial({color:'#8fa36c'}));o.rotation.x=-PI/2;o.position.y=-.06;scene.add(o)}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;const m=new T.Mesh(new T.PlaneGeometry(2*X+.6,2*Z+1.6),new T.MeshLambertMaterial({map:t}));m.rotation.x=-PI/2;m.receiveShadow=true;m.st='ground';scene.add(m);const o=new T.Mesh(new T.PlaneGeometry(160,120),new T.MeshLambertMaterial({color:'#8fa36c'}));o.rotation.x=-PI/2;o.position.y=-.06;o.st='out';o.hex='#8fa36c';scene.add(o)}
  // the shop behind the queue
  Y.add(rbox(24,4.4,3,.1,1),'#2f8a57',0,2.2,-9.4).add(rbox(24.4,.5,3.3,.1,1),'#f4f1e6',0,4.5,-9.4).add(rbox(5,2.9,.2,.05,1),'#bfe3ee',0,1.45,-7.86).add(rbox(.12,2.9,.26,.03,1),'#f4f1e6',0,1.45,-7.84);for(const s of[-1,1])for(let i=0;i<3;i++)Y.add(rbox(1.5,1.2,.7,.08,1),['#8b5e3c','#c96f4a','#6f7f8c'][i],s*(4.2+i*2.2),.6,-7.4).add(ball(.5,10,8),['#5c8748','#ffc81f','#5c8748'][i],s*(4.2+i*2.2),1.35,-7.4,0,0,0,[1.3,.8,.7]);
  for(const s of[-1,1])for(let i=0;i<13;i++)Y.add(cyl(.09,.09,.7,8),i%2?'#ffc81f':'#17191c',s*(X+.2),.35,-Z+.6+i);
@@ -35,7 +35,7 @@ export function sizzle(scene,cues){
   table(s*9.1,3.4,1,1.5,'#d9b27a');Y.add(ball(.2),'#c9793f',s*9.3,1.04,3.9).add(ball(.18),'#c9793f',s*9,1.02,3.98).add(rbox(.06,.05,.5,.02),'#dfe6ea',s*8.8,.89,3.1);st.push({k:'onion',team:i,x:s*9.1,z:3.4,hx:.5,hz:.75,ax:s*8.1,az:3.4})}
  // the one shared sauce bottle, in no man's land
  Y.add(cyl(.75,.75,.1,24),'#fffdf4',0,.62,1).add(cyl(.12,.3,.6,14),'#8b949b',0,.3,1);cols.push({t:'c',x:0,z:1,r:.75,top:.66});st.push({k:'sauce',x:0,z:1,hx:.6,hz:.6,ax:0,az:2.2});
- scene.add(Y.mesh());const bottle=new Bake().add(cyl(.26,.3,.8,18),'#d9301f',0,.4,0).add(cyl(.1,.24,.22,14),'#d9301f',0,.9,0).add(new T.ConeGeometry(.09,.3,12),'#fffdf4',0,1.14,0).add(rbox(.34,.34,.05,.03),'#fffdf4',0,.42,.28).mesh();bottle.position.set(0,.67,1);scene.add(bottle);
+ {const m=Y.mesh();m.st='map';scene.add(m)}const bottle=new Bake().add(cyl(.26,.3,.8,18),'#d9301f',0,.4,0).add(cyl(.1,.24,.22,14),'#d9301f',0,.9,0).add(new T.ConeGeometry(.09,.3,12),'#fffdf4',0,1.14,0).add(rbox(.34,.34,.05,.03),'#fffdf4',0,.42,.28).mesh();bottle.position.set(0,.67,1);scene.add(bottle);
  const TR={x:0,z:4.9,r:1.05,h:.5,k:0};{const b=new Bake().add(tor(1,.13),'#ffc81f',0,0,0,PI/2);for(let i=0;i<5;i++)b.add(cyl(.05,.05,.5,6),'#8b949b',cos(i*1.257)*.95,-.25,sin(i*1.257)*.95);const m=b.mesh();m.position.set(TR.x,TR.h,TR.z);scene.add(m)}cols.push({t:'c',x:TR.x,z:TR.z,r:1.1,top:TR.h,k:'tramp'});
  const mat2=new T.Mesh(cyl(.92,.92,.05,30),new T.MeshLambertMaterial({color:'#23262b'}));mat2.position.set(TR.x,TR.h,TR.z);scene.add(mat2);
  // grill slots, flames and onion piles

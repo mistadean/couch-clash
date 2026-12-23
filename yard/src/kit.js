@@ -10,7 +10,7 @@ const squawk=()=>{tone(520,300,.13,'sawtooth',.13);tone(640,240,.26,'sawtooth',.
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{sin,cos,PI,abs,min,max,hypot,random,atan2}=Math,clamp=(v,a,b)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a);
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),angd=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
-export let mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:0});export const cheapMat=()=>{mat=new T.MeshLambertMaterial({vertexColors:true})};
+export let mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.68,metalness:0});export const setMat=m=>{mat=m};export const cheapMat=()=>{mat=new T.MeshLambertMaterial({vertexColors:true})};
 class Bake{constructor(){this.p=[];this.n=[];this.c=[]}
  add(g,col,x=0,y=0,z=0,rx=0,ry=0,rz=0,s=1){const q=g.index?g.toNonIndexed():g.clone(),m=new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),Array.isArray(s)?V(...s):V(s,s,s));q.applyMatrix4(m);const c=new T.Color(col),P=q.attributes.position.array,N=q.attributes.normal.array;for(let i=0;i<P.length;i++){this.p.push(P[i]);this.n.push(N[i])}for(let i=0;i<P.length;i+=3)this.c.push(c.r,c.g,c.b);return this}
  mesh(sh=true){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(this.n,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));const m=new T.Mesh(g,mat);m.castShadow=sh;m.receiveShadow=true;return m}}
@@ -55,3 +55,6 @@ export function wombat(C){const b=new Bake(),h=new Bake(),F='#8a6448',D='#6d4c36
  return rig({hip:.26,lx:.22,ax:.44,ay:[.42,.12],neck:[.74,.1],body:b.mesh(),head:h.mesh(),leg:[D,D,.3,.12],arm:s=>new Bake().add(cap(.11,.18),F,s*.05,-.14,0,0,0,s*.25).add(ball(.12),D,s*.1,-.3,.02).mesh()})}
 export const CHARS={bin:['Bin Chicken',binChicken],snag:['Snag',snagChar],daz:['Dazza',dazza],kev:['Big Kev',wombat]};
 export {V,sin,cos,PI,abs,min,max,hypot,random,atan2,clamp,rnd,damp,angd,Bake,rbox,ball,cyl,cap,tor,tube,tone,beep,hiss,squawk,INK};
+
+// build a shape once, then hand out light copies of it
+const protos={};export function once(key,fn){const p=protos[key]=protos[key]||(m=>m instanceof Bake?m.mesh():m)(fn()),c=p.clone();c.head=p.head;c.castShadow=p.castShadow;return c}
