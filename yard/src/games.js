@@ -1,5 +1,5 @@
 // The list of games, and one wrapper that makes them all behave the same way for the TV.
-import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,trolley,brand,mud,flags,bombs}from'./games2.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
+import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
 // id, name, teams?, builder, how to play
 export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
@@ -12,7 +12,7 @@ export const GAMES=[
 ['cleanup','Council Cleanup',1,cleanup,'Get the good junk off the kerb, across the road and onto the glowing outlines. Wait on the median. Big things need two: grab an end each. One or two players are one crew, three or more is a race.'],
 ['mow','Mow Wars',1,mow,'Mow the most lawn in your colour. The big button is a boost. Ram people to spin them out, and dodge the sprinklers.'],
 ['swoop','Swooping Season',1,swoop,'One team rides between home and school, the other swoops them. Trees are safe, and your helmet blocks one hit. Swap at half time.'],
-['trolley','Trolley Derby',1,trolley,'One drives, one rides and grabs the shopping. Take it to your car. Ram other trolleys to spill theirs. Riders can throw tins.'],
+['trolley','Trolley Derby',1,trolley,'Fill your shopping list for a bonus. Full trolleys are slow but hit harder. Green bags give you a dirty trick for the small button. Raid their boot, and fight for the hot chook.'],
 ['mud','Stuck in the Mud',1,mud,'Taggers get you stuck. Teammates free you by running into you. Swap at half time.'],
 ['tilt','Thong Tilt',0,tilt,'Grab coins on a giant thong that tips with everyone\'s weight. Dive into people to send them for a swim.'],
 ['speccy','Speccies',0,speccy,'Stand under the ring and catch the footy in the air. Jump off someone\'s head first for six points.'],
@@ -24,4 +24,4 @@ export function build(id,scene,cues){const I=info(id);if(id==='sizzle'){const g=
  const k=kitFor(scene,cues,!!I[2]),g=I[3](k);if(!g.M.cols)g.M.cols=k.cols;g.M.spawn=g.M.spawn||[[-5,1],[5,1],[-4,-1.6],[4,-1.6],[-6.5,2.4],[6.5,2.4],[-3,3],[3,3]];g.G=k.G;g.team=!!I[2];g.TEAM=TEAM;g.names=['Red team','Blue team'];
  const own={rigged:g.rigged};g.hooks.rigged=b=>own.rigged&&own.rigged(b);
  g.think=(b,dt)=>{const i=b.I;i.a=0;if(b.by){if(random()<dt*2.2)i.aE=1;return}if(!k.G.on||b.st!=='run'||(b.stuck&&id!=='flags')){i.x=i.y=0;return}g.bot(b,dt,i)};const up=g.update;g.update=dt=>{if(k.G.on&&!k.G.hold)k.G.t+=dt;up(dt)};return g}
-export function cleanBody(b){if(b.hold)drop(b);b.by=null;b.move=null;b.seat=null;b.stuck=0;b.prone=0;b.slow=1;b.lowJump=1;b.role=null;b.as=null;b.pts=0;b.served=0;b.party=0;b.worn=null;b.boost=0;b.load=null;b.cg=null;b.home=0;b.wasBull=0;b.sp=0;b.spinT=0;b.kx=b.kz=0;b.dive=0;b.cool=0;b.peak=0;b.ties=0;b.wait=0;b.got=0;b.safe=0;b.st='run';if(b.bot)b.bot={}}
+export function cleanBody(b){if(b.hold)drop(b);b.by=null;b.move=null;b.seat=null;b.stuck=0;b.prone=0;b.slow=1;b.lowJump=1;b.role=null;b.as=null;b.pts=0;b.served=0;b.party=0;b.worn=null;b.boost=0;b.load=null;b.cg=null;b.home=0;b.wasBull=0;b.sp=0;b.spinT=0;b.boostT=0;b.wonk=0;b.mass=0;b.mag=0;b.spec=null;b.kx=b.kz=0;b.dive=0;b.cool=0;b.peak=0;b.ties=0;b.wait=0;b.got=0;b.safe=0;b.st='run';if(b.bot)b.bot={}}
