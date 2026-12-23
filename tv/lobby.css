@@ -812,3 +812,15 @@ aside {
   #library { bottom: 2vh; }
   #feature { top: 40%; }
 }
+
+/* A labelled full screen button, easy to find with a TV remote. */
+.icon.fullbtn {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+:fullscreen .fullbtn span { display: none; }

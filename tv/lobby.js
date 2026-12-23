@@ -132,7 +132,7 @@ window.tvLobby = (() => {
 <nav>${LOBBY_CATS.map((c) => `<button data-tab="${c[0]}">${c[1]}</button>`).join('')}</nav>
 <aside>
 <button class="icon" data-action="sound" id="sound" aria-label="Toggle sound"></button>
-<button class="icon" data-action="full" aria-label="Fullscreen">${icon('full')}</button></aside></header>
+<button class="icon fullbtn" data-action="full">${icon('full')}<span>Full screen</span></button></aside></header>
 <button id="quickJoin" data-action="join" hidden>
   <img alt=""><span></span><strong></strong>
 </button>
@@ -146,7 +146,7 @@ window.tvLobby = (() => {
 <div id="notice" role="status"></div></main>`;
     const css = document.createElement('link');
     css.rel = 'stylesheet';
-    css.href = 'tv/lobby.css?v=seats1';
+    css.href = 'tv/lobby.css?v=full1';
     css.onload = () => {
       ready = true;
     };
@@ -155,6 +155,18 @@ window.tvLobby = (() => {
     window.addEventListener('keydown', key, true);
     // Start on the illustrated arcade collection, before any controllers join.
     if (host.mode === 'robo') host.mode = 'cup';
+  }
+  function toggleFull() {
+    const el = document.documentElement;
+    const no = () => toast('This TV blocked full screen. Try the browser menu');
+    try {
+      const p = document.fullscreenElement || document.webkitFullscreenElement
+        ? (document.exitFullscreen || document.webkitExitFullscreen).call(document)
+        : (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      p?.catch?.(no);
+    } catch (e) {
+      no();
+    }
   }
   function art(k) {
     if (COVER_MODES.includes(k)) return '<img src="assets/covers/thumb/' + k + '.webp" alt="">';
@@ -386,10 +398,7 @@ window.tvLobby = (() => {
         startHostNet();
         break;
       case 'full':
-        (document.fullscreenElement
-          ? document.exitFullscreen()
-          : document.documentElement.requestFullscreen?.()
-        )?.catch(() => toast('Use your browser’s fullscreen control'));
+        toggleFull();
         break;
       case 'sound':
       case 'controls':

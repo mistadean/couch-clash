@@ -6421,7 +6421,7 @@ var qrcode = function() {
     return qrcode;
 }));
 </script>
-<script src="tv/lobby.js?v=yard1"></script>
+<script src="tv/lobby.js?v=full1"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -14719,7 +14719,7 @@ const ctl = window.__ctl = { peer: null, conn: null, code: '', name: '', pid: ''
 function phoneGuards() {
   if (phoneGuards.done) return; phoneGuards.done = true;
   let lastTap = 0;
-  document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTap < 380 && !(e.target.closest && e.target.closest('input,textarea'))) e.preventDefault(); lastTap = n; }, { passive: false });
+  document.addEventListener('touchend', e => { const n = Date.now(); if (n - lastTap < 380 && !(e.target.closest && e.target.closest('input,textarea,button,a,label,select,[data-c]'))) e.preventDefault(); lastTap = n; }, { passive: false });
   document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
   document.addEventListener('touchmove', e => { if (e.scale && e.scale !== 1) e.preventDefault(); }, { passive: false });
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
@@ -14821,7 +14821,15 @@ function motionOn() { const ok = () => { motionStart(); ctlSend({ t: 'cmd', c: '
 function recRow(d) { return `<div class="recbox"><div class="small" style="opacity:1"><b style="display:inline;font-size:15px">🎙 Your ${d.mode === 'f400' ? 'victory' : 'bomb'} sound</b> · plays ${APP ? 'for everyone' : 'on the TV'} ${d.mode === 'f400' ? 'when you make your bid' : 'when you bomb the pile'}</div><div class="row">` +
   `<button class="pbtn" data-rec="bomb" data-secs="${d.mode === 'f400' ? 6 : 3}">${d.bombSnd ? 'Re-record' : 'Record (' + (d.mode === 'f400' ? 6 : 3) + 's)'}</button>` + (d.bombSnd ? `<button class="pbtn" data-recplay="1">▶ Hear it</button><button class="pbtn" data-c="bombsnd" data-v="">Remove</button>` : '') + `</div>` +
   (d.leader && d.botBomb === 'bot' && d.mode !== 'f400' ? `<div class="small" style="opacity:1;margin-top:6px"><b style="display:inline;font-size:14px">🤖 Bots' bomb sound</b></div><div class="row"><button class="pbtn" data-rec="bot">${d.botBombSet ? 'Re-record bot sound' : 'Record bot sound'}</button>${d.botBombSet ? '<button class="pbtn" data-c="bombtest" data-v="bot">▶ Hear it</button>' : ''}</div>` : '') + `</div>`; }
+// Never swap the buttons out from under a thumb: hold any update until the press is finished.
+const thumb = { down: false, next: null, t: 0 };
+for (const [ev, on] of [['pointerdown', 1], ['pointerup', 0], ['pointercancel', 0]]) document.addEventListener(ev, e => {
+  if (on) { if (e.target.closest && e.target.closest('#padMsg button')) { thumb.down = true; clearTimeout(thumb.t); thumb.t = setTimeout(thumbUp, 1500); } }
+  else if (thumb.down) { clearTimeout(thumb.t); thumb.t = setTimeout(thumbUp, 60); }
+}, { capture: true, passive: true });
+function thumbUp() { thumb.down = false; const n = thumb.next; thumb.next = null; if (n) showMsg(n[0], n[1]); }
 function showMsg(html, interactive) {
+  if (thumb.down) { thumb.next = [html, interactive]; return; }
   const m = $('#padMsg'); m.classList.toggle('interactive', !!interactive);
   if (html) { if (m._html !== html) { m.innerHTML = html; m._html = html; if (APP) appStrip(m); if (m.querySelector('[data-react]')) window.reactT0 = performance.now(); } m.classList.remove('hidden'); } else { m.classList.add('hidden'); m._html = ''; }
 }
