@@ -15,7 +15,7 @@ if leaf.any():
     tri=P.reshape(-1,3,3)[leaf];lc=tc[leaf];ar=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)/2;v,f,c=weld(leaf);mesh('leafcore',v,f,c*.45,mat('core',.9));sm=ar<.02
     if (~sm).any():scatter(tri[~sm],ar[~sm],lc[~sm],int(min(90000,ar[~sm].sum()*900)),.28 if g!='swoop' else .2,'gumleaf')
     if sm.any():scatter(tri[sm],ar[sm],lc[sm],int(min(40000,ar[sm].sum()*2600)),.12,'shrub')
-GR=g in('bull','binnight','rubbish','mow','swoop','mud','speccy','cleanup','panic','food');SAND=g in('ctf','cabana','flags','sheep')
+GR=g in('bull','binnight','rubbish','mow','cricket','swoop','mud','speccy','cleanup','panic','food');SAND=g in('ctf','cabana','flags','sheep')
 def plane(w,dd,y,m,cx=0,cz=0):
     o=mesh('pl',to(np.array([[cx-w/2,y,cz+dd/2],[cx+w/2,y,cz+dd/2],[cx+w/2,y,cz-dd/2],[cx-w/2,y,cz-dd/2]],float)),np.array([[0,1,2,3]]),None,m,False);uv=o.data.uv_layers.new(name='UV');uv.data.foreach_set('uv',np.array([0,0,1,0,1,1,0,1],np.float32));return o
 def sandbump(m,st=.5):

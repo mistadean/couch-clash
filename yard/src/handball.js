@@ -25,7 +25,7 @@ export function handball(k){const{G,Y}=k,N=W.bodies.length,two=N>4,SQ=two?CFG.sq
  let rule=RULES[0];const is=r=>rule[0]===r;
  // one legal hit: down into your own square, up, and over into theirs
  function send(C,o,b,to,ax,az,q,low){const[,i]=rank(b),e=cs(C,to),me=cs(C,i),room=H-.42,L=V(e.x+clamp(ax,-1,1)*room,0,e.z+clamp(az,-1,1)*room),f=max(CFG.fly[1],CFG.fly[0]*Math.pow(CFG.quick,C.rally)*(q?CFG.sweetFly:1)*(low?CFG.low.fly:1)*(is('fast')?.8:1)*(is('moon')?1.35:1));
-  const dx=L.x-o.p.x,dz=L.z-o.p.z,l=hypot(dx,dz)||1,B=V(clamp(o.p.x+dx/l*.7,me.x-H+.1,me.x+H-.1),0,clamp(o.p.z+dz/l*.7,me.z-H+.1,me.z+H-.1));o.p.y=max(.35,o.p.y);o.v.set((B.x-o.p.x)/CFG.own,-(o.p.y-.19)/CFG.own+GR*CFG.own/2,(B.z-o.p.z)/CFG.own);o.B=B;o.L=L;o.f=f;o.ph=0;o.t=CFG.own;o.by=b;o.to=C.order[to];o.prev=b;o.low=low;o.st='live';C.rally++;b.peck=.3;b.sq=1.15;b.hb=0;b.lb=0;
+  const dx=L.x-o.p.x,dz=L.z-o.p.z,l=hypot(dx,dz)||1,B=V(clamp(o.p.x+dx/l*.7,me.x-H+.1,me.x+H-.1),0,clamp(o.p.z+dz/l*.7,me.z-H+.1,me.z+H-.1));o.p.y=max(.35,o.p.y);o.v.set((B.x-o.p.x)/CFG.own,-(o.p.y-.19)/CFG.own+GR*CFG.own/2,(B.z-o.p.z)/CFG.own);o.B=B;o.L=L;o.f=f;o.ph=0;o.t=CFG.own;o.by=b;o.to=C.order[to];o.prev=b;o.low=low;o.st='live';C.rally++;o.n=(o.n||0)+1;b.peck=.3;b.sq=1.15;b.hb=0;b.lb=0;
   sfx('thwack',q?1:.7,q?1.15:1);if(q&&!b.bot)k.cues.pop('Sweet!',V(b.p.x,2.7,b.p.z),'#ffc81f')}
  const T2=o=>o.ph===0?o.t+o.f:o.ph===1?o.t:0;   // seconds until it lands in their square
  function fly(C,o,dt){if(o.st!=='live')return;o.t-=dt;o.v.y-=GR*dt;o.p.addScaledVector(o.v,dt);o.m.rotation.x+=dt*9;
@@ -65,7 +65,7 @@ export function handball(k){const{G,Y}=k,N=W.bodies.length,two=N>4,SQ=two?CFG.sq
    if(two&&(swapT-=dt)<=0&&G.len-G.t>8){swapT=CFG.swap;swapKings()}
    if((ruleT-=dt)<=0&&G.len-G.t>10){ruleT=CFG.rule;if(!bag.length)bag=shuffle(RULES.slice(1));rule=bag.pop();k.cues.big(rule[1].toUpperCase()+'!',1500);sfx('bell',.7);k.say({ret:'No returns: you can\'t hit it back to who sent it',two:'Two balls on every court',moon:'Moon ball: big slow bounces',fast:'Speedy: no time to think',dbl:'Double points: get that King out'}[rule[0]],2600)}},
   bot(b,dt,I){const q=b.bot,[C,i]=rank(b);if(!C||b.move!==mv)return;const e=cs(C,i),o=C.balls.filter(o=>o.st==='live'&&o.to===b).sort((x,y)=>T2(x)-T2(y))[0];if(!o){k.go(b,e.x+Q[i][0]*.55,e.z+Q[i][1]*.55,dt,.3);return}
-   if(q.o!==o||q.r!==C.rally){q.o=o;q.r=C.rally;q.w=rnd(.12,.24);q.ht=rnd(.3,.72);q.bad=random()<.055+C.rally*.013+(o.low?.12:0)+(i===0?(C.reign||0)*.004:0);const k0=random()<.55&&i!==0?0:null,j=k0===null?[0,1,2,3].filter(j=>j!==i)[random()*3|0]:k0,t=cs(C,j);q.tx=t.x+rnd(-1.2,1.2)-e.x;q.tz=t.z+rnd(-1.2,1.2)-e.z;q.lo=random()<.13}
+   if(q.o!==o||q.r!==o.n){q.o=o;q.r=o.n;q.w=rnd(.12,.24);q.ht=rnd(.3,.72);q.bad=random()<.055+C.rally*.013+(o.low?.12:0)+(i===0?(C.reign||0)*.004:0);const k0=random()<.55&&i!==0?0:null,j=k0===null?[0,1,2,3].filter(j=>j!==i)[random()*3|0]:k0,t=cs(C,j);q.tx=t.x+rnd(-1.2,1.2)-e.x;q.tz=t.z+rnd(-1.2,1.2)-e.z;q.lo=random()<.13}
    if((q.w-=dt)>0){I.x=I.y=0;return}const land=o.ph===2?o.p:o.L,d=o.ph===2?0:.32,dx=o.L.x-(o.B?o.B.x:o.L.x),dz=o.L.z-(o.B?o.B.z:o.L.z),l=hypot(dx,dz)||1;k.go(b,land.x+dx/l*d+(q.bad?dx/l*-1.9:dx/l*.5),land.z+dz/l*d+(q.bad?dz/l*-1.9:dz/l*.5),dt,.25);
    if(o.ph===2&&1-o.t/(2*o.up/GR)>q.ht&&!q.bad){b.ax=q.tx;b.az=q.tz;b.at=W.time;if(q.lo)b.lb=W.time+.1;else b.hb=W.time+.1}},
   dbg:{courts,rank,cs,CFG,rule:()=>rule,setRule:r=>rule=RULES.find(x=>x[0]===r)}}}
