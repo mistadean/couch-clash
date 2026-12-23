@@ -3,7 +3,7 @@ import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}f
 // id, name, teams?, builder, how to play
 export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
-['servo','The Servo',1,servo,'Look at the ticket over each car. Fuel it, feed it, wipe it. Green drop is unleaded, yellow is diesel. Pull the nozzle out before it overflows. Any crew can do any job, and whoever finishes the car gets the tip.'],
+['servo','The Servo',1,servo,'Look at the ticket over each car. Fuel it, feed it, wipe it. Green drop is unleaded, yellow is diesel. Pull the nozzle out before it overflows. Either crew can do any job, and whoever does the most on a car gets the tip.'],
 ['bull','Bull Rush',0,bull,'Get to the other side without a bull touching you. Get caught and you turn into one. Jump over them or dive past. Last one standing gets a bonus.'],
 ['ctf','Capture the Flag',1,ctf,'Grab the other team\'s flag and carry it to your circle. Carriers are slower, so throw it to a mate. Get up high when the wave comes.'],
 ['sheep','Sheep Heist',1,sheep,'Chuck sheep in your pen before the shearer comes, about every 30 seconds. He banks them and the mob bolts. Dive to stop a thief. Gold counts as three.'],
@@ -30,4 +30,4 @@ export function build(id,scene,cues){const I=info(id);if(id==='sizzle'){const g=
  const k=kitFor(scene,cues,!!I[2]),g=I[3](k);if(!g.M.cols)g.M.cols=k.cols;g.M.spawn=g.M.spawn||[[-5,1],[5,1],[-4,-1.6],[4,-1.6],[-6.5,2.4],[6.5,2.4],[-3,3],[3,3]];g.G=k.G;g.team=!!I[2];g.TEAM=TEAM;g.names=['Red team','Blue team'];
  const own={rigged:g.rigged};g.hooks.rigged=b=>own.rigged&&own.rigged(b);
  g.think=(b,dt)=>{const i=b.I;i.a=0;if(b.by){if(random()<dt*2.2)i.aE=1;return}if(!k.G.on||b.st!=='run'||(b.stuck&&id!=='flags')){i.x=i.y=0;return}g.bot(b,dt,i)};const up=g.update;g.update=dt=>{if(k.G.on&&!k.G.hold)k.G.t+=dt;up(dt)};return g}
-export function cleanBody(b){if(b.hold)drop(b);b.by=null;b.move=null;b.seat=null;b.stuck=0;b.prone=0;b.slow=1;b.lowJump=1;b.role=null;b.as=null;b.pts=0;b.served=0;b.party=0;b.worn=null;b.boost=0;b.load=null;b.cg=null;b.home=0;b.wasBull=0;b.sp=0;b.spinT=0;b.boostT=0;b.wonk=0;b.mass=0;b.mag=0;b.spec=null;b.kx=b.kz=0;b.dive=0;b.cool=0;b.peak=0;b.ties=0;b.wait=0;b.got=0;b.shT=0;b.shI=0;b.safe=0;b.st='run';if(b.bot)b.bot={}}
+export function cleanBody(b){if(b.hold)drop(b);b.by=null;b.move=null;b.seat=null;b.stuck=0;b.prone=0;b.slow=1;b.lowJump=1;b.role=null;b.as=null;b.pts=0;b.served=0;b.party=0;b.worn=null;b.boost=0;b.load=null;b.cg=null;b.home=0;b.wasBull=0;b.sp=0;b.spinT=0;b.boostT=0;b.wonk=0;b.mass=0;b.mag=0;b.spec=null;b.kx=b.kz=0;b.dive=0;b.cool=0;b.peak=0;b.ties=0;b.wait=0;b.got=0;b.shT=0;b.pin=0;b.shI=0;b.safe=0;b.st='run';if(b.bot)b.bot={}}

@@ -56,6 +56,7 @@ if g=='tilt':
     mesh('palms',to(np.array(V)),np.array(F),np.clip(np.array(K),0,1),mat('palm',.45),False)
 if g=='bombs':
     a=np.linspace(0,2*math.pi,72,endpoint=False);mesh('pool',to(np.stack([np.cos(a)*3.45,np.full(72,.44),1.9+np.sin(a)*3.45],1)),np.arange(72)[::-1].reshape(1,-1),None,water('pw',1.7,(.02,.36,.68,1),w=.085,em=.18),False)
+if g=='servo':exec(open('/home/claude/det/servo_extra.py').read())
 tail=full[full.index("s=bpy.data.lights.new"):]
 tail=tail.replace("e=24.2;pos=Vector((0,-(e*.768-.7),e*.64));tgt=Vector((0,.7,0))","e=24.2*1.05;pos=Vector((0,-(e*.768-1.1),e*.64));tgt=Vector((0,1.1,0))")
 tail=tail.replace("exposure=.72","exposure=%s"%(-.05 if SAND else .1 if g=='tilt' else .5)).replace("adaptive_threshold=.03","adaptive_threshold=.06")
