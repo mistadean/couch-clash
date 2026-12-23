@@ -1,5 +1,5 @@
 // The list of games, and one wrapper that makes them all behave the same way for the TV.
-import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,binnight,cabana,rubbish}from'./games1.js';import{mow,swoop,trolley,brand,mud,flags,bombs}from'./games2.js';
+import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,binnight,cabana,rubbish}from'./games1.js';import{mow,swoop,trolley,brand,mud,flags,bombs}from'./games2.js';import{cleanup}from'./cleanup.js';
 // id, name, teams?, builder, how to play
 export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
@@ -9,6 +9,7 @@ export const GAMES=[
 ['binnight','Bin Night',1,binnight,'Sneak your rubbish into the other team\'s bins. You score for every bag in them when the truck comes. Pull bags out of your own.'],
 ['cabana','Cabana Wars',1,cabana,'Claim the most sand. Take gear from your crate and set it up. Pinch theirs and it becomes yours, up to nine pieces each. The tide is coming in.'],
 ['rubbish','Hard Rubbish',1,rubbish,'Load your ute with junk from the kerb. Couches are worth five, but you\'ll crawl unless someone stands beside you to help. Nick things off their ute too.'],
+['cleanup','Council Cleanup',1,cleanup,'Get the good junk off the kerb, across the road and onto the glowing outlines. Wait on the median. Big things need two: grab an end each. One or two players are one crew, three or more is a race.'],
 ['mow','Mow Wars',1,mow,'Mow the most lawn in your colour. The big button is a boost. Ram people to spin them out, and dodge the sprinklers.'],
 ['swoop','Swooping Season',1,swoop,'One team rides between home and school, the other swoops them. Trees are safe, and your helmet blocks one hit. Swap at half time.'],
 ['trolley','Trolley Derby',1,trolley,'One drives, one rides and grabs the shopping. Take it to your car. Ram other trolleys to spill theirs. Riders can throw tins.'],

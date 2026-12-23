@@ -106,7 +106,8 @@ X['clink']=mix((0,part([1900,3270,4600],.22,[22,30,40]),1),(0,nz(.05,300,2500,55
 X['magpie']=X['v_swoop'][:int(.5*SR)]*np.linspace(1,0,int(.5*SR))**.5
 # a two second frying bed that loops without a seam
 n=int(2.2*SR);a=bp(rng.normal(size=n),2400,10500)*.25+crackle(2.2,60)*.8;f=int(.2*SR);a[:f]=a[:f]*np.sqrt(np.linspace(0,1,f))+a[-f:]*np.sqrt(np.linspace(1,0,f));X['fry']=a[:n-f]
-LV={'jump':.32,'land':.35,'bounce':.3,'tick':.55,'grab':.5,'throw':.5,'dive':.45,'pop':.55,'late':.6,'order':.4,'kook':.8,'win':.95,'go':.9,'whistle':.45,'reverse':.35,'falling':.35,'daze':.45,'fry':.5,'ding':.5,'bell':.45,'squeak':.4,'chop':.6,'baa':.45,'magpie':.4,'clink':.5,'wave':.6}
+t=T(.42);X['horn']=bp(np.tanh(1.6*(saw(415+0*t,0)+saw(523+0*t,0))),250,3200)*curve(.42,[(0,0),(.04,1),(.36,1),(.46,.05),(.52,.9),(.92,.9),(1,0)])
+LV={'horn':.4,'jump':.32,'land':.35,'bounce':.3,'tick':.55,'grab':.5,'throw':.5,'dive':.45,'pop':.55,'late':.6,'order':.4,'kook':.8,'win':.95,'go':.9,'whistle':.45,'reverse':.35,'falling':.35,'daze':.45,'fry':.5,'ding':.5,'bell':.45,'squeak':.4,'chop':.6,'baa':.45,'magpie':.4,'clink':.5,'wave':.6}
 if __name__=='__main__':
     out=[np.zeros(int(.05*SR)),np.array([.9]+[0]*int(.05*SR))];pos=sum(map(len,out));idx={}
     for k,v in X.items():

@@ -7,7 +7,7 @@ const grab=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b
 export const locked=()=>!!AC&&AC.state!=='running';
 export function wake(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();out=AC.createDynamicsCompressor();out.threshold.value=-9;out.ratio.value=6;out.attack.value=.003;out.release.value=.16;out.connect(AC.destination);fx=AC.createGain();fx.gain.value=.8;fx.connect(out);mg=AC.createGain();mg.gain.value=ML[SND.mus];mg.connect(out);
   // a click at the front of the file shows how far this browser shifts mp3s, so every sound starts on time
-  grab('snd/sfx.mp3').then(b=>{const a=b.getChannelData(0),n=b.sampleRate*.098|0;let p=0,m=0;for(let i=0;i<n;i++)if(Math.abs(a[i])>m){m=Math.abs(a[i]);p=i}shift=p/b.sampleRate-.05;fxB=b}).catch(()=>{});if(want)start(want)}catch(e){AC=null}
+  grab('snd/sfx.mp3?v=2').then(b=>{const a=b.getChannelData(0),n=b.sampleRate*.098|0;let p=0,m=0;for(let i=0;i<n;i++)if(Math.abs(a[i])>m){m=Math.abs(a[i]);p=i}shift=p/b.sampleRate-.05;fxB=b}).catch(()=>{});if(want)start(want)}catch(e){AC=null}
  if(AC&&AC.state!=='running')AC.resume().catch(()=>{})}
 export function sfx(n,v=1,r=1){if(!fxB||!SND.on||AC.state!=='running'||live>20)return;const i=IDX[n],t=AC.currentTime;if(!i||t-(lastT[n]||-1)<.045)return;lastT[n]=t;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=fxB;s.playbackRate.value=r*(.97+Math.random()*.06);g.gain.value=v;s.connect(g);g.connect(fx);live++;s.onended=()=>{live--;g.disconnect()};s.start(t,Math.max(0,i[0]+shift),i[1])}
 // the grill: a quiet frying bed that follows how many snags are on
