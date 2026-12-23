@@ -5,10 +5,10 @@ import{TEAM,D}from'./games1.js';
 // lighter shapes than the other games use: there is a lot of traffic to draw
 const rbox=(w,h,d,r,s=1)=>RB(w,h,d,r,s),ball=(r,a=12,b=8)=>BL(r,a,b),cyl=(a,b,h,s=12)=>CY(a,b,h,min(s,12)),tor=(R,r,a=2*PI,t=18)=>TO(R,r,a,min(t,18));
 /* ---------- every number worth tuning ---------- */
-export const CFG={len:120,seed:7,rushAt:90,rush:1.22,
+export const CFG={len:120,seed:7,rushAt:90,rush:1.12,
  // z: middle of the lane, dir: way it drives, sp: speed, len: bumper to bumper, gap: clear road between vehicles, out: which kerb you get knocked to
- lanes:[{k:'post',z:4,dir:-1,sp:3.5,len:1.5,gap:[6,10],top:9,out:1},{k:'hatch',z:2.6,dir:-1,sp:2.5,len:2.7,gap:[7,10.5],top:1.3,out:-1},
-  {k:'ute',z:.1,dir:1,sp:1.9,len:5.7,gap:[8.5,12],top:1.2,out:1},{k:'sweep',z:-1.3,dir:1,sp:1.05,len:3.3,gap:[8,12],top:2.2,out:-1}],
+ lanes:[{k:'post',z:4,dir:-1,sp:2.2,len:1.5,gap:[6,10],top:9,out:1},{k:'hatch',z:2.6,dir:-1,sp:1.8,len:2.7,gap:[7,10.5],top:1.3,out:-1},
+  {k:'ute',z:.1,dir:1,sp:1.4,len:5.7,gap:[8.5,12],top:1.2,out:1},{k:'sweep',z:-1.3,dir:1,sp:.95,len:3.3,gap:[8,12],top:2.2,out:-1}],
  half:.55,edge:17,strips:{pile:5.25,median:1.35,path:-2.45},
  carry:{pair:3.35,drag:1.35,lag:7,tear:.75,lift:.62},snap:1.45,
  points:{light:2,heavy:5,intact:1,intactHeavy:2,full:5},stars:[18,32,48]};
@@ -27,7 +27,7 @@ const CARS={post:()=>{const b=new Bake(),r='#d9301f';for(const x of[-.48,.5])b.a
  hatch:()=>{const b=new Bake(),c='#3aa6dd';wheels(b,[-.85,.85],.48);return b.add(rbox(2.7,.46,1.08,.18),c,0,.52,0).add(rbox(1.65,.52,.96,.2),c,-.2,.96,0).add(rbox(1.3,.34,1,.06),'#22303c',-.2,.98,0).add(rbox(1.7,.3,.76,.08),'#22303c',-.2,.98,0).add(rbox(1.2,.08,.86,.04),c,-.25,1.24,0).add(rbox(.06,.14,.24,.03),'#fff6c8',1.34,.56,.34).add(rbox(.06,.14,.24,.03),'#fff6c8',1.34,.56,-.34).add(rbox(.06,.14,.2,.03),'#d9301f',-1.34,.6,.38).add(rbox(.06,.14,.2,.03),'#d9301f',-1.34,.6,-.38)},
  ute:()=>{const b=new Bake(),c='#f4f1e6';wheels(b,[2.15,.55],.48,.32);wheels(b,[-1.8],.52,.28);b.add(rbox(2.9,.42,1.1,.14),c,1.35,.58,0).add(rbox(1.05,.56,1,.18),c,1.55,1.04,0).add(rbox(.8,.32,1.04,.05),'#22303c',1.55,1.06,0).add(rbox(1.1,.28,.8,.06),'#22303c',1.55,1.06,0).add(rbox(1.35,.08,.96,.02),'#59606a',.62,.82,0);for(const s of[-1,1])b.add(rbox(1.35,.24,.07,.02),c,.62,.92,s*.5).add(rbox(.06,.14,.22,.03),'#fff6c8',2.8,.62,s*.36);b.add(cyl(.05,.05,1.5,8),'#c89058',.6,1.02,.2,0,0,PI/2).add(rbox(.4,.3,.4,.05),'#d9301f',.4,1,-.2).add(cyl(.04,.04,.7,8),'#8b949b',-.32,.44,0,0,0,PI/2);b.add(rbox(2.1,.12,1.1,.03),'#59606a',-1.75,.5,0);for(const s of[-1,1])for(const y of[.72,.95,1.18])b.add(rbox(2.1,.06,.05,.02,1),'#8b949b',-1.75,y,s*.53);for(const x of[-2.78,-.72])for(const y of[.72,.95,1.18])b.add(rbox(.05,.06,1.08,.02,1),'#8b949b',x,y,0);for(const[x,z,q]of[[-2.2,.1,.4],[-1.4,-.15,.45],[-1.7,.2,.34]])b.add(ball(q,10,8),['#5c9a3c','#7cbf4d','#8b5e3c'][q*20%3|0],x,.82,z,0,0,0,[1,.8,1]);return b},
  sweep:()=>{const b=new Bake(),c='#ff9a2e';wheels(b,[-1,.95],.5,.34);b.add(rbox(3.2,.3,1.14,.1),'#59606a',0,.5,0).add(rbox(2.1,1.3,1.12,.2),c,-.5,1.28,0).add(rbox(1,1.35,1.1,.2),'#fffdf4',1.08,1.26,0).add(rbox(.5,.6,1.13,.06),'#22303c',1.2,1.5,0).add(rbox(.1,.6,.86,.04),'#22303c',1.56,1.5,0).add(rbox(2.12,.16,1.14,.03),'#fffdf4',-.5,1.2,0).add(cyl(.12,.14,.2,12),'#ffc81f',1,2.03,0).add(cyl(.12,.12,1,10),'#8b949b',-1.62,1.2,0);for(const s of[-1,1])b.add(cyl(.4,.46,.16,18),'#8b5e3c',.05,.12,s*.52).add(cyl(.14,.14,.3,10),'#59606a',.05,.3,s*.5);return b}};
-export function cleanup(k){const{G,Y}=k,S=CFG.strips,HS=[-5,5],humans=W.bodies.filter(b=>!b.bot).length,crew=humans<=2,mateBot=()=>crew&&W.bodies.filter(b=>!b.bot).length===1;G.len=CFG.len;
+export function cleanup(k){const{G,Y}=k,S=CFG.strips,HS=[-5,5],humans=W.bodies.filter(b=>!b.bot).length,crew=false,mateBot=()=>crew&&W.bodies.filter(b=>!b.bot).length===1;G.len=CFG.len;
  let sd=CFG.seed+(cleanup.n=(cleanup.n||Date.now()%9973)+1)*7919;const rnd=(a=0,b=1)=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return a+((t^t>>>14)>>>0)/4294967296*(b-a)},mix=a=>a.map(v=>[rnd(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
  /* ---------- the street ---------- */
  k.ground('#6fae45',(g,u,v)=>{k.speck(g,['#86c45a66','#4f8f3055','#a5cf6a44'],6000);const box=(x0,x1,z0,z1,c)=>{g.fillStyle=c;g.fillRect(u(x0),v(z0),u(x1)-u(x0),v(z1)-v(z0))};

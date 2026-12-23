@@ -3,7 +3,7 @@ import{sfx,T,V,sin,cos,PI,abs,min,max,hypot,random,atan2,clamp,rnd,damp,angd,Bak
 import{W,step}from'./engine.js';
 import{TEAM,D}from'./games1.js';
 /* ---------- every number worth tuning ---------- */
-export const CFG={len:140,X:7.6,Zt:-4,Zb:4.7,g:13,speed:6.4,reach:1.55,buf:.3,gap:.18,sweet:.95,fly:1.12,flyMin:.62,quick:.972,lob:1.65,drop:.98,smash:.55,grunt:.72,charge:4,
+export const CFG={len:140,X:7.6,Zt:-4,Zb:4.7,g:13,speed:6.4,reach:1.55,buf:.3,whiff:.75,volley:3,sweet:.95,fly:1.12,flyMin:.62,quick:.972,lob:1.65,drop:.98,smash:.55,grunt:.72,charge:4,
  up:5.4,after:3.4,heat:[4,9,15],bonus:2,esky:13,pause:1.3,serve:2.6,dive:.28,diveV:11,diveCd:1.4,last:30};
 export function tennis(k){const{G,Y}=k,N=W.bodies.length,S=[-1,1],ZC=(CFG.Zt+CFG.Zb)/2,HZ=(CFG.Zb-CFG.Zt)/2;G.len=CFG.len;
  /* ---------- the court ---------- */
@@ -26,8 +26,8 @@ export function tennis(k){const{G,Y}=k,N=W.bodies.length,S=[-1,1],ZC=(CFG.Zt+CFG
  function shoot(o,b,kind,dz,deep,q,fire){const t=1-b.team,s=S[t];o.by=b;o.rally++;o.n=(o.n||0)+1;st[0].long=max(st[0].long,o.rally);let f=max(CFG.flyMin,CFG.fly*Math.pow(CFG.quick,o.rally));if(kind==='lob')f*=CFG.lob;if(kind==='drop')f=max(.7,f*CFG.drop);if(kind==='smash')f=CFG.smash;if(fire)f=max(.45,f*CFG.grunt);if(q)f*=.92;
   let x=kind==='drop'?rnd(2,2.8):kind==='lob'?rnd(5.6,7):5.2+deep*1.7;const z=ZC+clamp(dz,-1,1)*(HZ-(q?.45:1.2));if(!q&&kind!=='drop')x-=.7;o.p.y=clamp(o.p.y,.5,2.4);o.L.set(s*x,.19,z);o.f=f;o.t=f;o.v.set((o.L.x-o.p.x)/f,CFG.g*f/2+(.19-o.p.y)/f,(z-o.p.z)/f);
   const tc=(0-o.p.x)/o.v.x,yn=o.p.y+o.v.y*tc-CFG.g*tc*tc/2;if(tc>0&&yn<1.3){const f2=f*(1+(1.3-yn)*.28);o.f=o.t=f2;o.v.set((o.L.x-o.p.x)/f2,CFG.g*f2/2+(.19-o.p.y)/f2,(z-o.p.z)/f2)}
-  o.st='fly';o.bn=0;o.to=t;o.fire=fire;o.kind=kind;b.peck=.25;b.swS=.24;b.sq=1.15;b.hb=0;b.db=0;b.imm=.25;b.hits=(b.hits||0)+1;b.yaw=atan2(o.v.x,o.v.z);sfx('thwack',q?1:.65,fire?.7:q?1.12:1);if(fire){sfx('horn',.5,.7);k.cues.pop('HNNNGH!',V(b.p.x,3,b.p.z),'#ff7a1f');W.puff(o.p,10,['#ff7a1f','#ffc81f'],3,3,.4)}}
- function tryHit(o,b){const d=hypot(o.p.x-b.p.x,o.p.z-b.p.z);if(o.st!=='fly'||o.to!==b.team||b.imm>0||o.p.y>2.55||d>CFG.reach*(b.dv>0||b.db>0?1.25:1))return false;if(o.bn===0&&S[b.team]*o.p.x<.35)return false;
+  o.st='fly';o.bn=0;o.to=t;o.fire=fire;o.kind=kind;b.peck=.25;b.swS=.24;b.sq=1.15;b.hb=0;b.lk=.15;b.db=0;b.imm=.25;b.hits=(b.hits||0)+1;b.yaw=atan2(o.v.x,o.v.z);sfx('thwack',q?1:.65,fire?.7:q?1.12:1);if(fire){sfx('horn',.5,.7);k.cues.pop('HNNNGH!',V(b.p.x,3,b.p.z),'#ff7a1f');W.puff(o.p,10,['#ff7a1f','#ffc81f'],3,3,.4)}}
+ function tryHit(o,b){const d=hypot(o.p.x-b.p.x,o.p.z-b.p.z);if(o.st!=='fly'||o.to!==b.team||b.imm>0||o.p.y>2.55||d>CFG.reach*(b.dv>0||b.db>0?1.25:1))return false;if(o.bn===0&&S[b.team]*o.p.x<CFG.volley)return false;
   const ax=b.ax||0,az=b.az||0,am=hypot(ax,az),fwd=-S[b.team]*ax,q=d<CFG.sweet&&!(b.db>0),hot=o.fire&&!q;if(hot){b.v.x=S[b.team]*6;b.daz=.5;k.cues.pop('Oof!',V(b.p.x,2.8,b.p.z),'#ff7a1f');shoot(o,b,'lob',rnd(-.5,.5),0,0,0);return true}
   const fire=b.gr>0?1:0;if(fire){b.gr=0;b.cg=0}const hi=o.p.y>1.75&&abs(o.p.x)<4.6&&!b.lob;const kind=hi?'smash':b.lob?(fwd<-.3?'drop':'lob'):'flat';if(q&&!fire){b.cg=min(CFG.charge,(b.cg||0)+1);if(b.cg===CFG.charge&&!b.told){b.told=1;if(!b.bot)k.cues.pop('Grunt ready!',V(b.p.x,3.2,b.p.z),'#ff7a1f')}}
   if(kind==='smash')k.cues.pop('Smash!',V(b.p.x,2.9,b.p.z),TEAM[b.team].c);shoot(o,b,kind,am>.25?az*1.15:rnd(-.35,.35),am>.25?clamp(.5+fwd*.6,0,1):.55,q,fire);return true}
@@ -36,7 +36,7 @@ export function tennis(k){const{G,Y}=k,N=W.bodies.length,S=[-1,1],ZC=(CFG.Zt+CFG
  /* ---------- people ---------- */
  const mine=b=>balls.find(o=>o.st==='serve'&&o.sb===b);
  const mv={label:b=>mine(b)?'Serve':'Hit',label2:b=>-S[b.team]*(b.ax||0)<-.3?'Drop':'Lob',step(b,I,dt){for(const q of['imm','dv','dc','lk','swS','db','daz','gr'])b[q]=max(0,(b[q]||0)-dt);const m=hypot(I.x,I.y),s=S[b.team];if(m>.25){b.ax=I.x;b.az=I.y;b.at=W.time}else if(W.time-(b.at||0)>.35)b.ax=b.az=0;
-   if((I.aE||I.bE)&&!(b.lk>0)&&!(b.daz>0)){b.hb=CFG.buf;b.lk=CFG.buf+CFG.gap;b.lob=!!I.bE;const o=balls.find(o=>o.st==='fly'&&o.to===b.team);if(!mine(b)&&o&&!(b.dc>0)){const d=hypot(o.p.x-b.p.x,o.p.z-b.p.z);if(d>CFG.reach&&d<3.4&&o.p.y<1.6&&(o.bn>0||o.t<.25)){b.dv=CFG.dive;b.dc=CFG.diveCd;b.db=CFG.dive+.15;b.hb=b.db;const a=atan2(o.p.x-b.p.x,o.p.z-b.p.z);b.dx=sin(a);b.dz=cos(a);b.yaw=a;sfx('dive')}}}
+   if((I.aE||I.bE)&&!(b.lk>0)&&!(b.daz>0)){b.hb=CFG.buf;b.lk=CFG.buf+CFG.whiff;b.lob=!!I.bE;const o=balls.find(o=>o.st==='fly'&&o.to===b.team);if(!mine(b)&&o&&!(b.dc>0)){const d=hypot(o.p.x-b.p.x,o.p.z-b.p.z);if(d>CFG.reach&&d<3.4&&o.p.y<1.6&&(o.bn>0||o.t<.25)){b.dv=CFG.dive;b.dc=CFG.diveCd;b.db=CFG.dive+.15;b.hb=b.db;const a=atan2(o.p.x-b.p.x,o.p.z-b.p.z);b.dx=sin(a);b.dz=cos(a);b.yaw=a;sfx('dive')}}}
    const sp=CFG.speed*(b.daz>0?.2:1);if(b.dv>0){b.v.x=b.dx*CFG.diveV;b.v.z=b.dz*CFG.diveV}else{b.v.x=damp(b.v.x,I.x*sp,14,dt);b.v.z=damp(b.v.z,I.y*sp,14,dt)}step(b,dt);b.p.x=s*clamp(s*b.p.x,.75,9.5);b.p.z=clamp(b.p.z,-4.9,5.9);
    if(!(b.dv>0)&&!(b.swS>0))b.yaw+=angd(b.yaw,m>.25&&hypot(b.v.x,b.v.z)>3?atan2(I.x,I.y):-s*PI/2)*min(1,10*dt);
    if(b.hb>0){b.hb-=dt;const v=mine(b);if(v)serve(v);else for(const o of balls)if(tryHit(o,b))break}},

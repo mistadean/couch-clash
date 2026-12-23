@@ -3,7 +3,7 @@ import{sfx,T,V,sin,cos,PI,abs,min,max,hypot,random,atan2,clamp,rnd,damp,angd,Bak
 import{W,step}from'./engine.js';
 import{D,shuffle}from'./games1.js';
 /* ---------- every number worth tuning ---------- */
-export const CFG={len:130,wall:-4.75,X:8.6,Z:5.7,g:15,speed:5.7,runSpeed:6.6,holdSpeed:2.2,reach:1.3,buf:.3,gap:.28,minHold:.3,maxHold:2.4,thr:{v:15,y:1.7,back:.6,up:2.6},lob:{v:12.5,y:2.9,back:.8,up:4.4},
+export const CFG={len:130,wall:-4.75,X:8.6,Z:5.7,g:15,speed:5.7,runSpeed:6.6,holdSpeed:2.2,reach:1.3,buf:.3,gap:.9,minHold:.3,maxHold:2.4,thr:{v:15,y:1.7,back:.6,up:2.6},lob:{v:12.5,y:2.9,back:.8,up:4.4},
  bump:.5,fast:3.6,dive:.3,diveV:11,diveCd:1.5,dibs:9,pt:{catch:1,full:2,peg:3,pen:2},pen:6};
 const WORD='WALL';
 export function wall(k){const{G,Y}=k,N=W.bodies.length,WZ=CFG.wall;G.len=CFG.len;
@@ -25,7 +25,7 @@ export function wall(k){const{G,Y}=k,N=W.bodies.length,WZ=CFG.wall;G.len=CFG.len
  const clear=o=>o.p.x>-9&&o.p.x<9;
  const tFall=o=>(o.v.y+Math.sqrt(max(0,o.v.y*o.v.y+2*CFG.g*max(0,o.p.y-.2))))/CFG.g;
  const pt=(b,n)=>k.pt(b,n);
- function hold(o,b){const full=o.st==='back',from=o.last;o.st='held';o.by=b;b.ball=o;b.ht=0;b.hb=0;b.peck=.2;b.sq=.85;b.cat=(b.cat||0)+1;if(full){sfx('grab');if(from&&from!==b&&W.bodies.includes(from)&&!from.pen){pt(b,CFG.pt.full);k.cues.pop('On the full!',V(b.p.x,2.8,b.p.z),'#ffc81f');mustRun(from,'caught')}else pt(b,CFG.pt.catch)}else{sfx('grab',.7);if(from&&from!==b&&hypot(o.v.x,o.v.z)>CFG.fast)pt(b,CFG.pt.catch)}o.v.set(0,0,0)}
+ function hold(o,b){const full=o.st==='back',from=o.last;o.st='held';o.by=b;b.ball=o;b.ht=0;b.hb=0;b.lk=0;b.peck=.2;b.sq=.85;b.cat=(b.cat||0)+1;if(full){sfx('grab');if(from&&from!==b&&W.bodies.includes(from)&&!from.pen){pt(b,CFG.pt.full);k.cues.pop('On the full!',V(b.p.x,2.8,b.p.z),'#ffc81f');mustRun(from,'caught')}else pt(b,CFG.pt.catch)}else{sfx('grab',.7);if(from&&from!==b&&hypot(o.v.x,o.v.z)>CFG.fast)pt(b,CFG.pt.catch)}o.v.set(0,0,0)}
  function mustRun(b,why){if(b.run||b.pen||b.imm>0)return;b.run=1;b.rt=0;b.rs=W.time;if(b.ball){const o=b.ball;b.ball=null;o.by=null;o.st='roll';o.last=b;o.v.set(rnd(-2,2),4,2)}if(why==='fumble')k.cues.pop('Fumble!',V(b.p.x,2.6,b.p.z),'#ff8a3c');sfx('bad',.8)}
  function thrw(b,lob){const o=b.ball,q=lob?CFG.lob:CFG.thr;if(!o||b.ht<CFG.minHold)return;b.ball=null;o.by=null;o.last=b;o.st='out';o.at=W.time;b.peck=.3;b.imm=.45;b.sq=1.2;o.p.set(b.p.x,1.25,b.p.z);
   const d=max(.6,b.p.z-WZ),ax=b.ax||0,az=b.az||0;let x=b.p.x+(abs(ax)>.2?clamp(ax/max(.45,-az),-1.5,1.5)*d*.8:0);const P=W.bodies.find(b=>b.pen&&b.penOn);if(P&&P!==b&&abs(P.p.x-x)<1.6)x+=(P.p.x-x)*(b.bot?rnd(.1,1.5):.7);if(x>8.4)x=8.4;if(x<-8.4)x=-8.4;

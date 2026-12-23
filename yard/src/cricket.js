@@ -3,7 +3,7 @@ import{sfx,T,V,sin,cos,PI,abs,min,max,hypot,random,atan2,clamp,rnd,damp,angd,Bak
 import{W,step}from'./engine.js';
 import{TEAM,D}from'./games1.js';
 /* ---------- every number worth tuning ---------- */
-export const CFG={len:150,binX:8.3,home:7.1,esky:1.9,z:.3,safe:1.15,g:15,bat:5.6,field:6,carry:5,reach:1.45,swing:.27,sweet:[.03,.15],swCd:.55,
+export const CFG={len:150,binX:8.3,home:7.1,esky:1.9,z:.3,safe:1.15,g:15,bat:5.6,field:6,carry:5,reach:1.45,swing:.27,sweet:[.03,.15],swCd:1.15,
  bowl:9.6,slow:6.2,minT:.42,close:4.2,holdMin:.4,ready:.9,drive:{v:14,up:2.6},slog:{v:13.4,up:8.6},catchR:1.4,catchB:.32,dive:.3,diveV:10,diveCd:1.4,
  wicket:3,four:4,six:6,over:7,dogCd:12,gold:30,X:9.7,ZT:-5.9,ZB:6.2};
 export function cricket(k){const{G,Y}=k;G.len=CFG.len;const S=[-1,1],bx=t=>S[t]*CFG.binX,hx=t=>S[t]*CFG.home,ex=t=>S[t]*CFG.esky,Z=CFG.z;
