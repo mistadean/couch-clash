@@ -6,10 +6,10 @@ export const W={scene:null,M:null,bodies:[],items:[],time:0,hooks:{},say(){},puf
 const MOVES={};export{MOVES};
 export const newInput=()=>({x:0,y:0,a:0,b:0,ad:0,ax:0,ay:0,aE:0,aU:0,bE:0,cE:0,arm:false});
 export function addBody(o){const b=Object.assign({body:1,p:V(),v:V(),r:.38,yaw:0,ground:true,ph:random()*6,sq:1,sv:0,st:'run',stT:0,hold:null,by:null,wet:false,spin:0,coy:0,buf:0,taunt:0,peck:0,safe:0,wrig:0,heldT:0,team:-1,I:newInput(),bot:null,ha:0},o);setRig(b);W.bodies.push(b);return b}
-export function setRig(b){if(b.rg)W.scene.remove(b.rg.g);b.rg=CHARS[b.as||b.ch][1](b.tint||b.col);W.scene.add(b.rg.g);b.worn=null;if(W.hooks.rigged)W.hooks.rigged(b)}
+export function setRig(b){if(b.rg)W.scene.remove(b.rg.g);b.rg=CHARS[b.as||b.ch][1](b.tint||b.col);W.scene.add(b.rg.g);b.worn=null;if(W.refit)W.refit(b);if(W.hooks.rigged)W.hooks.rigged(b)}
 export function removeBody(b){if(b.hold)drop(b);if(b.by){b.by.hold=null;b.by=null}W.scene.remove(b.rg.g);if(b.tag)W.scene.remove(b.tag);W.bodies=W.bodies.filter(x=>x!==b)}
 export function place(b,x,z){b.hold=null;b.by=null;b.p.set(x,0,z);b.v.set(0,0,0);b.st='run';b.safe=0;b.ground=true;b.yaw=0}
-export function addItem(o,mesh){const it=Object.assign({r:.2,bo:.3,g:mesh,p:V(),v:V(),by:null,q:0,gone:0,w:V(),life:0,age:0,from:null},o);W.scene.add(mesh);W.items.push(it);return it}
+export function addItem(o,mesh){if(W.shade)W.shade(mesh);const it=Object.assign({r:.2,bo:.3,g:mesh,p:V(),v:V(),by:null,q:0,gone:0,w:V(),life:0,age:0,from:null},o);W.scene.add(mesh);W.items.push(it);return it}
 export function killItem(o){if(o.by)o.by.hold=null;o.by=null;W.scene.remove(o.g);const i=W.items.indexOf(o);if(i>=0)W.items.splice(i,1)}
 
 /* ---------- collision ---------- */
