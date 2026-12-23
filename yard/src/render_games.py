@@ -15,7 +15,7 @@ if leaf.any():
     tri=P.reshape(-1,3,3)[leaf];lc=tc[leaf];ar=np.linalg.norm(np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0]),axis=1)/2;v,f,c=weld(leaf);mesh('leafcore',v,f,c*.45,mat('core',.9));sm=ar<.02
     if (~sm).any():scatter(tri[~sm],ar[~sm],lc[~sm],int(min(90000,ar[~sm].sum()*900)),.28 if g!='swoop' else .2,'gumleaf')
     if sm.any():scatter(tri[sm],ar[sm],lc[sm],int(min(40000,ar[sm].sum()*2600)),.12,'shrub')
-GR=g in('bull','binnight','rubbish','mow','swoop','mud','speccy','cleanup');SAND=g in('ctf','cabana','flags','sheep')
+GR=g in('bull','binnight','rubbish','mow','swoop','mud','speccy','cleanup','panic');SAND=g in('ctf','cabana','flags','sheep')
 def plane(w,dd,y,m,cx=0,cz=0):
     o=mesh('pl',to(np.array([[cx-w/2,y,cz+dd/2],[cx+w/2,y,cz+dd/2],[cx+w/2,y,cz-dd/2],[cx-w/2,y,cz-dd/2]],float)),np.array([[0,1,2,3]]),None,m,False);uv=o.data.uv_layers.new(name='UV');uv.data.foreach_set('uv',np.array([0,0,1,0,1,1,0,1],np.float32));return o
 def sandbump(m,st=.5):
@@ -34,7 +34,7 @@ if J['out']:
         n=230000;x=rng.uniform(-34,34,n);z=rng.uniform(-34,14,n);k=~((np.abs(x)<10.4)&(np.abs(z)<7.4));x,z=x[k],z[k];n=len(x);h=.17*rng.uniform(.5,1.2,n);l=rng.normal(0,.42,(n,2));a=rng.uniform(0,math.pi,n);dx,dz=np.cos(a)*.028,np.sin(a)*.028
         v=np.stack([np.stack([x-dx,0*x-.05,z-dz],1),np.stack([x+dx,0*x-.05,z+dz],1),np.stack([x+l[:,0]*h,h,z+l[:,1]*h],1)],1).reshape(-1,3);c=((og*rng.uniform(.7,1.25,(n,1)))[:,None,:]*np.array([.5,.5,1.2])[None,:,None]).reshape(-1,3);mesh('far',to(v),np.arange(3*n).reshape(-1,3),np.clip(c,0,1),mat('far',.6),False)
 if GR:
-    n=900000;x=rng.uniform(-10.25,10.25,n);z=rng.uniform(-7.25,7.25,n);H_,W_=px.shape[:2];c=px[np.clip(((z/dd+.5)*H_).astype(int),0,H_-1),np.clip(((x/w+.5)*W_).astype(int),0,W_-1)];k=((c[:,1]>c[:,0]*1.07)&(c[:,1]>c[:,2]*1.25))|((c.min(1)>.8)&(g not in('binnight','swoop','rubbish')));x,z,c=x[k],z[k],c[k];n=len(x);lin=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4);h=.1*rng.uniform(.5,1.2,n);l=rng.normal(0,.4,(n,2));a=rng.uniform(0,math.pi,n);dx,dz=np.cos(a)*.011,np.sin(a)*.011
+    n=900000;x=rng.uniform(-10.25,10.25,n);z=rng.uniform(-7.25,7.25,n);H_,W_=px.shape[:2];c=px[np.clip(((z/dd+.5)*H_).astype(int),0,H_-1),np.clip(((x/w+.5)*W_).astype(int),0,W_-1)];k=((c[:,1]>c[:,0]*1.07)&(c[:,1]>c[:,2]*1.25))|((c.min(1)>.8)&(g not in('panic','swoop','rubbish','cleanup')));k&=~((g=='panic')&(z>.12)&(z<1.08));x,z,c=x[k],z[k],c[k];n=len(x);lin=np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4);h=.1*rng.uniform(.5,1.2,n);l=rng.normal(0,.4,(n,2));a=rng.uniform(0,math.pi,n);dx,dz=np.cos(a)*.011,np.sin(a)*.011
     v=np.stack([np.stack([x-dx,0*x,z-dz],1),np.stack([x+dx,0*x,z+dz],1),np.stack([x+l[:,0]*h,h,z+l[:,1]*h],1)],1).reshape(-1,3);c=((lin*rng.uniform(.72,1.25,(n,1)))[:,None,:]*np.array([.5,.5,1.22])[None,:,None]).reshape(-1,3);mesh('lawn',to(v),np.arange(3*n).reshape(-1,3),np.clip(c,0,1),mat('lawn',.6),False)
 for q in J['sea']:
     x,y,z=q['p'];plane(q['w'],q['d'],y+(.03 if y>-1 else 0),water('sea',.62 if g!='tilt' else .42,(.006,.2,.5,1),(.05,.46,.74,1),w=.045,em=.03),x,z)
