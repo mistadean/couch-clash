@@ -33,6 +33,7 @@ for name,(A,B) in D.items():
         V=[];F=[];N=[];C=[];K=[];b=0
         for v,f,c,tint,ar,n in gs:
             sz=v.max(0)-v.min(0);big=sz.max()>.2 and np.sort(sz)[1]>.09;tg=int(max(70,min(n,5200*ar/area)));rem=(.017 if ar>.35 else .012) if big else 0
+            if name=='bin' and k in('h','lL','lR'):rem=0;tg=int(min(n,max(tg,900 if k=='h' else 260)))  # thin parts: a remesh eats the beak and pupils
             try:vv,ff,nn=process(v,f,tg,rem)
             except Exception as e:print(name,k,e);continue
             if len(ff)<8:vv,ff,nn=process(v,f,tg,0)

@@ -1,12 +1,7 @@
 // Shared toy-building kit: sounds, baked meshes and characters.
 import * as T from 'three';
 export {T};
-export const SND={on:true};let AC;
-export const wake=()=>{if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state!=='running')AC.resume().catch(()=>{})};
-function tone(f0,f1,d,type='sine',v=.15,at=0){if(!AC||!SND.on)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}
-function beep(fs,d,type,v){fs.forEach((f,i)=>tone(f,f,d*1.6,type,v,i*d))}
-function hiss(d,f,v=.2){if(!AC||!SND.on)return;const n=AC.sampleRate*d|0,b=AC.createBuffer(1,n,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**2;const s=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;g.gain.value=v;s.connect(q).connect(g).connect(AC.destination);s.start()}
-const squawk=()=>{tone(520,300,.13,'sawtooth',.13);tone(640,240,.26,'sawtooth',.16,.12);hiss(.3,1500,.2)};
+export{SND,sfx}from'./snd.js';
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),{sin,cos,PI,abs,min,max,hypot,random,atan2}=Math,clamp=(v,a,b)=>min(b,max(a,v)),rnd=(a,b)=>a+random()*(b-a);
 const damp=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt)),angd=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
@@ -26,7 +21,7 @@ function leg(col,shoe,len,w=.045,bird){const b=new Bake();b.add(cyl(w,w,len,8),c
 export function rig(o){const g=new T.Group(),t=new T.Group(),h=new T.Group(),aL=new T.Group(),aR=new T.Group(),lL=leg(...o.leg),lR=leg(...o.leg);t.position.y=o.hip;t.add(o.body,h,aL,aR);h.add(o.head);h.position.set(0,...o.neck);aL.add(o.arm(1));aR.add(o.arm(-1));aL.position.set(o.ax,...o.ay);aR.position.set(-o.ax,...o.ay);lL.position.set(o.lx,o.hip+.04,0);lR.position.set(-o.lx,o.hip+.04,0);g.add(t,lL,lR);return{g,t,h,aL,aR,lL,lR,hip:o.hip,top:o.top||1.5,bird:o.bird}}
 export function binChicken(C){const b=new Bake(),W='#f6f1e4';b.add(ball(.46),W,0,.3,-.03,.18,0,0,[.95,.92,1.12]).add(ball(.3),W,0,.36,.26).add(ball(.2),'#e9e1cc',0,.06,.02,0,0,0,[1.5,.7,1.5]);for(const[x,r]of[[-.13,.35],[0,0],[.13,-.35]])b.add(cap(.09,.28),INK,x,.36,-.58,-1.15,0,r);b.add(cyl(.17,.21,.3,16),INK,0,.62,.24,.25);b.add(ball(.09),'#e58a86',0,.7,.09);
  const h=new Bake();h.add(ball(.37),INK,0,.22,.04,0,0,0,[1,.96,1]);eyes(h,.29,.33,.155,.13);for(const s of[-1,1])h.add(rbox(.27,.07,.1,.03),'#35303a',s*.155,.42,.38,.1,0,s*-.32);
- h.add(tube([[0,.14,.3],[0,.13,.62],[0,.02,.92],[0,-.16,1.12]],.062),'#2c2830').add(ball(.12),'#2c2830',0,.14,.34,0,0,0,[1,.85,1.2]).add(ball(.06),'#4a444f',0,-.16,1.12);
+ {const K=[[0,.15,.3],[0,.17,.55],[0,.1,.84],[0,-.1,1.08],[0,-.3,1.17]],C3=new T.CatmullRomCurve3(K.map(p=>V(...p))),g=tube(K,1,28),p=g.attributes.position,B='#8d7f86';for(let i=0;i<p.count;i++){const r=Math.floor(i/9)/28,c=C3.getPointAt(r),k=.135-.082*r**.8;p.setXYZ(i,c.x+(p.getX(i)-c.x)*k,c.y+(p.getY(i)-c.y)*k,c.z+(p.getZ(i)-c.z)*k)}g.computeVertexNormals();h.add(g,B).add(ball(.054,12,8),B,0,-.3,1.17).add(ball(.15),B,0,.15,.31,0,0,0,[1.05,.9,.8]);for(const s of[-1,1])h.add(ball(.02,8,6),INK,s*.075,.24,.52)}
  // bin lid hat
  h.add(rbox(.86,.1,.78,.05),C,.03,.6,-.02,-.1,0,-.12).add(rbox(.62,.1,.54,.05),shade(C,.12),.035,.67,-.02,-.1,0,-.12).add(rbox(.34,.06,.12,.03),shade(C,-.25),.05,.63,-.44,-.1,0,-.12);
  return rig({bird:1,top:2.02,hip:.52,lx:.17,ax:.4,ay:[.42,0],neck:[.72,.22],body:b.mesh(),head:h.mesh(),leg:['#5b3436','',.56,.045,true],arm:s=>{const w=new Bake();w.add(ball(.24),W,s*.06,-.17,-.02,0,0,s*.2,[.5,1.15,1]).add(ball(.15),INK,s*.12,-.4,-.05,0,0,s*.2,[.5,1.1,1.1]);return w.mesh()}})}
@@ -54,7 +49,7 @@ export function wombat(C){const b=new Bake(),h=new Bake(),F='#8a6448',D='#6d4c36
  for(const s of[-1,1])h.add(rbox(.2,.05,.08,.02),D,s*.17,.42,.41,0,0,s*-.25);
  return rig({hip:.26,lx:.22,ax:.44,ay:[.42,.12],neck:[.74,.1],body:b.mesh(),head:h.mesh(),leg:[D,D,.3,.12],arm:s=>new Bake().add(cap(.11,.18),F,s*.05,-.14,0,0,0,s*.25).add(ball(.12),D,s*.1,-.3,.02).mesh()})}
 export const CHARS={bin:['Bin Chicken',binChicken],snag:['Snag',snagChar],daz:['Dazza',dazza],kev:['Big Kev',wombat]};
-export {V,sin,cos,PI,abs,min,max,hypot,random,atan2,clamp,rnd,damp,angd,Bake,rbox,ball,cyl,cap,tor,tube,tone,beep,hiss,squawk,INK};
+export {V,sin,cos,PI,abs,min,max,hypot,random,atan2,clamp,rnd,damp,angd,Bake,rbox,ball,cyl,cap,tor,tube,INK};
 
 // build a shape once, then hand out light copies of it
 const protos={};export function once(key,fn){const p=protos[key]=protos[key]||(m=>m instanceof Bake?m.mesh():m)(fn()),c=p.clone();c.head=p.head;c.castShadow=p.castShadow;return c}

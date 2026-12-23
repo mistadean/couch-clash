@@ -1,7 +1,7 @@
 // The new look: a Blender-rendered yard behind the canvas, remodelled characters, and cheap flat shadows.
 import{T,clamp}from'./kit.js';
 export const LOOK={on:false,ready:false};let idx,buf,base='look/';const geos={},shadowGeo=new Map();
-export async function loadLook(R,scene){const[a,b]=await Promise.all([fetch(base+'chars.json').then(r=>r.json()),fetch(base+'chars.bin').then(r=>r.arrayBuffer())]);idx=a;buf=b;
+export async function loadLook(R,scene){const[a,b]=await Promise.all([fetch(base+'chars.json?v=6').then(r=>r.json()),fetch(base+'chars.bin?v=6').then(r=>r.arrayBuffer())]);idx=a;buf=b;
  // a small sky-and-lawn room, so rounded shapes pick up soft reflections
  const s=new T.Scene(),sky=new T.Mesh(new T.SphereGeometry(10,24,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){vec3 c=mix(vec3(.30,.42,.14),vec3(.62,.82,1.05),smoothstep(-.12,.12,p.y));c=mix(c,vec3(.34,.6,1.),smoothstep(.2,1.,p.y));c+=vec3(9.,7.6,5.6)*smoothstep(.93,.99,dot(p,normalize(vec3(-9.,19.,9.))));gl_FragColor=vec4(c,1.);}'}));s.add(sky);const g=new T.PMREMGenerator(R);const env=g.fromScene(s,.03).texture;g.dispose();
  LOOK.mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.52,envMap:env,envMapIntensity:.62});LOOK.mat.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <opaque_fragment>','float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);outgoingLight+=rim*(diffuseColor.rgb*.75+vec3(.06,.08,.1))*(.45+.55*normal.y);\n#include <opaque_fragment>')};LOOK.ready=true}
