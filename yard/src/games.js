@@ -1,5 +1,5 @@
 // The list of games, and one wrapper that makes them all behave the same way for the TV.
-import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{food}from'./food.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
+import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{food}from'./food.js';import{handball}from'./handball.js';import{wall}from'./wallball.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
 // id, name, teams?, builder, how to play
 export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
@@ -15,6 +15,8 @@ export const GAMES=[
 ['swoop','Swooping Season',1,swoop,'One team rides between home and school, the other swoops them. Trees are safe, and your helmet blocks one hit. Swap at half time.'],
 ['trolley','Trolley Derby',1,trolley,'Fill your shopping list for a bonus. Full trolleys are slow but hit harder. Green bags give you a dirty trick for the small button. Raid their boot, and fight for the hot chook.'],
 ['mud','Stuck in the Mud',1,mud,'Taggers get you stuck. Teammates free you by running into you. Swap at half time.'],
+['handball','Handball',0,handball,'Let it bounce once in your square, then hit it into someone else\'s. Stick aims. The small shot stays low, but only works on a low ball. Being King scores. Get out and you drop to Dunce.'],
+['wall','Wall Ball',0,wall,'Throw at the bricks, catch the rebound. Catch it on the full and the thrower has to run. If you\'re running, touch the wall before another ball hits it, or cop a letter. Spell WALL and everyone gets free shots at you.'],
 ['tilt','Thong Tilt',0,tilt,'Grab coins on a giant thong that tips with everyone\'s weight. Dive into people to send them for a swim.'],
 ['speccy','Speccies',0,speccy,'Stand under the ring and catch the footy in the air. Jump off someone\'s head first for six points.'],
 ['brand','Brandings',0,brand,'Grab a ball and peg it at someone. Long shots are worth two. Don\'t hold it for more than four seconds.'],

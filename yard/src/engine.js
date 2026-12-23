@@ -33,7 +33,7 @@ export function near(b){let g=null,d=1.35;const fx=b.p.x+sin(b.yaw)*.4,fz=b.p.z+
 const canSwing=b=>{const H=W.M.HL;return!!H&&b.st!=='hang'&&!b.hold&&b.p.y<2.2&&abs(hypot(b.p.x-H.x,b.p.z-H.z)-1.8)<.75};
 const ctx=b=>W.hooks.ctx?W.hooks.ctx(b):null;
 export function labels(b){let a='Peck';const h=b.hold,I=b.I;if(b.by)a='Wriggle';else if(b.stuck)a='Stuck';else if(b.move&&b.st==='run')a=b.move.label(b);else if(b.st==='hang')a='Let go';else{const c=ctx(b);if(h)a=I.a&&I.arm&&I.ad>.02?'Throw':I.a&&I.was?'Cancel':c?c[0]:'Throw';else a=c?c[0]:near(b)?'Grab':canSwing(b)?'Swing':b.rg.bird?'Peck':'Bump'}
- return[a,b.by?'Wriggle':b.move?b.move.label2||'Hop':b.st==='hang'?'Leap':!b.ground&&!b.wet&&!h&&b.st==='run'&&b.coy<=0?'Dive':'Jump']}
+ return[a,b.by?'Wriggle':b.move?(typeof b.move.label2==='function'?b.move.label2(b):b.move.label2)||'Hop':b.st==='hang'?'Leap':!b.ground&&!b.wet&&!h&&b.st==='run'&&b.coy<=0?'Dive':'Jump']}
 export function knock(b,vx,vz,vy=5){if(b.safe>0||b.by||b.stuck)return false;if(b.hold)drop(b,V(rnd(-3,3),6,rnd(-3,3)));b.st='fly';b.ground=false;b.v.set(vx,vy,vz);sfx('bonk');W.puff(V(b.p.x,b.p.y+1,b.p.z),8,'#ffffff',2,3,.45);return true}
 function letGo(b,up){const H=W.M.HL,s=1.85*abs(H.w)*1.25+1.5;b.v.set(sin(b.yaw)*s,up?8.5:3,cos(b.yaw)*s);b.st='run';b.ground=false;H.w*=.6;sfx('jump')}
 export function doPrimary(b){const c=ctx(b);if(c){c[1]();return}const o=near(b);if(o){grab(b,o);return}
