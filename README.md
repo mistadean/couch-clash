@@ -50,3 +50,7 @@ Keyboard players: WASD + Space (A) + E (B), Arrows + Right Shift (A) + / (B).
 Characters: pick yours on your phone in the lobby (keyboard players: ◀ ▶). The roster lives in `ROSTER` in index.html; art in `assets/`.
 
 Connections use PeerJS (WebRTC); game data goes straight between devices.
+
+## The Backyard (test page)
+
+`yard/` is a separate test page: https://mistadean.github.io/couch-clash/yard/ . Chibi Aussie characters, thumbstick plus three buttons, a free-play backyard and **Sausage Sizzle** (two stalls, 2 to 8 players, bots off / even / fill). It does not touch the main game. Source is in `yard/src`, built into `yard/yard.js` with `yard/src/build.sh`. The TV lowers its own picture quality when it runs slowly; `?q=0` to `?q=4` fixes a level.
