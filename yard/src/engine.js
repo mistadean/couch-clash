@@ -29,22 +29,21 @@ export function throwIt(b,dir,pw){const o=b.hold;if(!o)return;const s=(6+pw*8)*(
 export function solve(l,h,body){let r=0,e=99;for(let i=0;i<=40;i++){const s=(6+i/5)*(body?.92:1),vy=s*.65,t=(vy+Math.sqrt(max(0,vy*vy+2*G*h)))/G,d=abs(s*.76*t-l);if(d<e){e=d;r=i/40}}return r}
 function tapThrow(b){const f=V(sin(b.yaw),0,cos(b.yaw)),o=b.hold;let best=.86,dir=f,pw=.12;for(const t of(W.M.aims?W.M.aims(b):[])){const d=V(t.x-b.p.x,0,t.z-b.p.z),l=d.length();if(l>8||l<1.2)continue;d.normalize();const c=d.dot(f);if(c>best){best=c;dir=d;pw=solve(l,b.p.y+2-t.h,o.body)}}throwIt(b,dir,pw)}
 export function near(b){let g=null,d=1.35;const fx=b.p.x+sin(b.yaw)*.4,fz=b.p.z+cos(b.yaw)*.4;for(const o of W.items){if(o.by||o.gone||o.fixed||(W.hooks.canGrab&&!W.hooks.canGrab(b,o)))continue;const l=hypot(o.p.x-fx,o.p.z-fz);if(l<d&&abs(o.p.y-b.p.y)<1.3){d=l;g=o}}
- for(const o of W.bodies){if(o===b||o.by||o.safe>0||!W.lift&&(b.shT>W.time||o.shI>W.time||b.team>=0&&o.team===b.team)||o.st==='hang'||o.stuck||o.move||(W.hooks.canGrab&&!W.hooks.canGrab(b,o)))continue;const l=hypot(o.p.x-fx,o.p.z-fz)+.15;if(l<min(d,1.2)&&abs(o.p.y-b.p.y)<1){d=l;g=o}}return g}
+ for(const o of W.bodies){if(o===b||o.by||o.safe>0||W.lift<3&&(b.shT>W.time||o.shI>W.time)||o.st==='hang'||o.stuck||o.move||(W.hooks.canGrab&&!W.hooks.canGrab(b,o)))continue;const l=hypot(o.p.x-fx,o.p.z-fz)+.15;if(l<min(d,1.2)&&abs(o.p.y-b.p.y)<1){d=l;g=o}}return g}
 const canSwing=b=>{const H=W.M.HL;return!!H&&b.st!=='hang'&&!b.hold&&b.p.y<2.2&&abs(hypot(b.p.x-H.x,b.p.z-H.z)-1.8)<.75};
 const ctx=b=>W.hooks.ctx?W.hooks.ctx(b):null;
-export function labels(b){let a='Peck';const h=b.hold,I=b.I;if(b.by)a='Wriggle';else if(b.stuck)a='Stuck';else if(b.move&&b.st==='run')a=b.move.label(b);else if(b.st==='hang')a='Let go';else{const c=ctx(b);if(h)a=I.a&&I.arm&&I.ad>.02?'Throw':I.a&&I.was?'Cancel':c?c[0]:'Throw';else a=c?c[0]:near(b)?near(b).body&&!W.lift?'Shove':'Grab':canSwing(b)?'Swing':b.rg.bird?'Peck':'Bump'}
+export function labels(b){let a='Peck';const h=b.hold,I=b.I;if(b.by)a='Wriggle';else if(b.stuck)a='Stuck';else if(b.move&&b.st==='run')a=b.move.label(b);else if(b.st==='hang')a='Let go';else{const c=ctx(b);if(h)a=I.a&&I.arm&&I.ad>.02?'Throw':I.a&&I.was?'Cancel':c?c[0]:'Throw';else a=c?c[0]:near(b)?near(b).body?'Lift':'Grab':canSwing(b)?'Swing':b.rg.bird?'Peck':'Bump'}
  return[a,b.by?'Wriggle':b.move?(typeof b.move.label2==='function'?b.move.label2(b):b.move.label2)||'Hop':b.st==='hang'?'Leap':!b.ground&&!b.wet&&!h&&b.st==='run'&&b.coy<=0?'Dive':'Jump']}
 export function knock(b,vx,vz,vy=5){if(b.safe>0||b.by||b.stuck)return false;if(b.hold)drop(b,V(rnd(-3,3),6,rnd(-3,3)));b.st='fly';b.ground=false;b.v.set(vx,vy,vz);sfx('bonk');W.puff(V(b.p.x,b.p.y+1,b.p.z),8,'#ffffff',2,3,.45);return true}
 function letGo(b,up){const H=W.M.HL,s=1.85*abs(H.w)*1.25+1.5;b.v.set(sin(b.yaw)*s,up?8.5:3,cos(b.yaw)*s);b.st='run';b.ground=false;H.w*=.6;sfx('jump')}
-const shove=(b,o)=>{const l=hypot(o.p.x-b.p.x,o.p.z-b.p.z)||1;b.shT=W.time+3;b.peck=.3;b.sq=.85;if(knock(o,(o.p.x-b.p.x)/l*4.5,(o.p.z-b.p.z)/l*4.5,3.4))o.shI=W.time+3.5};
-export function doPrimary(b){const c=ctx(b);if(c){c[1]();return}const o=near(b);if(o){if(o.body&&!W.lift)shove(b,o);else grab(b,o);return}
+export function doPrimary(b){const c=ctx(b);if(c){c[1]();return}const o=near(b);if(o){grab(b,o);if(o.body&&W.lift<3)b.shT=W.time+W.lift+5;return}
  if(canSwing(b)){const H=W.M.HL;b.st='hang';b.ha=atan2(b.p.x-H.x,b.p.z-H.z);if(abs(H.w)<.5)H.w=clamp((b.v.x*cos(b.ha)-b.v.z*sin(b.ha))*.45,-3,3)||1;b.v.set(0,0,0);sfx('clink');return}
  b.peck=.28;sfx('grab',.35,1.5);const f=V(b.p.x+sin(b.yaw)*.9,b.p.y,b.p.z+cos(b.yaw)*.9);for(const q of W.items)if(!q.by&&!q.gone&&q.p.distanceTo(f)<.9)q.v.set(sin(b.yaw)*6,3,cos(b.yaw)*6)}
 
 /* ---------- one body, one step ---------- */
 export function control(b,dt){const I=b.I;b.safe=max(0,b.safe-dt);b.wet=inPool(b.p);
  if(I.cE){I.cE=0;if(b.taunt<=0&&!b.by){b.taunt=.75;voice(b);for(const o of W.bodies)if(o!==b&&!o.by&&o.st==='run'&&o.p.distanceTo(b.p)<2.6&&o.hold){const back=V(b.p.x-o.p.x,0,b.p.z-o.p.z).normalize();if(back.x*sin(o.yaw)+back.z*cos(o.yaw)<-.2){drop(o,V(rnd(-2,2),6,rnd(-2,2)));o.v.y=5;o.ground=false}}W.hooks.taunt&&W.hooks.taunt(b)}}
- if(b.by){const h=b.by;b.heldT+=dt;if(I.aE||I.bE){b.wrig++;b.sq=.8}I.aE=I.aU=I.bE=0;I.arm=false;b.p.set(h.p.x,h.p.y+(h.ch==='kev'?1.6:1.75),h.p.z);b.v.set(0,0,0);b.yaw=h.yaw;b.st='held';if(b.wrig>=3||b.heldT>1.5){drop(h,V(-sin(h.yaw)*3,6.5,-cos(h.yaw)*3));b.st='run';b.chucked=false;b.safe=1.6}return}
+ if(b.by){const h=b.by;b.heldT+=dt;if(I.aE||I.bE){b.wrig++;b.sq=.8}I.aE=I.aU=I.bE=0;I.arm=false;b.p.set(h.p.x,h.p.y+(h.ch==='kev'?1.6:1.75),h.p.z);b.v.set(0,0,0);b.yaw=h.yaw;b.st='held';if(b.wrig>=(W.lift<3?4:6)||b.heldT>W.lift){drop(h,V(-sin(h.yaw)*3,6.5,-cos(h.yaw)*3));b.st='run';b.chucked=false;b.safe=1.6}return}
  if(b.st==='held')b.st='fly';
  if(b.stuck){I.aE=I.aU=I.bE=0;I.arm=false;b.v.x=b.v.z=0;b.st='run';step(b,dt);return}
  if(b.move&&b.st==='run'){b.move.step(b,I,dt);I.aE=I.aU=I.bE=0;return}

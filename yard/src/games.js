@@ -1,8 +1,9 @@
 // The list of games, and one wrapper that makes them all behave the same way for the TV.
-import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{food}from'./food.js';import{handball}from'./handball.js';import{wall}from'./wallball.js';import{cricket}from'./cricket.js';import{tennis}from'./tennis.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
+import{W,drop}from'./engine.js';import{random}from'./kit.js';import{sizzle,LEN}from'./sizzle.js';import{kitFor,TEAM,bull,ctf,sheep,tilt,speccy,cabana,rubbish}from'./games1.js';import{mow,swoop,brand,mud,flags,bombs}from'./games2.js';import{trolley}from'./trolley.js';import{food}from'./food.js';import{handball}from'./handball.js';import{wall}from'./wallball.js';import{cricket}from'./cricket.js';import{tennis}from'./tennis.js';import{servo}from'./servo.js';import{cleanup}from'./cleanup.js';import{panic}from'./panic.js';
 // id, name, teams?, builder, how to play
 export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
+['servo','The Servo',1,servo,'Look at the ticket over each car. Fuel it, feed it, wipe it. Green drop is unleaded, yellow is diesel. Pull the nozzle out before it overflows. Any crew can do any job, and whoever finishes the car gets the tip.'],
 ['bull','Bull Rush',0,bull,'Get to the other side without a bull touching you. Get caught and you turn into one. Jump over them or dive past. Last one standing gets a bonus.'],
 ['ctf','Capture the Flag',1,ctf,'Grab the other team\'s flag and carry it to your circle. Carriers are slower, so throw it to a mate. Get up high when the wave comes.'],
 ['sheep','Sheep Heist',1,sheep,'Chuck sheep in your pen before the shearer comes, about every 30 seconds. He banks them and the mob bolts. Dive to stop a thief. Gold counts as three.'],
