@@ -5,7 +5,7 @@ export const GAMES=[
 ['sizzle','Sausage Sizzle',1,null,'Cook a snag, put it in bread, add onion or sauce if they asked, then serve it. Pinch from the other stall. Squawk at the seagull.'],
 ['bull','Bull Rush',0,bull,'Get to the other side without a bull touching you. Get caught and you turn into one. Jump over them or dive past. Last one standing gets a bonus.'],
 ['ctf','Capture the Flag',1,ctf,'Grab the other team\'s flag and carry it to your circle. Carriers are slower, so throw it to a mate. Get up high when the wave comes.'],
-['sheep','Sheep Heist',1,sheep,'Have the most sheep in your pen when time runs out. Throw them over the fence, or jump in and steal theirs. The golden one counts as three.'],
+['sheep','Sheep Heist',1,sheep,'Chuck sheep in your pen before the shearer comes, about every 30 seconds. He banks them and the mob bolts. Dive to stop a thief. Gold counts as three.'],
 ['binnight','Bin Night',1,binnight,'Sneak your rubbish into the other team\'s bins. You score for every bag in them when the truck comes. Pull bags out of your own.'],
 ['cabana','Cabana Wars',1,cabana,'Claim the most sand. Take gear from your crate and set it up. Pinch theirs and it becomes yours, up to nine pieces each. The tide is coming in.'],
 ['rubbish','Hard Rubbish',1,rubbish,'Load your ute with junk from the kerb. Couches are worth five, but you\'ll crawl unless someone stands beside you to help. Nick things off their ute too.'],
