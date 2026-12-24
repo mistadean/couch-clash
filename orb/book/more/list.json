@@ -113,5 +113,20 @@
 "chance":["Probability","Monty Hall problem","Birthday problem","Gambler's fallacy","Game theory","Prisoner's dilemma","Randomness","Normal distribution","Benford's law","Simpson's paradox","Statistics","Infinite monkey theorem"],
 "forces-and-motion":["Gravity","Newton's laws of motion","Isaac Newton","Friction","Momentum","Centrifugal force","Terminal velocity","Buoyancy","Double pendulum","Chaos theory","Perpetual motion","Gyroscope"],
 "heat-and-energy":["Energy","Thermodynamics","Absolute zero","Entropy","Heat","Fire","Plasma (physics)","Nuclear fusion","Nuclear fission","Leidenfrost effect","Maxwell's demon","Superconductivity"],
-"light-and-sound":["Light","Speed of light","Laser","Sound","Doppler effect","Resonance","Radio wave","Infrared","Ultraviolet","Electromagnetic spectrum","Sonic boom","Holography"]
+"light-and-sound":["Light","Speed of light","Laser","Sound","Doppler effect","Resonance","Radio wave","Infrared","Ultraviolet","Electromagnetic spectrum","Sonic boom","Holography"],
+"electricity-and-magnets":["Electricity","Magnetism","Static electricity","Electromagnetism","Michael Faraday","Nikola Tesla","Tesla coil","Ferrofluid","Faraday cage","Electric eel","Triboelectric effect","James Clerk Maxwell"],
+"the-quantum-world":["Quantum mechanics","Schrödinger's cat","Quantum entanglement","Uncertainty principle","Wave–particle duality","Double-slit experiment","Quantum tunnelling","Many-worlds interpretation","Photon","Casimir effect","Niels Bohr","Quantum teleportation"],
+"einstein-and-after":["Albert Einstein","Special relativity","General relativity","Mass–energy equivalence","Eddington experiment","Brownian motion","Theory of everything","String theory","Quantum gravity","Stephen Hawking","Michelson–Morley experiment","Noether's theorem"],
+"atoms-and-smaller":["Atom","Electron","Proton","Neutron","Quark","Higgs boson","Neutrino","Large Hadron Collider","Radioactive decay","Marie Curie","Isotope","Cherenkov radiation"],
+"elements":["Periodic table","Gold","Mercury (element)","Helium","Oxygen","Carbon","Uranium","Gallium","Plutonium","Francium","Bismuth","Oganesson"],
+"chemistry":["Water","Acid","Salt","Plastic","Nitroglycerin","Glass","Graphene","Aerogel","Non-Newtonian fluid","Catalysis","Crystal","Superfluidity"],
+"sleep-and-dreams":["Dream","Rapid eye movement sleep","Lucid dream","Hypnagogia","Randy Gardner sleep deprivation experiment","The Interpretation of Dreams"],
+"emotions":["Emotion","Fear","Love","Laughter","Happiness","Disgust","Anger","Empathy","Nostalgia","Schadenfreude","Crying"],
+"tricks-of-the-eye":["Optical illusion","Checker shadow illusion","McGurk effect","Pareidolia","Synesthesia","Body transfer illusion","Müller-Lyer illusion","Prosopagnosia","The dress","Stroop effect","Inattentional blindness","Ames room"],
+"thinking-and-bias":["Cognitive bias","Confirmation bias","Dunning–Kruger effect","Availability heuristic","Sunk cost","Anchoring effect","Thinking, Fast and Slow","Intuition","Hindsight bias","Survivorship bias","Gut feeling"],
+"learning":["Learning","Intelligence quotient","Theory of multiple intelligences","Flow (psychology)","Mindset","Operant conditioning","Classical conditioning","Zone of proximal development","Savant syndrome","Curiosity","Spaced repetition","Autodidacticism"],
+"personality-and-self":["Personality","Big Five personality traits","Extraversion and introversion","Consciousness","Self-awareness","Mirror test","Impostor syndrome","Narcissism","Attachment theory","Rorschach test","Habit","Procrastination"],
+"famous-experiments":["Milgram experiment","Stanford prison experiment","Little Albert experiment","Stanford marshmallow experiment","Asch conformity experiments","Bobo doll experiment","Harry Harlow","Realistic conflict theory","Rosenhan experiment","Clever Hans","Hawthorne effect","Bystander effect"],
+"minds-talking":["Language acquisition","Nicaraguan Sign Language","Intrapersonal communication","Polygraph","Baby talk","Nonverbal communication","Microexpression","Profanity","Gossip","Persuasion"],
+"play-and-imagination":["Creativity","Imagination","Play (activity)","Humour","Boredom","Daydream","Earworm","Serendipity","Divergent thinking","Paracosm"]
 }
