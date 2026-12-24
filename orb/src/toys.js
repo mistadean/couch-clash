@@ -2,7 +2,7 @@
 import{lens,peel,model,body,heart}from'./toys3d.js';
 let live=null,raf=0;
 export function closeToy(){cancelAnimationFrame(raf);if(live&&live.stop)live.stop();live=null}
-export function openToy(id,box,ctl,note){closeToy();box.innerHTML='';ctl.innerHTML='';note.innerHTML='';const t=TOYS[id];const say=h=>{note.innerHTML=h};live=t.run(box,ctl,say)||{}}
+export function openToy(id,box,ctl,note){closeToy();box.innerHTML='';ctl.innerHTML='';note.innerHTML='';const t=TOYS[id];const say=h=>{note.innerHTML=h};try{live=t.run(box,ctl,say)||{}}catch(e){console.warn(e);box.innerHTML='';ctl.innerHTML='';say('This one needs 3D graphics, and this browser has them switched off. Try it on another device.')}}
 const E=(h)=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content.firstChild},P2=Math.PI*2;
 let AC=null;export const audio=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC};
 export function slider(ctl,label,min,max,val,step,fmt,on){const l=E(`<label class="sld"><span>${label}</span><output></output><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"></label>`),i=l.querySelector('input'),o=l.querySelector('output');const f=()=>{o.textContent=fmt(+i.value);on(+i.value)};i.oninput=f;ctl.append(l);f();return i}

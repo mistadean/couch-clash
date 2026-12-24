@@ -57,7 +57,7 @@ export function readGeo(buf){ // see tools/build_data.py for how this is packed
 
 export class TileSphere{
   constructor(geo,colors,{lo=null,loN=42,bevel=.86,slots=SLOT*SLOT}={}){
-    const n=this.n=geo.n;this.dirs=[];this.r=new Float32Array(n);
+    const n=this.n=geo.n;this.dirs=[];this.colors=colors;this.imgs=new Map();this.r=new Float32Array(n);
     for(let i=0;i<n;i++)this.dirs.push(new V3(geo.c[i*3],geo.c[i*3+1],geo.c[i*3+2]).normalize());
     const pos=[],nor=[],cen=[],col=[],tid=[],edge=[],rise=[],idx=[];let k=0,maxr=0;this.poly=[];
     const push=(p,nn,i,e,r)=>{pos.push(p.x,p.y,p.z);nor.push(nn.x,nn.y,nn.z);const c=this.dirs[i],q=colors[i];cen.push(c.x,c.y,c.z);col.push(q.r,q.g,q.b);tid.push(i);edge.push(e);rise.push(r);return pos.length/3-1};
@@ -104,7 +104,7 @@ export class TileSphere{
     this.t1.needsUpdate=true;this.t2.needsUpdate=true;this.u.time.value=time;if(this.cu)this.cu.time.value=time;
   }
   // copy one picture into the sheet
-  photo(renderer,i,img){let s=this.slotOf.get(i);
+  photo(renderer,i,img){if(renderer.flat){this.imgs.set(i,img);return}let s=this.slotOf.get(i);
     if(s===undefined){if(this.free.length)s=this.free.pop();else{let old=-1,t=1e18;for(const[j,u]of this.used)if(u<t&&j!==i){t=u;old=j}s=this.slotOf.get(old);this.slotOf.delete(old);this.used.delete(old);this.ha[old]=0}this.slotOf.set(i,s);this.ha[i]=0}
     this.used.set(i,performance.now());
     const c=TileSphere.cv||(TileSphere.cv=Object.assign(document.createElement('canvas'),{width:PX,height:PX})),x=c.getContext('2d',{willReadFrequently:false});const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,m=Math.min(w,h);
@@ -118,7 +118,7 @@ export class TileSphere{
 // camera, fingers and the maths of "where on the screen is that tile"
 export class View{
   constructor(canvas){
-    this.cv=canvas;this.R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});this.R.setClearColor(0x0c1311,1);this.dpr=Math.min(devicePixelRatio||1,2.25);
+    this.cv=canvas;try{this.R=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){this.flat=canvas.getContext('2d');this.R={flat:true,setClearColor(){},setPixelRatio(){},setSize:(w,h)=>{canvas.width=w*this.dpr;canvas.height=h*this.dpr},render:()=>this.paint()}}this.R.setClearColor(0x0c1311,1);this.dpr=Math.min(devicePixelRatio||1,2.25);
     this.scene=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(34,1,.01,60);this.Q=new THREE.Quaternion();this.D=9;this.Dt=5;this.ox=0;this.oy=0;this.oxt=0;this.oyt=0;this.vel=new V3();this.idle=0;this.spin=1;this.fly=null;this.on={};this.maxZ=1.95;
     const m=1400,p=new Float32Array(m*3),s=new Float32Array(m);for(let i=0;i<m;i++){const v=new V3().randomDirection().multiplyScalar(18+Math.random()*16);p.set([v.x,v.y,v.z],i*3);s[i]=Math.random()}
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('s',new THREE.BufferAttribute(s,1));
@@ -157,11 +157,16 @@ export class View{
       this.Q.normalize()}
     this.cam.position.set(0,0,this.D);this.cam.setViewOffset(this.W,this.H,-this.ox,-this.oy,this.W,this.H);
     const s=this.s;if(s){s.group.quaternion.copy(this.Q);const i=this.Q.clone().invert();s.u.up.value.set(0,1,0).applyQuaternion(i);s.u.rt.value.set(1,0,0).applyQuaternion(i);const z=this.z;s.u.tint.value=s.tintAt?s.tintAt(z):.0;s.u.near.value=s.nearAt?s.nearAt(z):1;s.u.wob.value=ss(.3,1.4,z);s.tick(dt,time)}
-    this.stars.rotation.y=time*.004;this.stars.quaternion.premultiply(new THREE.Quaternion());this.R.render(this.scene,this.cam)}
+    this.stars.rotation.y=time*.004;this.R.render(this.scene,this.cam)}
+  // no 3D graphics on this device? then draw the tiles the old way
+  paint(){const x=this.flat,s=this.s,d=this.dpr,p=new V3(),q=new V3();x.setTransform(d,0,0,d,0,0);x.fillStyle='#0c1311';x.fillRect(0,0,this.W,this.H);if(!s)return;const lim=1/this.D+.01;x.lineJoin='round';
+    for(let i=0;i<s.n;i++){p.copy(s.dirs[i]).applyQuaternion(this.Q);if(p.z<lim)continue;const f=.55+.45*p.z,l=clamp(s.lit[i],0,1.2),c=s.colors[i],k=(.10+.72*l)*f;let a=1e9,b=1e9,e=-1e9,g=-1e9;x.beginPath();s.poly[i].forEach((v,n)=>{q.copy(s.dirs[i]).lerp(v,.93).normalize();this.project(q,q);n?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y);a=Math.min(a,q.x);b=Math.min(b,q.y);e=Math.max(e,q.x);g=Math.max(g,q.y)});if(e<0||a>this.W||g<0||b>this.H)continue;x.closePath();
+      x.fillStyle=`rgb(${[c.r,c.g,c.b].map(v=>Math.min(255,Math.round(255*Math.pow(v*k,.4545)))).join()})`;x.fill();const im=s.imgs.get(i);if(im&&l>.3){const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),z=Math.max(e-a,g-b);x.save();x.clip();x.globalAlpha=.9;x.drawImage(im,(w-m)/2,(h-m)*(h>w?.2:.5),m,m,(a+e-z)/2,(b+g-z)/2,z,z);x.restore()}if(s.sel[i]>.05){x.strokeStyle='#fff5dc';x.lineWidth=4*s.sel[i];x.stroke()}}
+    x.lineWidth=2.5;for(const m of this.arcs.children){const u=m.userData;x.strokeStyle='#'+u.u.c.value.getHexString();x.globalAlpha=clamp(u.u.f.value,0,1);x.beginPath();let on=false;u.pts.forEach((v,n)=>{if(n/u.pts.length>u.u.t.value)return;p.copy(v).applyQuaternion(this.Q);if(p.z<.2){on=false;return}const w=this.D-p.z,k=this.H/(2*this.tan*w),X=this.W/2+p.x*k+this.ox,Y=this.H/2-p.y*k+this.oy;on?x.lineTo(X,Y):x.moveTo(X,Y);on=true});x.stroke();x.globalAlpha=1}}
   // a thread: a curved line from one tile to another
   arc(a,b,color,delay=0){const an=a.angleTo(b),N=56,hgt=.06+an*.17,ax=new V3().crossVectors(a,b).normalize();if(ax.lengthSq()<.5)ax.set(0,1,0);const pts=[];for(let i=0;i<=N;i++){const t=i/N;pts.push(a.clone().applyAxisAngle(ax,an*t).multiplyScalar(1.022+Math.sin(Math.PI*t)*hgt))}
     const g=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),N,.0052,6),u={t:{value:-delay},c:{value:new THREE.Color(color)},f:{value:1},time:{value:0}};
-    const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:u,vertexShader:'varying float x;void main(){x=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t,f,time;uniform vec3 c;varying float x;void main(){if(x>t)discard;float h=smoothstep(.12,.0,t-x)*step(t,1.05);float d=.62+.38*sin((x*26.-time*5.));gl_FragColor=vec4(mix(c,vec3(1.,.97,.88),.35+h*.65),f*(d+h));}'}));m.userData={u,die:0};this.arcs.add(m);return m}
+    const m=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:u,vertexShader:'varying float x;void main(){x=uv.x;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float t,f,time;uniform vec3 c;varying float x;void main(){if(x>t)discard;float h=smoothstep(.12,.0,t-x)*step(t,1.05);float d=.62+.38*sin((x*26.-time*5.));gl_FragColor=vec4(mix(c,vec3(1.,.97,.88),.35+h*.65),f*(d+h));}'}));m.userData={u,die:0,pts};this.arcs.add(m);return m}
   clearArcs(){for(const m of this.arcs.children)m.userData.die=1}
   tickArcs(dt,time){for(const m of[...this.arcs.children]){const u=m.userData.u;u.t.value=Math.min(1.2,u.t.value+dt*.95);u.time.value=time;if(m.userData.die){u.f.value-=dt*2.4;if(u.f.value<=0){this.arcs.remove(m);m.geometry.dispose();m.material.dispose()}}}}
 }
