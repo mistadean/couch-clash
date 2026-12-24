@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>The Orb of Mistakes</title>
+<meta name="description" content="100 things we were sure about, and got wrong. Tap a piece of the old globe, drag the crack across, and see who worked it out.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c8d3ce">
+<meta property="og:title" content="The Orb of Mistakes"><meta property="og:description" content="100 things we were sure about, and got wrong.">
+<meta property="og:image" content="https://mistadean.github.io/couch-clash/orb/mistakes/card.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/fell.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/hanken.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://en.wikipedia.org">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="shade"></div>
+<canvas id="c" aria-label="An old cracked globe made of 100 pieces, one for each mistake. The list button has the same stories as text."></canvas>
+<div id="labels" aria-hidden="true"></div>
+<header id="top"><div><h1>The Orb of Mistakes</h1><p id="sub">100 things we were sure about, and got wrong.</p></div><button id="listb" class="rb" aria-label="See all 100 as a list" data-i="list"></button></header>
+<footer id="foot">
+<div id="time" hidden><p id="year"></p><p id="yn"></p><div class="yl"><button id="yplay" class="rb" aria-label="Play through history"></button><input id="yr" type="range" min="0" max="1000" value="1000" step="1" aria-label="Year"></div></div>
+<button id="say" aria-live="polite"></button>
+<div class="bar"><div id="modes" role="group" aria-label="What to show"><button data-m="all" aria-pressed="true">All 100</button><button data-m="time" aria-pressed="false">By year</button><button data-m="still" aria-pressed="false">Still believed</button></div><button id="lucky" class="rb" aria-label="Surprise me" data-i="dice"></button></div>
+</footer>
+<section id="sheet" aria-label="Story" inert><button class="x rb" aria-label="Close" data-i="x"></button><div class="in"></div></section>
+<section id="list" role="dialog" aria-label="All 100 mistakes" hidden><div class="lh"><input id="q" type="search" placeholder="Search the 100" autocomplete="off" spellcheck="false" aria-label="Search the 100"><button class="x rb" aria-label="Close the list" data-i="x"></button></div><div id="res"></div></section>
+<div id="load"><p>Getting it down from the attic</p></div>
+<noscript><p style="padding:2em">The orb needs JavaScript switched on.</p></noscript>
+<script>function oops(m){var l=document.getElementById('load');if(!l||l.className)return;l.innerHTML='<p>The orb couldn\'t start</p><p style="font:500 15px/1.4 sans-serif;max-width:300px">Refresh the page to try again. If it still won\'t go, this might help fix it: '+String(m).replace(/</g,'&lt;').slice(0,200)+'</p>'}addEventListener('error',function(e){if(e.message)oops(e.message)});addEventListener('unhandledrejection',function(e){oops(e.reason&&e.reason.message||e.reason)})</script>
+<script type="module" src="orb.js?v=1"></script>
+</body>
+</html>
