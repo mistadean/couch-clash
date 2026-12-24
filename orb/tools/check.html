@@ -21,5 +21,5 @@ const one=async(i)=>{let j;for(let n=0;n<8;n++){try{const r=await fetch(A+encode
     if(got<2){one.f++;if(U.get('x'))continue;const h=close(s);bad.push((got?'~':'#')+tx+' «'+(h||where.slice(0,120))+'»')}}}
   const NS=[...no(su).matchAll(/[a-z,]\s([A-Z][a-z'-]{3,}(?:\s[A-Z][a-z'-]{2,})+)/g)].map(m=>m[1]).filter(n=>!n.split(' ').some(w=>low.includes(w.replace(/'s?$/,'').toLowerCase())));if(NS.length)bad.push('P:'+[...new Set(NS)].join(','));
   if(bad.length)out.push([i,T[i]+' | '+bad.join(' | ')])};
-let k=g*144;const end=k+144,a0=+U.get('a')||0;k+=a0;const run=async()=>{while(k<Math.min(end,g*144+(+U.get('b')||144))){const i=k++;await one(i);await sl(140)}};await Promise.all([run(),run(),run()]);
+let k=g*144;const end=g*144+(+U.get('b')||144),a0=+U.get('a')||0;k+=a0;const run=async()=>{while(k<end){const i=k++;await one(i);await sl(140)}};await Promise.all([run(),run(),run()]);
 document.querySelector('#o').textContent=out.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join('\n')+'\nflagged '+out.length+', numbers '+one.n+', not found '+one.f+' DONE';document.title='done'</script>
