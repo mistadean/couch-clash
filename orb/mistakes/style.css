@@ -13,7 +13,7 @@ h1,h2,h3,p,ul{margin:0;padding:0;font-weight:inherit}ul{list-style:none}[hidden]
 .rb{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fbfbf8cc;border:1px solid #271a1226}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #shade{position:fixed;left:50%;top:50%;width:min(86vw,62vh);height:min(26vw,18vh);transform:translate(-50%,-40%);background:radial-gradient(closest-side,#2d201859,#2d201800);pointer-events:none;transition:opacity .4s}
-body.open #shade,body.near #shade{opacity:0}#top>div,#say{transition:opacity .3s}body.near #top>div,body.near:not(.time) #say{opacity:0}body.near:not(.time) #say{pointer-events:none}body.time #sub{display:none}body.near #time{background:#dfe6e2e6;border-radius:18px;padding:10px 14px 4px}body.near.time #say{background:#dfe6e2e6;border-radius:14px;margin:6px 0;padding:8px 12px}
+body.open #shade,body.near #shade{opacity:0}#top>div,#say{transition:opacity .3s}body.near #top>div,body.near:not(.time) #say{opacity:0}body.near:not(.time) #say{pointer-events:none}body.near #modes button:not([aria-pressed=true]){background:#fbfbf8f0}body.time #sub{display:none}body.near #time{background:#dfe6e2e6;border-radius:18px;padding:10px 14px 4px}body.near.time #say{background:#dfe6e2e6;border-radius:14px;margin:6px 0;padding:8px 12px}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .l{position:absolute;left:0;top:0;white-space:nowrap;background:var(--paper);border:1px solid #271a1240;padding:1px 9px 2px;font:18px/1.35 var(--head);box-shadow:0 1px 3px #271a1240;will-change:transform}
 .l i{font:600 11px/1 var(--body);margin-left:7px;color:#6d5937}
