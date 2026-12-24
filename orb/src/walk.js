@@ -12,12 +12,12 @@ async function hop(F,O){const out=[],jobs=[];for(let i=0;i<F.length;i+=50)for(le
 // try a few at a time, and keep the best of the first handful that work
 async function bestOf(L,f,want=3,wide=3){let i=0;const won=[],worth=P=>P.reduce((n,s)=>n+(s.v||0)+(s.r?1.5:0),0)/P.length,t0=Date.now();const run=async()=>{while(i<L.length&&won.length<want&&!(won.length&&Date.now()-t0>3e3)){const r=await f(L[i++]).catch(()=>null);if(r)won.push(r)}};await Promise.all(Array.from({length:wide},run));return won.sort((a,b)=>worth(b)-worth(a))[0]||null}
 export async function walk(A,B,T,by){const on=x=>by.get(x),gA=(on(A)||{}).g,gB=(on(B)||{}).g,luck=new Map(),nm=x=>(on(x)||{}).name||x.replace(/ \([^)]*\)$/,''),fun=x=>{if(!luck.has(x)){const t=on(x);luck.set(x,Math.random()*1.2-(HUB.test(x)?2.5:0)+(t?1.4+(t.g!==gA?.6:0)+(t.g!==gB?.4:0):0))}return luck.get(x)};
-  const say=(P,x)=>mention(P,nm(x),x,1)||(nm(x).length>4?mention(P,nm(x),x):null),stop=(x,m)=>({title:x,name:nm(x),i:(on(x)||{}).i,txt:m?m.t:'',r:m?m.r:null,v:m?m.v:0}),fine=x=>x!==A&&x!==B&&!DULL.test(x)&&nm(x).length>2;
+  const say=(P,x,sure)=>mention(P,nm(x),x,1)||(nm(x).length>4&&(sure||P.all.some(s=>s.links.includes(x)))?mention(P,nm(x),x):null),stop=(x,m)=>({title:x,name:nm(x),i:(on(x)||{}).i,txt:m?m.t:'',r:m?m.r:null,v:m?m.v:0}),fine=x=>x!==A&&x!==B&&!DULL.test(x)&&nm(x).length>2;
   // everything a page talks about, with the line that does it
   const talks=P=>{const M=new Map();for(const x of new Set(P.all.flatMap(s=>s.links)))if(fine(x)&&!M.has(x)){const m=say(P,x);if(m)M.set(x,m)}return M};
   const[PA,PB,IB,SB]=await Promise.all([page(A),page(B).catch(()=>null),into(B).catch(()=>new Set()),says(nm(B)).catch(()=>new Set())]);if(!PA)return null;
   const LB=new Set(PB?PB.all.flatMap(s=>s.links):[]),toB=x=>IB.has(x)||SB.has(x),near=talks(PA),val=(x,m)=>fun(x)+(m?m.v*.35+(m.r?.8:0):0),goes=x=>(LB.has(x)?1.2:0)+(SB.has(x)?1:0)+(IB.has(x)?.6:0);
-  const sayB=x=>page(x).then(P=>P&&say(P,B));let p=null;
+  const sayB=x=>page(x).then(P=>P&&say(P,B,IB.has(x)));let p=null;
   // first, a spread of places the first page leads to
   const U=[...near].sort((a,b)=>val(b[0],b[1])-val(a[0],a[1])),used=new Set(),pick=[];for(const u of U){const g=(on(u[0])||{}).g??'x';if(used.has(g)&&pick.length<6&&U.length>12&&Math.random()<.6)continue;used.add(g);pick.push(u);if(pick.length>=7)break}
   const from=(await Promise.all(pick.map(async([u,m])=>{const P=await page(u).catch(()=>null);return P&&[u,m,talks(P)]}))).filter(Boolean);
