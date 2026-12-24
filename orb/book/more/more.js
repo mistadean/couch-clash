@@ -1,6 +1,9 @@
 const $=s=>document.querySelector(s),R=document.documentElement,B=document.body,strip=$('#strip'),sp=$('#spread'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 import*as W_ from'../../src/wiki.js';
 const F=(n,w)=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(n)+'?width='+w;
+/* the photo library sometimes says it's too busy. Hide the gap, and try again a few times */
+document.addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG'||!/width=/.test(m.src))return;const n=+(m.dataset.n||0)+1;m.dataset.n=n;m.style.visibility='hidden';if(n<6)setTimeout(()=>{if(m.isConnected)m.src=m.src.replace(/&t=\d+$/,'')+'&t='+n},[0,1500,4000,9000,18000,35000][n])},true);
+document.addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.style.visibility=''},true);
 /* ---------- the words and pictures. Each topic is just this much ---------- */
 const TOPICS={
 octopus:{t:'Octopus',orb:'Octopus',c:['#0d3440','#f3fbf8','#ffab86'],

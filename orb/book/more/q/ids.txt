@@ -107,7 +107,7 @@ Tabby's Star|0|88916952
 Tabby's Star|1|6120553
 Tabby's Star|2|133989807
 Time|0|148039814
-Time|1|29731215
+Time|1|119560940
 Time|2|1810797
 Spacetime|0|205161854
 Spacetime|1|91743547
@@ -1155,7 +1155,7 @@ Telephone|1|81886515
 Telephone|2|101987692
 Radio|0|35191512
 Radio|1|79448021
-Radio|2|118368236
+Radio|2|180570261
 Television|0|88874919
 Television|1|105246007
 Television|2|162553042
@@ -1609,7 +1609,7 @@ Bodyline|1|130450081
 Bodyline|2|24188199
 Playing card|0|156873424
 Playing card|1|51614015
-Playing card|2|123675601
+Playing card|2|140583547
 Chess|0|115291135
 Chess|1|137827363
 Chess|2|80779210
@@ -2417,6 +2417,7 @@ Circadian rhythm|2|146288442
 Sleep|0|155579158
 Sleep|1|203819901
 Sleep|2|2682760
+Snoring|0|100326254
 Snoring|1|50547643
 Snoring|2|149045710
 Freediving|0|51548911
@@ -2435,7 +2436,7 @@ Pregnancy|0|168577259
 Pregnancy|1|3437081
 Pregnancy|2|202990938
 Human embryonic development|0|178903928
-Human embryonic development|1|143571500
+Human embryonic development|1|489921
 Human embryonic development|2|97402511
 Twin|0|69754090
 Twin|1|17714596
@@ -2445,7 +2446,7 @@ Childbirth|1|151576471
 Childbirth|2|67376955
 Puberty|0|25312600
 Puberty|1|54163303
-Puberty|2|25186690
+Puberty|2|204657237
 Ageing|0|13192582
 Ageing|1|28162084
 Ageing|2|80379563
@@ -2574,7 +2575,7 @@ Hippocampus|1|28890066
 Hippocampus|2|196796121
 Childhood amnesia|0|71027795
 Childhood amnesia|1|18054953
-Childhood amnesia|2|39827780
+Childhood amnesia|2|23334231
 Dream|0|51523680
 Dream|1|185592743
 Dream|2|100150891
@@ -2966,7 +2967,7 @@ Sigmund Freud|0|35835775
 Sigmund Freud|1|104964898
 Sigmund Freud|2|42112224
 Carl Jung|0|163433110
-Carl Jung|1|115446447
+Carl Jung|1|295698
 Carl Jung|2|25371411
 Psychological stress|0|5219643
 Psychological stress|1|44371362
@@ -3042,7 +3043,7 @@ Principality of Sealand|1|150574861
 Principality of Sealand|2|152638702
 Secret ballot|0|113422221
 Secret ballot|1|10057167
-Secret ballot|2|71645322
+Secret ballot|2|150242400
 Newspaper|0|1880897
 Newspaper|1|5167277
 Newspaper|2|157938413
@@ -3214,7 +3215,7 @@ Numbers station|2|110493317
 Invisible ink|0|59992
 Invisible ink|1|76143814
 Invisible ink|2|15496501
-Area 51|0|22834902
+Area 51|0|30131081
 Area 51|1|15192277
 Area 51|2|770324
 Acoustic Kitty|0|180938904
@@ -3257,7 +3258,7 @@ Stonewall riots|0|112961145
 Stonewall riots|1|50304064
 Stonewall riots|2|1646886
 Disability rights movement|0|84618901
-Disability rights movement|1|167638430
+Disability rights movement|1|167638464
 Disability rights movement|2|17358526
 Language|0|195194719
 Language|1|2993932
@@ -3400,7 +3401,7 @@ Library|2|138943159
 Pedagogy of the Oppressed|0|74470253
 Pedagogy of the Oppressed|1|199098508
 Pedagogy of the Oppressed|2|132815563
-School of the Air|0|118368236
+School of the Air|0|169757
 School of the Air|1|4388201
 School of the Air|2|15028615
 Human evolution|0|17624101
@@ -3891,7 +3892,7 @@ Western Wall|1|8668023
 Western Wall|2|121410923
 Hagia Sophia|0|11863004
 Hagia Sophia|1|24932378
-Hagia Sophia|2|31948613
+Hagia Sophia|2|127730543
 Notre-Dame de Paris|0|45704541
 Notre-Dame de Paris|1|64963780
 Notre-Dame de Paris|2|45244385
@@ -4611,7 +4612,7 @@ Franz Kafka|1|2521547
 Franz Kafka|2|51708423
 Maya Angelou|0|47121841
 Maya Angelou|1|62991549
-Maya Angelou|2|126589063
+Maya Angelou|2|118600682
 Agatha Christie|0|196214379
 Agatha Christie|1|122425551
 Agatha Christie|2|127900705
@@ -4694,7 +4695,7 @@ Stand-up comedy|0|25226671
 Stand-up comedy|1|131455374
 Stand-up comedy|2|177496684
 Breakdancing|0|139606354
-Breakdancing|1|61088991
+Breakdancing|1|127835649
 Breakdancing|2|21375153
 Zero|0|110556702
 Zero|1|73315787
@@ -5060,7 +5061,7 @@ Albert Einstein|0|2738194
 Albert Einstein|1|116761562
 Albert Einstein|2|105194041
 Special relativity|0|65132055
-Special relativity|1|29731215
+Special relativity|1|119560940
 Special relativity|2|154220962
 General relativity|0|4163406
 General relativity|1|564265
