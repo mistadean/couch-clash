@@ -34,7 +34,9 @@ export async function run(tool,A){const Q=new URLSearchParams(location.search),B
     let ids=await es(q+st);await gap();while(!ids.length&&q.split(' ').length>2){q=q.split(' ').slice(0,-1).join(' ');ids=await es(q+st);await gap()}
     if(!ids.length){out.push('# '+a+': NOTHING');break}
     const x=new DOMParser().parseFromString(await fetch(E+'efetch.fcgi?db=pubmed&retmode=xml&id='+ids).then(r=>r.text()),'text/xml'),hit=[];await gap();
-    for(const r of x.querySelectorAll('PubmedArticle,PubmedBookArticle')){const p=pick([...r.querySelectorAll('AbstractText')].map(y=>y.textContent).join(' ').replace(/\s+/g,' '),R,+m).slice(0,420);if(p)hit.push('['+(r.querySelector('ArticleTitle')?.textContent||'').slice(0,60)+' '+(r.querySelector('PubDate Year,ContributionDate Year')?.textContent||'')+'] '+p);if(hit.length>1)break}
-    out.push('# '+q+': '+(hit.join(' || ')||'NO MATCH'));break}catch(e){if(n===2)out.push('# '+q+': '+e);await new Promise(r=>setTimeout(r,1500))}say.textContent=out.join('\n')}
+    // the best one is the one that has most of the search words in its title or in the sentence that matches
+    const W=q.toLowerCase().split(' ').map(w=>w.replace(/s$/,'').slice(0,7));
+    for(const r of x.querySelectorAll('PubmedArticle,PubmedBookArticle')){const T=r.querySelector('ArticleTitle')?.textContent||'',p=pick([...r.querySelectorAll('AbstractText')].map(y=>y.textContent).join(' ').replace(/\s+/g,' '),R,2),h=(T+' '+p).toLowerCase();if(p)hit.push([W.filter(w=>h.includes(w)).length/W.length,'['+T.slice(0,48)+' '+(r.querySelector('PubDate Year,ContributionDate Year')?.textContent||'')+'] '+p.slice(0,300)])}
+    hit.sort((a,b)=>b[0]-a[0]);out.push('# '+q+': '+(hit[0]?(hit[0][0]<.5?'(weak) ':'')+hit[0][1]:'NO MATCH'));break}catch(e){if(n===2)out.push('# '+q+': '+e);await new Promise(r=>setTimeout(r,1500))}say.textContent=out.join('\n')}
   say.textContent=out.join('\n')+' ; done'}
 }
