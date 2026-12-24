@@ -1,4 +1,4 @@
 <!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Fact picker check</title><body style="font:15px/1.4 sans-serif;max-width:900px"><pre id="o" style="white-space:pre-wrap"></pre><script type="module">
 // prints what the orb would pick out of each article:  facts.html?t=Octopus|Emu War
 import*as W from'../src/wiki.js';const o=document.querySelector('#o'),L=(new URLSearchParams(location.search).get('t')||'Octopus').split('|');
-for(const t of L){const a=await W.article(t).catch(()=>null);if(!a){o.append('## '+t+': NOT FOUND\n');continue}const f=await W.full(t),S=W.sentences(a.intro);o.append('## '+t+'\n'+W.striking(f,a.title,a.intro,4).map(s=>' - '+s).join('\n')+'\n')}o.append('DONE');document.title='done'</script>
+for(const t of L){const a=await W.article(t).catch(()=>null);if(!a){o.append('## '+t+': NOT FOUND\n');continue}const f=await W.full(t),S=W.sentences(a.intro);o.append('## '+t+'\n'+W.striking(f,a.title,a.intro,3).map(s=>' - '+s).join('\n')+'\n')}o.append('DONE');document.title='done'</script>

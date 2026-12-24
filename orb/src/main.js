@@ -161,7 +161,7 @@ async function openTopic(t,push=true){
   gallery(gal,await media,a,t,my);if(my!==job)return;
   const cur=i!==undefined?threadOf(i):[];const box=el('<div></div>');more.append(box);
   const[full,sim,lk,all]=await Promise.all([W.full(t.title).catch(()=>''),W.similar(t.title,14).catch(()=>[]),W.links(t.title).catch(()=>[]),W.allLinks(t.title).catch(()=>[])]);if(my!==job)return;
-  const strike=W.striking(full,a.title,first+' '+rest,4);
+  const strike=W.striking(full,a.title,first+' '+rest,3);
   // threads: other tiles on the orb that this page mentions, with the sentence that explains why
   const sen=W.sentences(full),A=new Set(all),th=[],hit=new Set(cur.map(c=>c.to));for(const c of cur)th.push({to:c.to,why:c.why,own:1});
   const cand=T.filter(q=>q.i!==i&&!hit.has(q.i)&&q.g!==g&&A.has(q.title)&&q.name.length>3);const sc=[];for(const q of cand){const n=q.name.toLowerCase().replace(/^(the|a) /,''),re=new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(s|es)?\\b','i');const s=sen.find(x=>re.test(x)&&!W.TOUCHY.test(x)&&x.length<240&&x.length>45&&!/^(He|She|They|It|This|These|His|Her|Their|Its)\b/.test(x))||sen.find(x=>re.test(x)&&!W.TOUCHY.test(x)&&x.length<250);if(s)sc.push({to:q.i,why:s,v:(q.name.length>5?1:0)+Math.random()+(/\b(because|named|inspired|first|led to|used|caused|origin|believed)\b/i.test(s)?1.2:0)})}
