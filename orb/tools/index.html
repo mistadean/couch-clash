@@ -6,6 +6,15 @@ const sleep=t=>new Promise(r=>setTimeout(r,t));
 async function api(p,n=0){try{const r=await fetch(A+new URLSearchParams(p));if(!r.ok)throw r.status;return await r.json()}catch(e){if(n>5)throw e;await sleep(900*(n+1));return api(p,n+1)}}
 async function pool(L,k,f){let i=0;await Promise.all(Array(k).fill(0).map(async()=>{while(i<L.length){const j=i++;await f(L[j],j)}}))}
 (async()=>{
+ if(Q.has('probe')){const O=document.getElementById('o'),out=[];const d=new Date(),y=d.getUTCFullYear(),m=String(d.getUTCMonth()+1).padStart(2,0),dd=String(d.getUTCDate()).padStart(2,0);
+  const t=async(n,u,f)=>{try{const r=await fetch(u);const x=r.ok?f(await r.json()):'';out.push(n+' '+r.status+' '+x)}catch(e){out.push(n+' ERR '+e)}};const J=(o,n)=>JSON.stringify(o).slice(0,n||700);
+  await t('feed',`https://en.wikipedia.org/api/rest_v1/feed/featured/${y}/${m}/${dd}`,j=>Object.keys(j)+' NEWS '+J(j.news&&j.news[0],900)+' n='+(j.news||[]).length+' OTD '+J(j.onthisday&&j.onthisday[0],300)+' IMG '+J(j.image,300));
+  await t('feed2',`https://api.wikimedia.org/feed/v1/wikipedia/en/featured/${y}/${m}/${dd}`,j=>Object.keys(j)+' n='+(j.news||[]).length);
+  await t('medialist','https://en.wikipedia.org/api/rest_v1/page/media-list/Octopus',j=>j.items.length+' '+J(j.items[0],500)+' VID '+J(j.items.filter(i=>i.type=='video').slice(0,1),600));
+  await t('more',A+'action=query&generator=search&gsrsearch='+encodeURIComponent('morelike:Octopus')+'&gsrlimit=6&prop=pageimages|description&piprop=thumbnail&pithumbsize=330',j=>J(j.query.pages.map(p=>[p.index,p.title,p.description,!!p.thumbnail])));
+  await t('itn',A+'action=parse&page=Template:In_the_news&prop=text',j=>J(j.parse.text,500));
+  await t('video',A+'action=query&titles=Hummingbird&generator=images&gimlimit=50&prop=videoinfo&viprop=url|mime|derivatives&viurlwidth=500',j=>J(j.query.pages.filter(p=>/video/.test((p.videoinfo||[{}])[0].mime||'')).slice(0,1),1800));
+  O.textContent=out.join('\n')+'\nPROBED';document.title='done';return}
  const T=await(await fetch('titles.json')).json(),R={},O=document.getElementById('o'),ch=[];for(let i=0;i<T.length;i+=50)ch.push(T.slice(i,i+50));
  let over={};try{over=await(await fetch('over.json',{cache:'no-store'})).json()}catch(e){}
  if(Q.has('clips')){
