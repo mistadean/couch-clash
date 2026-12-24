@@ -100,5 +100,11 @@
 "greek-myths":["Zeus","Medusa","Minotaur","Icarus","Heracles","Odyssey","Achilles","Pandora's box","Hades","Athena","Prometheus","Sisyphus"],
 "myths-from-everywhere":["Thor","Ragnarök","Anansi","Rainbow Serpent","Quetzalcoatl","Monkey King","Māui (mythology)","Epic of Gilgamesh","Baba Yaga","Ganesha","Anubis","King Arthur"],
 "monsters":["Dragon","Vampire","Werewolf","Kraken","Bigfoot","Loch Ness Monster","Bunyip","Yeti","Drop bear","Mermaid","Zombie","Golem"],
-"big-questions":["Philosophy","Meaning of life","Trolley problem","Ship of Theseus","Free will","Allegory of the cave","Cogito, ergo sum","Simulation hypothesis","Ethics","Good and evil","Original position","Problem of evil"]
+"big-questions":["Philosophy","Meaning of life","Trolley problem","Ship of Theseus","Free will","Allegory of the cave","Cogito, ergo sum","Simulation hypothesis","Ethics","Good and evil","Original position","Problem of evil"],
+"thinkers":["Socrates","Plato","Aristotle","Immanuel Kant","Friedrich Nietzsche","Simone de Beauvoir","Laozi","Confucius","Avicenna","Hannah Arendt","Diogenes","Hypatia"],
+"ways-to-live":["Stoicism","Existentialism","Utilitarianism","Epicureanism","Nihilism","Simple living","Ikigai","Wabi-sabi","Ubuntu philosophy","Hygge","Absurdism","Yin and yang"],
+"festivals-and-rituals":["Diwali","Christmas","Ramadan","Holi","Day of the Dead","Lunar New Year","Halloween","Brazilian Carnival","Hajj","Easter","Firewalking","Burning Man"],
+"death-and-after":["Afterlife","Reincarnation","Heaven","Hell","Ghost","Taj Mahal","Catacombs of Paris","Sky burial","Near-death experience","Underworld","Valhalla","Famadihana"],
+"magic-and-superstition":["Witchcraft","Salem witch trials","Alchemy","Astrology","Tarot","Friday the 13th","Evil eye","Haitian Vodou","Ouija","Nostradamus","Philosopher's stone","Feng shui"],
+"hoaxes-and-odd-beliefs":["Flat Earth","Moon landing conspiracy theories","Cottingley Fairies","Piltdown Man","Crop circle","Roswell incident","Cardiff Giant","Urban legend","Homeopathy","Phantom time conspiracy theory","Great Moon Hoax","Pseudoscience"]
 }
