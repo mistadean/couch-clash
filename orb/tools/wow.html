@@ -1,0 +1,5 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Checking</title><body style="font:14px/1.4 sans-serif;max-width:900px"><p id="n">0</p><pre id="o" style="white-space:pre-wrap"></pre><script type="module">
+// checks each hand-written "what?" line against the Wikipedia article it's about: every pattern (split by &&) must be in the text
+const W=await import('../src/wiki.js?'+Date.now()),L=await(await fetch('wow.json?'+Date.now())).json(),o=document.querySelector('#o');let n=0,bad=[];
+const one=async([t,f,r,k])=>{let x='';try{x=await W.full(t)}catch(e){}if(!x){bad.push('NOPAGE '+k)}else{const m=r.split('&&').filter(q=>!new RegExp(q,'i').test(x));if(m.length)bad.push(k+' :: '+m.join(' && ')+'  ['+x.length+']')}n++;document.querySelector('#n').textContent=n+' of '+L.length};
+await Promise.all(L.map(one));o.textContent=bad.length+' not found\n'+bad.join('\n')+'\nDONE';document.title='done'</script>
