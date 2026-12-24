@@ -1,0 +1,155 @@
+# The Universe | #5b6be8 | Stars, black holes, and time itself
+## Stars | The iron in your blood was forged inside stars that died before the Sun was born.
+Sun; Supernova@1054; Neutron star@1967; Pulsar@1967; Magnetar@1979; Red giant@1905; White dwarf@1910; Brown dwarf@1995; Binary star@1802; Betelgeuse; Constellation; Nebula@1610
+## Black holes and the dark | About 95% of the universe is stuff we can't see and don't understand.
+Black hole@1916!lens; Event horizon@1958; Supermassive black hole@1974; Sagittarius A*@1974; Hawking radiation@1974; Wormhole@1935; Dark matter@1933; Dark energy@1998; Gravitational wave@2015; Gravitational lens@1979; Quasar@1963; White hole@1964
+## Planets | A day on Venus is longer than its year.
+Mercury=Mercury (planet); Venus; Mars; Jupiter; Saturn; Uranus@1781; Neptune@1846; Pluto@1930; Ceres=Ceres (dwarf planet)@1801; Exoplanet@1992; Rogue planet@2000; Rings of Saturn@1655
+## Moons, comets and rocks | Jupiter's moon Europa probably hides more water than all of Earth's oceans.
+Moon; Europa=Europa (moon)@1610; Titan=Titan (moon)@1655; Enceladus@1789; Io=Io (moon)@1610; Asteroid belt@1801; Comet; Halley's Comet@-240; Meteorite; Kuiper belt@1992; Oort cloud@1950; ʻOumuamua=1I/ʻOumuamua@2017
+## Galaxies | The Milky Way and Andromeda are heading towards each other at about 110 kilometres a second.
+Milky Way; Andromeda Galaxy@964; Galaxy filament@1989; Great Attractor@1986; Local Group@1936; Laniakea Supercluster@2014; Boötes Void@1981; Spiral galaxy@1845; Magellanic Clouds; Hubble Deep Field@1995; Pillars of Creation@1995; Observable universe@1929
+## How it all began | Some of the static on an old TV was leftover light from the Big Bang.
+Big Bang@1931; Cosmic microwave background@1965; Cosmic inflation@1980; Expansion of the universe@1929; Redshift@1912; Antimatter@1932; Age of the universe@1929; Georges Lemaître@1927; Multiverse@1957; Fine-tuned universe@1961; Nucleosynthesis@1946; Hydrogen@1766
+## How it all ends | In about five billion years the Sun will swell up into a red giant.
+Heat death of the universe@1852; Big Crunch@1922; Big Rip@2003; False vacuum@1980; Future of Earth; Andromeda–Milky Way collision@2012; Black dwarf@1960; Proton decay@1967; Gamma-ray burst@1967; Boltzmann brain@2004; Solar flare@1859; 99942 Apophis@2004
+## People in space | Footprints on the Moon could last for millions of years, because there's no wind to blow them away.
+Sputnik 1@1957; Yuri Gagarin@1961; Apollo 11@1969!m:lm; Saturn V@1967!m:satv; International Space Station@1998!m:issb; Space Shuttle@1981!m:shuttle; Spacewalk=Extravehicular activity@1965; Laika@1957; Valentina Tereshkova@1963; Rocket@1232; Space suit@1961; Overview effect@1987
+## Robots in space | Voyager 1 left Earth in 1977 and is now the most distant thing humans have ever made.
+Voyager 1@1977!m:voyager; Voyager Golden Record@1977; Curiosity rover=Curiosity (rover)@2012; Perseverance=Perseverance (rover)@2021!m:persev; Ingenuity=Ingenuity (helicopter)@2021!m:ingen; Cassini–Huygens@2004!m:cassini; New Horizons@2006; Rosetta=Rosetta (spacecraft)@2014; Parker Solar Probe@2018; Hayabusa2@2014; Pioneer plaque@1972; Juno=Juno (spacecraft)@2011
+## Watching the sky | Look at the Andromeda galaxy and you're seeing light that left 2.5 million years ago.
+Telescope@1608; Hubble Space Telescope@1990!m:hubble; James Webb Space Telescope@2021!m:webb; Radio telescope@1937; Arecibo Telescope@1963; Event Horizon Telescope@2019; LIGO@2002; Galileo Galilei@1610; Henrietta Swan Leavitt@1912; Astrolabe@-150; Solar eclipse; Pale Blue Dot@1990
+## Are we alone? | In 1977 a telescope in Ohio picked up a 72-second signal nobody has ever fully explained.
+Drake equation@1961; Fermi paradox@1950; SETI=Search for extraterrestrial intelligence@1960; Wow! signal@1977; Extraterrestrial life; Habitable zone@1959; Panspermia@1903; Astrobiology@1953; Great Filter@1996; Dyson sphere@1960; Kardashev scale@1964; Tabby's Star@2015
+## Time | Clocks tick slightly faster at the top of a mountain than at sea level.
+Time; Spacetime@1908; Time dilation@1905; Time travel@1895; Leap year@-46; Atomic clock@1955; Time zone@1884; Leap second@1972; Planck units@1899; Arrow of time@1927; Twin paradox@1911; Calendar@-3000
+
+# Earth | #cf6a3c | Oceans, volcanoes, weather and rock
+## Inside the Earth | The deepest hole ever drilled goes down 12 km. That's less than 0.2% of the way to the centre.
+Earth's inner core@1936!peel; Earth's outer core@1926!peel; Earth's mantle@1909!peel; Earth's crust!peel; Plate tectonics@1967; Continental drift@1912; Earth's magnetic field@1600; Kola Superdeep Borehole@1989; Geothermal energy@1904; Magma; Geologic time scale@1841; Pangaea@1912
+## Volcanoes | Krakatoa's 1883 eruption was heard nearly 5,000 km away.
+Volcano; Mount Vesuvius; Krakatoa=1883 eruption of Krakatoa@1883; Mount Tambora@1815; Supervolcano; Yellowstone Caldera@1960; Mauna Loa; Lava; Pyroclastic flow; Hotspot=Hotspot (geology)@1963; Mount Erebus@1841; Ring of Fire
+## Quakes and giant waves | In 1958 a landslide in Alaska threw water 524 metres up the opposite hillside.
+Earthquake; Tsunami; Richter scale@1935; San Andreas Fault@1895; Boxing Day tsunami=2004 Indian Ocean earthquake and tsunami@2004; Seismometer@132; Megatsunami@1958; Lisbon earthquake=1755 Lisbon earthquake@1755; Soil liquefaction; Rogue wave@1995; Landslide; Moonquake@1969
+## Oceans | More people have been to space than to the deepest point in the ocean.
+Ocean; Mariana Trench@1875; Challenger Deep@1875; Gulf Stream@1513; Tide; Hydrothermal vent@1977; Mid-ocean ridge@1953; Great Pacific Garbage Patch@1997; Brine pool; Thermohaline circulation; Whirlpool; Milky seas effect
+## Wild weather | A bolt of lightning is about five times hotter than the surface of the Sun.
+Tornado; Lightning; Tropical cyclone; Cloud; Ball lightning; Red sprite=Sprite (lightning)@1989; Snowflake; Hail; Waterspout; Weather forecasting@1861; Jet stream@1926; El Niño=El Niño–Southern Oscillation@1892
+## Ice and cold | There's a lake under nearly 4 km of Antarctic ice that's been sealed off for millions of years.
+Antarctica@1820; Glacier; Iceberg; Ice age@1837; Ice core@1966; Lake Vostok@1996; Permafrost; Snowball Earth@1992; Blood Falls@1911; Avalanche; Northwest Passage@1906; Sea ice
+## Deserts | The largest desert on Earth is Antarctica.
+Sahara; Atacama Desert; Death Valley; Sand dune=Dune; Mirage; Oasis; Sailing stones@1915; Dust Bowl@1934; Salar de Uyuni; Desertification; Namib; Fulgurite
+## Rocks and gems | The oldest bit of Earth ever found is a speck of zircon from Western Australia, 4.4 billion years old.
+Diamond; Obsidian; Amber!m:amber; Opal; Pearl; Quartz; Geode; Cave of the Crystals@2000; Emerald; Petrified wood; Zircon; Pumice
+## Strange places | A gas crater in Turkmenistan burned non-stop for decades.
+Giant's Causeway; Darvaza gas crater@1971; Socotra; Danakil Depression; Lake Natron; Richat Structure; Grand Prismatic Spring@1839; Fingal's Cave; Uluru; Spotted Lake; Movile Cave@1986; Pamukkale
+## Rivers and lakes | Lake Baikal holds about a fifth of all the unfrozen fresh water on Earth's surface.
+Amazon River; Nile; Lake Baikal; Dead Sea; Angel Falls@1933; Victoria Falls; Water cycle@1674; Groundwater; Okavango Delta; Caspian Sea; Aral Sea; Great Artesian Basin@1878
+## Air and sky | Every rainbow is really a full circle. The ground just gets in the way.
+Atmosphere of Earth; Ozone layer@1913; Aurora; Rainbow; Greenhouse effect@1896; Stratosphere@1902; Kármán line@1957; Van Allen radiation belt@1958; Green flash; Sun dog; Why the sky is blue=Diffuse sky radiation@1871; Great Oxidation Event
+## Looking after it | A vault inside an Arctic mountain keeps over a million seed samples, just in case.
+Climate change@1896; Deforestation; Chernobyl exclusion zone@1986; Renewable energy; Svalbard Global Seed Vault@2008; Ozone depletion@1985; Plastic pollution@1972; Great Green Wall=Great Green Wall (Africa)@2007; Carbon cycle@1789; Keeling Curve@1958; Rewilding=Rewilding (conservation biology)@1990; Coral bleaching@1984
+
+# Life | #4aa04e | Animals, plants, germs and how they got here
+## Where life came from | Every living thing you've ever met shares one ancestor, from around four billion years ago.
+Evolution@1859; Natural selection@1858; Charles Darwin@1859; LUCA=Last universal common ancestor@1998; Abiogenesis; Cambrian explosion@1909; Tiktaalik@2004; Convergent evolution; Miller–Urey experiment@1952; Mitochondrion@1890; Symbiogenesis@1905; Darwin's finches@1835
+## Lost beasts | Tyrannosaurus lived closer in time to you than to Stegosaurus.
+Dinosaur@1842; Tyrannosaurus@1905; Quetzalcoatlus@1975; Triceratops@1889; Megalodon@1843; Woolly mammoth; Archaeopteryx@1861; Titanoboa@2009; Diprotodon@1838; Trilobite; Dinosaur extinction=Cretaceous–Paleogene extinction event@1980; Thylacine
+## Ocean creatures | An octopus has three hearts, blue blood, and most of its neurons in its arms.
+Octopus; Blue whale; Giant squid; Great white shark; Coral; Immortal jellyfish=Turritopsis dohrnii@1883; Anglerfish; Mantis shrimp; Seahorse; Coelacanth@1938; Cuttlefish; Siphonophore=Siphonophorae
+## Mammals | The platypus glows blue-green under ultraviolet light.
+Elephant; Platypus; Naked mole-rat@1842; Bat; Dolphin; Sloth; Wolf; Wombat; Pangolin; Orca; Bonobo@1928; Kangaroo
+## Birds | A lyrebird can copy camera shutters, car alarms and chainsaws.
+Crow; Emperor penguin@1844; Hummingbird; Wandering albatross; Owl; Lyrebird; Peregrine falcon; Flamingo; Kākāpō; Kingfisher; Bird migration; Murmuration=Flocking!flock
+## Reptiles and frogs | An axolotl can regrow its legs, its tail, and parts of its heart and brain.
+Komodo dragon@1910; Saltwater crocodile; Chameleon; Axolotl; Poison dart frog; King cobra; Sea turtle; Gecko; Tuatara; Cane toad; Inland taipan@1879; Thorny devil
+## Insects and crawlies | Tardigrades have survived being exposed to open space.
+Ant; Honey bee; Monarch butterfly; Dragonfly; Tardigrade@1773; Spider silk; Praying mantis=Mantis; Periodical cicadas; Bombardier beetle; Leafcutter ant; Mosquito; Peacock spider=Maratus@1874
+## Plants | There's a single tree in Utah that looks like an entire forest.
+Photosynthesis@1779; Venus flytrap@1760; Giant sequoia=Sequoiadendron giganteum; Pando=Pando (tree)@1976; Corpse flower=Rafflesia arnoldii@1818; Bamboo; Cactus; Seed; Wollemi pine=Wollemia@1994; Tree rings=Dendrochronology@1904; Mimosa pudica; Prometheus, the felled tree=Prometheus (tree)@1964
+## Fungi and tiny things | One of the biggest living things on Earth is a fungus under a forest in Oregon.
+Mushroom; Mycelium; Humongous fungus=Armillaria ostoyae@1998; Zombie-ant fungus=Ophiocordyceps unilateralis@1859; Slime mold; Lichen; Diatom@1703; Bacteria@1676; Archaea@1977; Virus@1892; Bacteriophage@1915; Bioluminescence
+## Genes | Stretched out, the DNA in just one of your cells would be about two metres long.
+DNA@1869; Gene@1909; CRISPR gene editing@2012; Human Genome Project@2003; Chromosome@1888; Gregor Mendel@1866; Dolly the sheep=Dolly (sheep)@1996; Epigenetics@1942; Chimera=Chimera (genetics)@1907; RNA@1939; Protein folding@1961; Mutation@1901
+## How animals live | Some lizards can squirt blood from their eyes to scare off predators.
+Camouflage; Hibernation; Echolocation=Animal echolocation@1938; Symbiosis@1879; Tool use by animals=Tool use by non-humans; Animal communication; Parasitism; Magnetoreception@1965; Regeneration=Regeneration (biology)@1740; Mimicry@1862; Eusociality@1966; Venom
+## Ecosystems | Bringing sea otters back can bring back whole kelp forests.
+Amazon rainforest; Great Barrier Reef; Food web@1927; Keystone species@1969; Extinction@1796; Invasive species; Rabbits in Australia@1859; Dodo@1598; Passenger pigeon; Mangrove; Savanna; Kelp forest
+
+# The Body | #e4585a | Organs, senses, sickness and cures
+## Heart and blood | Your heart beats about 100,000 times a day.
+Heart!heart; Blood; Circulatory system@1628!body; Blood type@1901; Red blood cell@1658; Pacemaker=Artificial cardiac pacemaker@1958; Heart transplantation@1967; Artery; Blood pressure@1733; Blood transfusion@1818; Hemoglobin@1840; William Harvey@1628
+## Brain and nerves | Your brain is about 2% of your weight but burns around 20% of your energy.
+Human brain!body; Neuron@1888; Synapse@1897; Cerebral cortex; Phineas Gage@1848; Action potential@1939; Vagus nerve; Reflex; Spinal cord; Neuroplasticity@1948; Split-brain@1961; Stroke
+## Bones and muscles | Babies have more bones than adults. They fuse together as you grow.
+Human skeleton!body; Bone; Skull; Skeletal muscle; Achilles tendon; Human tooth; Stapes@1546; Joint; Femur; Cartilage; X-ray@1895; Vertebral column
+## Senses | There's a hole in your vision right now, and your brain is colouring it in.
+Human eye; Blind spot=Blind spot (vision)@1660!blind; Ear; Taste; Sense of smell; Touch=Somatosensory system; Proprioception@1906; Color blindness@1798; Pain; Tinnitus; Phantom limb@1551; Itch
+## Skin, hair and hands | Identical twins have different fingerprints.
+Human skin!body; Fingerprint@1880; Hair; Goose bumps; Freckle; Perspiration; Albinism in humans; Melanin; Sunburn; Wound healing; Hand; Nail=Nail (anatomy)
+## Guts | Your body holds roughly as many bacteria as human cells.
+Stomach!body; Human digestive system!body; Human microbiome@2001; Appendix=Appendix (anatomy); Liver!body; Small intestine; Saliva; Kidney!body; Vitamin@1912; Enzyme@1833; Alexis St. Martin@1822; Flatulence
+## Breath and sleep | You spend about a third of your life asleep, and nobody's completely sure why.
+Lung!body; Breathing; Hiccup; Yawn; Sneeze; Circadian rhythm@1729; Sleep; Snoring; Freediving; Altitude sickness; Human voice; Sleep apnea@1965
+## Birth, growth and age | The oldest person on record lived to 122. She was born before the Eiffel Tower went up.
+Pregnancy; Human embryonic development; Twin; Childbirth; Puberty; Ageing; Menopause; Supercentenarian; Jeanne Calment@1997; Blue zone@2004; IVF=In vitro fertilisation@1978; Stem cell@1961
+## Germs and defences | Smallpox is the first, and so far only, human disease we've ever wiped out.
+Immune system; Vaccine@1796; Antibody@1890; Smallpox; Black Death@1347; Spanish flu@1918; Germ theory of disease@1861; HIV/AIDS@1981; COVID-19 pandemic@2019; Allergy@1906; Antimicrobial resistance@1940; Quarantine@1377
+## When things go wrong | In 1518, people in Strasbourg started dancing and couldn't stop for weeks.
+Cancer; Diabetes; Alzheimer's disease@1906; HeLa@1951; Malaria; Scurvy; Prion@1982; Kuru=Kuru (disease)@1957; Dancing plague of 1518@1518; Rabies; Stone man syndrome=Fibrodysplasia ossificans progressiva; Leprosy
+## Fixing people | Before anaesthetic, the best surgeons were often the fastest ones.
+Surgery; Anesthesia@1846; Penicillin@1928; Antiseptic@1867; MRI=Magnetic resonance imaging@1977; Organ transplantation@1954; Prosthesis; Stethoscope@1816; Cochlear implant@1978; Florence Nightingale@1854; Trepanning; CPR=Cardiopulmonary resuscitation@1960
+## What a body can do | The fastest marathon runners hold about 21 km an hour for two hours straight.
+Marathon@1896; Adrenaline@1901; Hypothermia; Fight-or-flight response@1915; Human height; G-force; Free solo climbing; Death zone@1953; Ultramarathon; Bajau sea nomads=Sama-Bajau; Handedness; Reaction time=Mental chronometry@1868
+
+# The Mind | #ab63cf | Memory, dreams, emotions and learning
+## Memory | Every time you remember something you rebuild it, and it can change.
+Memory; Super memory=Hyperthymesia@2006; Memory palace=Method of loci@-477; Henry Molaison@1953; False memory@1974; Déjà vu@1876; Amnesia; Flashbulb memory@1977; Forgetting curve@1885; Eidetic memory; Hippocampus@1564; Childhood amnesia@1893
+## Sleep and dreams | While you dream, your brain switches off most of your muscles so you don't act it out.
+Dream; REM sleep=Rapid eye movement sleep@1953; Lucid dream@1913; Sleep paralysis; Sleepwalking; Nightmare; Insomnia; Narcolepsy@1880; Hypnagogia; Randy Gardner sleep deprivation experiment@1964; Fatal insomnia@1986; The Interpretation of Dreams@1899
+## Emotions | Nostalgia was once a medical diagnosis, for homesick soldiers.
+Emotion; Fear; Love; Laughter; Grief; Happiness; Disgust; Anger; Empathy; Nostalgia@1688; Schadenfreude; Crying
+## Tricks of the eye | Your brain sees faces in power points, clouds and burnt toast. It's called pareidolia.
+Optical illusion; Checker shadow illusion@1995!checker; McGurk effect@1976; Pareidolia@1866; Synesthesia@1812; Rubber hand illusion=Body transfer illusion@1998; Müller-Lyer illusion@1889; Face blindness=Prosopagnosia@1947; The dress@2015; Stroop effect@1935; Inattentional blindness@1992; Ames room@1946
+## Thinking and bias | People who are bad at something are often bad at noticing it.
+Cognitive bias@1972; Confirmation bias@1960; Dunning–Kruger effect@1999; Placebo@1772; Availability heuristic@1973; Sunk cost; Anchoring effect@1974; Thinking, Fast and Slow@2011; Intuition; Hindsight bias@1975; Survivorship bias@1943; Gut feeling
+## Learning | You remember more by testing yourself than by re-reading.
+Learning; IQ=Intelligence quotient@1912; Theory of multiple intelligences@1983; Flow=Flow (psychology)@1975; Growth mindset=Mindset@2006; Operant conditioning@1937; Classical conditioning@1897; Zone of proximal development@1934; Savant syndrome@1887; Curiosity; Spaced repetition@1932; Autodidacticism
+## Different minds | Some people have no mind's eye at all, and many only find out as adults.
+Neurodiversity@1998; Autism@1943; ADHD=Attention deficit hyperactivity disorder@1902; Dyslexia@1877; Tourette syndrome@1885; Dyscalculia@1974; Dyspraxia=Developmental coordination disorder; Temple Grandin@1986; Aphantasia@2015; Hyperfocus; Intellectual giftedness; Misophonia@2001
+## Personality and self | Babies usually don't recognise themselves in a mirror until they're about 18 months old.
+Personality; Big Five personality traits@1981; Extraversion and introversion@1921; Consciousness; Self-awareness; Mirror test@1970; Impostor syndrome@1978; Narcissism@1898; Attachment theory@1958; Rorschach test@1921; Habit; Procrastination
+## Famous experiments | Half the people in one study didn't notice a gorilla walk through the scene.
+Milgram experiment@1961; Stanford prison experiment@1971; Little Albert experiment@1920; Stanford marshmallow experiment@1970; Asch conformity experiments@1951; Bobo doll experiment@1961; Harry Harlow@1958; Realistic conflict theory@1954; Rosenhan experiment@1973; Clever Hans@1904; Hawthorne effect@1927; Bystander effect@1968
+## When minds struggle | About one in eight people worldwide lives with a mental health condition.
+Major depressive disorder; Anxiety disorder; PTSD=Post-traumatic stress disorder@1980; Schizophrenia@1908; Bipolar disorder@1854; OCD=Obsessive–compulsive disorder; Phobia; Psychotherapy@1853; Cognitive behavioral therapy@1964; Sigmund Freud@1899; Carl Jung@1912; Psychological stress@1936
+## Minds talking | In the 1980s, deaf children in Nicaragua invented a whole new language together.
+Language acquisition; Nicaraguan Sign Language@1980; Inner speech=Intrapersonal communication; Lie detector=Polygraph@1921; Stuttering; Aphasia@1861; Baby talk; Nonverbal communication; Microexpression@1966; Swearing=Profanity; Gossip; Persuasion
+## Play and imagination | The song stuck in your head is called an earworm, from the German Ohrwurm.
+Creativity; Imagination; Play=Play (activity); Humour; Boredom; Daydream; Earworm@1979; Hypnosis@1841; Meditation; Serendipity@1754; Divergent thinking@1956; Paracosm@1976
+
+# Society | #dba628 | Money, power, law, war and how we live together
+## Money | On the island of Yap, money can be a stone disc bigger than a person.
+Money; Coin@-600; Banknote@960; Inflation; Hyperinflation in Zimbabwe@2008; Bitcoin@2009; Tulip mania@1637; Wall Street crash=Wall Street crash of 1929@1929; Stock exchange@1602; Rai stones; Lloyd's of London@1688; Double-entry bookkeeping@1494
+## Power | The secret ballot is still called the Australian ballot in some places.
+Democracy@-508; Monarchy; Dictator; Magna Carta@1215; Constitution; Anarchism@1840; Communism@1848; Capitalism; United Nations@1945; European Union@1993; Principality of Sealand@1967; Secret ballot@1856
+## War | In 1932 Australia sent soldiers with machine guns against emus. The emus won.
+World War I@1914; World War II@1939; Cold War@1947; Cuban Missile Crisis@1962; Emu War@1932; The Art of War@-500; Samurai@1185; Trench warfare@1914; D-Day=Normandy landings@1944; Gallipoli campaign@1915; Christmas truce@1914; Anglo-Zanzibar War@1896
+## Law and crime | In 1971 a man hijacked a plane, parachuted out with $200,000 and was never found.
+Law; Code of Hammurabi@-1750; Prison; Jury; Forensic science; DNA profiling@1984; Al Capone@1925; Ned Kelly@1880; D. B. Cooper@1971; Jack the Ripper@1888; Isabella Stewart Gardner Museum theft@1990; Piracy
+## Spies | The Nazis gave an Iron Cross to a double agent who was working for Britain the whole time.
+Espionage; Mata Hari@1917; Cambridge Five@1951; Central Intelligence Agency@1947; KGB@1954; Agent Garbo=Joan Pujol García@1944; Operation Mincemeat@1943; Numbers station@1945; Invisible ink; Area 51@1955; Acoustic Kitty@1966; Whistleblowing
+## Rights | New Zealand was the first self-governing country to give women the vote, in 1893.
+Human rights; Universal Declaration of Human Rights@1948; Women's suffrage@1893; Martin Luther King Jr.@1963; Nelson Mandela@1994; Abolitionism@1787; Mahatma Gandhi@1930; Rosa Parks@1955; Mabo case=Mabo v Queensland (No 2)@1992; 1967 Australian referendum=1967 Australian referendum (Aboriginals)@1967; Stonewall riots@1969; Disability rights movement@1977
+## Language | About 7,000 languages are spoken today, and around four in ten are in danger.
+Language; Alphabet@-1800; Indo-European languages@1786; Auslan; Esperanto@1887; Emoji@1999; Pirahã language; Whistled language=Silbo Gomero; Endangered language; Etymology; Chinese characters@-1200; English language@450
+## Cities | Kowloon Walled City squeezed tens of thousands of people into 2.6 hectares.
+City@-4000; Tokyo; Istanbul; Venice; New York City@1624; Kowloon Walled City; Sydney@1788; Skyscraper@1885; Centralia, Pennsylvania@1962; Dubai; London sewer system@1859; Ghost town
+## Work and trade | In 1667 the Dutch gave up Manhattan and kept a tiny nutmeg island instead.
+Trade; Silk Road@-130; Spice trade; Industrial Revolution@1760; Trade union; Globalization; Shipping container=Containerization@1956; Child labour; Eight-hour day@1856; Assembly line@1913; Universal basic income; Dutch East India Company@1602
+## Education | The School of the Air teaches kids spread over an area bigger than most countries.
+School; University@1088; Literacy; Montessori education@1907; Kindergarten@1837; Blackboard@1801; Inclusive education=Inclusion (education)@1994; Imperial examination@605; Homework; Library; Pedagogy of the Oppressed@1968; School of the Air@1951
+## Media | In 1938 a radio play about a Martian invasion convinced some listeners it was real.
+Newspaper@1605; Journalism; Propaganda; Misinformation; Social media@1997; Advertising; War of the Worlds broadcast=The War of the Worlds (1938 radio drama)@1938; Wikipedia@2001; Photojournalism; Internet meme@1993; Censorship; Influencer
+## Living together | Robin Dunbar reckons we can only keep up about 150 real relationships.
+Family; Marriage; Friendship; Dunbar's number@1992; Etiquette; Taboo@1777; Potlatch; Tall poppy syndrome; Loneliness; Nomad; Rite of passage@1909; World population!hundred
