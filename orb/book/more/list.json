@@ -94,5 +94,11 @@
 "film-and-tv":["Film","Charlie Chaplin","Alfred Hitchcock","Star Wars","Studio Ghibli","Animation","Stop motion","A Trip to the Moon","The Simpsons","Bollywood","Wilhelm scream","Hedy Lamarr"],
 "stage-and-dance":["Theatre","Ballet","Kabuki","Dance","Puppetry","Circus","Hamlet","Harry Houdini","Tango","Haka","Stand-up comedy","Breakdancing"],
 "photos-and-design":["Photography","Camera obscura","View from the Window at Le Gras","Typography","Helvetica","Comic Sans","Bauhaus","Fashion","Graffiti","Manga","Color theory","Migrant Mother"],
-"stories-and-games":["Storytelling","Hero's journey","Superhero","Video game","Dungeons & Dragons","Satire","Science fiction","Comedy","Tragedy","Plot twist","Unreliable narrator","Cliffhanger"]
+"stories-and-games":["Storytelling","Hero's journey","Superhero","Video game","Dungeons & Dragons","Satire","Science fiction","Comedy","Tragedy","Plot twist","Unreliable narrator","Cliffhanger"],
+"religions":["Christianity","Islam","Hinduism","Buddhism","Judaism","Sikhism","Shinto","Taoism","Zoroastrianism","Jainism","Baháʼí Faith","Atheism"],
+"sacred-books-and-places":["Bible","Quran","Vedas","Dead Sea Scrolls","Mecca","Jerusalem","Western Wall","Hagia Sophia","Notre-Dame de Paris","Golden Temple","Vatican City","Lalibela"],
+"greek-myths":["Zeus","Medusa","Minotaur","Icarus","Heracles","Odyssey","Achilles","Pandora's box","Hades","Athena","Prometheus","Sisyphus"],
+"myths-from-everywhere":["Thor","Ragnarök","Anansi","Rainbow Serpent","Quetzalcoatl","Monkey King","Māui (mythology)","Epic of Gilgamesh","Baba Yaga","Ganesha","Anubis","King Arthur"],
+"monsters":["Dragon","Vampire","Werewolf","Kraken","Bigfoot","Loch Ness Monster","Bunyip","Yeti","Drop bear","Mermaid","Zombie","Golem"],
+"big-questions":["Philosophy","Meaning of life","Trolley problem","Ship of Theseus","Free will","Allegory of the cave","Cogito, ergo sum","Simulation hypothesis","Ethics","Good and evil","Original position","Problem of evil"]
 }
