@@ -88,7 +88,7 @@ const big=d=>`<div class="hero">${im(d.hero,1280)}</div><div class="veil"></div>
 const part=x=>x.t?`<section class="ttl"><h1>${x.t}</h1><p>${x.i}</p></section>`:x.pic?`<figure class="g${x.top?' top':''}${x.end?' end':''}"><div class="im">${im(x.pic,960)}</div>${x.h?`<figcaption><h2>${x.h}</h2><p>${x.x}</p></figcaption>`:''}</figure>`:`<section${x.low?' class="low"':''}><h2>${x.h}</h2><p>${x.x}</p></section>`;
 const later=s=>`<div class="cols${s.line?' short':''}">${s.cols.map(c=>`<div class="col">${c.map(part).join('')}</div>`).join('')}</div>${s.line?`<div class="line">${s.line.map(([d,x])=>`<div class="ev"><b>${d}</b>${x}</div>`).join('')}</div>`:''}`;
 const ARW=d=>`<svg viewBox="0 0 24 24"><path d="${d>0?'M9 5l7 7-7 7':'M15 5l-7 7 7 7'}"/></svg>`;
-function draw(n){pg=n;const d=TOPICS[cur],s=n?d.more[n-1]:null,c=s?s.c:d.c;sp.style.cssText=`--bg:${c[0]};--fg:${c[1]};--ac:${c[2]}`;sp.className=n?'later':(d.light?'light ':'')+(d.bleed?'bleed':'');
+function draw(n){pg=n;const d=TOPICS[cur],s=n?d.more[n-1]:null,c=s?s.c:d.c;sp.style.cssText=`--bg:${c[0]};--fg:${c[1]};--ac:${c[2]}`;sp.className=n?'later':(d.light&&!d.soft?'light ':'')+(d.bleed?'bleed':'');
  sp.innerHTML=(s?later(s):big(d))+`<div class="gutter"></div>${d.soft?'<button class="soft">Not fully checked yet</button>':''}${n+1<N()?`<button class="turn nx" aria-label="Turn the page">${ARW(1)}</button>`:''}${n?`<button class="turn pv" aria-label="Turn back a page">${ARW(-1)}</button>`:''}`;
  $('#pg').hidden=N()<2;$('#pg span').textContent=`${n+1} of ${N()}`;$('#pg .a').disabled=!n;$('#pg .b').disabled=n+1>=N();try{history.replaceState(null,'','#'+encodeURIComponent(cur)+(n?'/'+(n+1):''))}catch(e){}size()}
 /* ---------- turning the page ---------- */
