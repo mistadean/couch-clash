@@ -28,5 +28,11 @@
 "planets":["Mercury (planet)","Venus","Mars","Jupiter","Uranus","Neptune","Pluto","Ceres (dwarf planet)","Exoplanet","Rogue planet","Rings of Saturn"],
 "moons-comets-and-rocks":["Moon","Europa (moon)","Titan (moon)","Enceladus","Io (moon)","Asteroid belt","Comet","Halley's Comet","Meteorite","Kuiper belt","Oort cloud","1I/ʻOumuamua"],
 "galaxies":["Milky Way","Andromeda Galaxy","Galaxy filament","Great Attractor","Local Group","Laniakea Supercluster","Boötes Void","Spiral galaxy","Magellanic Clouds","Hubble Deep Field","Pillars of Creation","Observable universe"],
-"how-it-all-began":["Big Bang","Cosmic microwave background","Cosmic inflation","Expansion of the universe","Redshift","Antimatter","Age of the universe","Georges Lemaître","Multiverse","Fine-tuned universe","Nucleosynthesis","Hydrogen"]
+"how-it-all-began":["Big Bang","Cosmic microwave background","Cosmic inflation","Expansion of the universe","Redshift","Antimatter","Age of the universe","Georges Lemaître","Multiverse","Fine-tuned universe","Nucleosynthesis","Hydrogen"],
+"how-it-all-ends":["Heat death of the universe","Big Crunch","Big Rip","False vacuum","Future of Earth","Andromeda–Milky Way collision","Black dwarf","Proton decay","Gamma-ray burst","Boltzmann brain","Solar flare","99942 Apophis"],
+"people-in-space":["Sputnik 1","Yuri Gagarin","Apollo 11","Saturn V","International Space Station","Space Shuttle","Extravehicular activity","Laika","Valentina Tereshkova","Rocket","Space suit","Overview effect"],
+"robots-in-space":["Voyager 1","Voyager Golden Record","Curiosity (rover)","Perseverance (rover)","Ingenuity (helicopter)","Cassini–Huygens","New Horizons","Rosetta (spacecraft)","Parker Solar Probe","Hayabusa2","Pioneer plaque","Juno (spacecraft)"],
+"watching-the-sky":["Telescope","Hubble Space Telescope","James Webb Space Telescope","Radio telescope","Arecibo Telescope","Event Horizon Telescope","LIGO","Galileo Galilei","Henrietta Swan Leavitt","Astrolabe","Solar eclipse","Pale Blue Dot"],
+"are-we-alone":["Drake equation","Fermi paradox","Search for extraterrestrial intelligence","Wow! signal","Extraterrestrial life","Habitable zone","Panspermia","Astrobiology","Great Filter","Dyson sphere","Kardashev scale","Tabby's Star"],
+"time":["Time","Spacetime","Time dilation","Time travel","Leap year","Atomic clock","Time zone","Leap second","Planck units","Arrow of time","Twin paradox","Calendar"]
 }
