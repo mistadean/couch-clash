@@ -1,1 +1,7 @@
-{"ocean": ["Blue whale", "Giant squid", "Great white shark", "Coral", "Turritopsis dohrnii", "Anglerfish", "Mantis shrimp", "Seahorse", "Coelacanth", "Cuttlefish", "Siphonophorae"]}
+{
+"ocean":["Blue whale","Giant squid","Great white shark","Coral","Turritopsis dohrnii","Anglerfish","Mantis shrimp","Seahorse","Coelacanth","Cuttlefish","Siphonophorae"],
+"where-life-came-from":["Evolution","Natural selection","Charles Darwin","Last universal common ancestor","Abiogenesis","Cambrian explosion","Tiktaalik","Convergent evolution","Miller–Urey experiment","Mitochondrion","Symbiogenesis","Darwin's finches"],
+"lost-beasts":["Dinosaur","Tyrannosaurus","Quetzalcoatlus","Triceratops","Megalodon","Woolly mammoth","Archaeopteryx","Titanoboa","Diprotodon","Trilobite","Cretaceous–Paleogene extinction event","Thylacine"],
+"mammals":["Elephant","Platypus","Naked mole-rat","Bat","Dolphin","Sloth","Wolf","Wombat","Pangolin","Orca","Bonobo","Kangaroo"],
+"birds":["Crow","Emperor penguin","Hummingbird","Wandering albatross","Owl","Lyrebird","Peregrine falcon","Flamingo","Kākāpō","Kingfisher","Bird migration","Flocking"]
+}
