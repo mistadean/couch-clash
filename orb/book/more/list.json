@@ -58,5 +58,11 @@
 "animals-we-live-with":["Dog","Cat","Chicken","Horse","Sheep","Cattle","Goldfish","Pig","Camel","Domestication","Hachikō","Guide dog"],
 "travel":["Tourism","Passport","Jet lag","Beach","Camping","Orient Express","Hotel","Map","Compass","Seven Wonders of the Ancient World","Loganair Westray to Papa Westray route","Great Ocean Road"],
 "celebrations":["Birthday","New Year's Eve","Fireworks","April Fools' Day","Wedding","Christmas tree","Gift","Valentine's Day","Oktoberfest","Karaoke","Piñata","Birthday cake"],
-"small-mysteries":["Petrichor","Ice cream headache","Murphy's law","ASMR","QWERTY","Daylight saving time","Buttered toast phenomenon","Paper size","Traffic wave","Spontaneous human combustion","Coincidence","Sock"]
+"small-mysteries":["Petrichor","Ice cream headache","Murphy's law","ASMR","QWERTY","Daylight saving time","Buttered toast phenomenon","Paper size","Traffic wave","Spontaneous human combustion","Coincidence","Sock"],
+"first-tools":["Wheel","Rope","Bow and arrow","Plough","Lever","Sail","Boomerang","Spear-thrower","Bronze","Iron Age","Sewing needle","Boat"],
+"machines":["Steam engine","Clock","Printing press","Lock and key","Gear","Internal combustion engine","Jet engine","Windmill","Elevator","Automaton","Rube Goldberg machine","Typewriter"],
+"getting-around":["Bicycle","Car","Airplane","Wright brothers","Shinkansen","Submarine","Hot air balloon","Helicopter","Concorde","Parachute","Satellite navigation","Road train"],
+"computers":["Computer","Analytical engine","Ada Lovelace","Alan Turing","Transistor","Integrated circuit","Moore's law","ENIAC","Apollo Guidance Computer","Quantum computing","Software bug","Grace Hopper"],
+"the-internet":["Internet","World Wide Web","ARPANET","Email","Search engine","Submarine communications cable","Wi-Fi","Bluetooth","Computer virus","QR code","Dark web","Tim Berners-Lee"],
+"ai-and-robots":["Artificial intelligence","Neural network (machine learning)","Turing test","Deep Blue (chess computer)","AlphaGo","ChatGPT","Robot","Uncanny valley","ELIZA","Self-driving car","Mechanical Turk","Large language model"]
 }
