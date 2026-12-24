@@ -85,7 +85,7 @@ class Page:
         s.p.on('console',lambda m:s.err.append(m.type+': '+m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None);s.p.on('pageerror',lambda e:s.err.append('PAGEERROR '+str(e)[:600]))
         s.p.route(re.compile(r'https://.*'),api)
         if man:s.p.add_init_script(INIT)
-        s.t0=time.time();s.p.goto('http://localhost:8123/orb/next.html'+hash,wait_until='load')
+        s.t0=time.time();s.p.goto('http://localhost:8123/orb/'+hash,wait_until='load')
     def ready(s):s.p.wait_for_function('window.orb',timeout=60000);s.p.evaluate('window.skip&&skip()')
     def step(s,n=1,dt=33):return s.p.evaluate('([n,d])=>step(n,d)',[n,dt])
     def shot(s,n):s.p.screenshot(path='/home/claude/orb/shots/%s.jpg'%n,type='jpeg',quality=82,timeout=60000)
