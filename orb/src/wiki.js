@@ -13,7 +13,7 @@ const back=j=>{const m={};for(const x of(j.query||{}).normalized||[])m[x.to]=x.f
 // things we won't pick out and wave at people, though they're still in the full article
 export const TOUCHY=/\b(erotic|porn\w*|sexual\w*|sex (?:act|toy|work)\w*|nud(?:e|es|ity)|genital\w*|penis\w*|vagina\w*|vulva\w*|masturbat\w*|orgasm\w*|rap(?:e|ed|ist|ing)|molest\w*|incest\w*|p(?:a)?edophil\w*|suicid\w*|self-harm\w*|overdos\w*|hanged (?:him|her|them)sel\w*|(?:kill|killed|shot|killing) (?:him|her|them)sel\w*|behead\w*|tortur\w*|mutilat\w*)\b/i;
 const ok=t=>!TOUCHY.test(t);
-export const clean=s=>(s||'').replace(/\s*\((?=[^()]*(?:\bpl\.|[əɛɪʊɔæˈːŋʃθð]|\b[A-Z]{2,}-[a-zə]|\b[a-zə]+-[A-Z]{2,}))[^()]*\)/g,'').replace(/\s*\((?:[^()]*?(?:pronounced|listen|IPA|lit\.|Latin:|Greek:|Ancient Greek|Arabic:|Japanese:|Chinese:|German:|French:|\/[^)]*\/)[^()]*|[,;\s]*)\)/gi,'').replace(/\s+([,.;:])/g,'$1').replace(/\(\s*[,;]\s*/g,'(').replace(/ {2,}/g,' ').trim();
+export const clean=s=>(s||'').replace(/\s*\((?=[^()]*(?:\bpl\.|[əɛɪʊɔæˈːŋʃθð]|\b[A-Z]{2,}-[a-zə]|\b[a-zə]+-[A-Z]{2,}))[^()]*\)/g,'').replace(/\s*\((?:[^()]*?(?:pronounced|listen|IPA|lit\.|Latin:|Greek:|Ancient Greek|Arabic:|Japanese:|Chinese:|German:|French:|\/[^)]*\/)[^()]*|[,;\s]*)\)/gi,'').replace(/\s+([,;:]|\.(?!\d))/g,'$1').replace(/\(\s*[,;]\s*/g,'(').replace(/ {2,}/g,' ').trim();
 export const https=u=>u&&(u.startsWith('//')?'https:'+u:u);
 export const wikiUrl=t=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_'));
 
