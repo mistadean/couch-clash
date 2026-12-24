@@ -1,0 +1,17 @@
+/* one design, any topic: everything below is filled from more.js */
+#spread{background:var(--bg);color:var(--fg)}
+.hero{position:absolute;left:0;top:0;width:110rem;height:100rem;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.veil{position:absolute;left:0;bottom:0;width:112rem;height:66rem;background:linear-gradient(0deg,var(--bg) 6%,color-mix(in srgb,var(--bg) 86%,transparent) 34%,color-mix(in srgb,var(--bg) 45%,transparent) 62%,transparent)}
+#spread .head{left:4rem;bottom:4.500rem;width:46rem}.head h1{margin-bottom:1.800rem;font-size:10rem}.head p{font-size:2.550rem;line-height:1.32;font-weight:560}
+#spread .fc{left:55rem;bottom:4.500rem;width:39rem}
+#spread .wow{position:absolute;z-index:3;left:104rem;top:8.600rem;width:44rem;font:800 4.100rem/1.08 var(--head);letter-spacing:-.02em;color:var(--ac)}
+.pic{position:absolute;z-index:3;width:44rem;margin:0}.pic .im{overflow:hidden;background:#0003}.pic img{width:100%;height:100%;object-fit:cover;display:block}.pic figcaption{padding-top:1.200rem}
+.p1{left:104rem;top:31.500rem}.p1 .im{height:26rem}.p2{left:152rem;top:0}.p2 .im{height:36rem}
+#spread .fa{left:104rem;top:78.500rem;width:44rem}
+#spread p{font-size:2.100rem;line-height:1.36}#spread .head p{font-size:2.550rem}
+#spread .nums{position:absolute;z-index:3;left:152rem;top:59rem;width:44rem;display:grid;grid-template-columns:1fr 1fr;gap:2.400rem 2.600rem;font-size:1.900rem;line-height:1.3}.nums b{display:block;font:800 3.700rem/1 var(--head);letter-spacing:-.02em;color:var(--ac);margin-bottom:.600rem;white-space:nowrap}
+.gutter{background:linear-gradient(90deg,#0000,#0000000f 28%,#0003 46%,#0006 49.900%,#ffffff24 50.400%,#0000 70%)}
+#tabs{display:flex;gap:4px;pointer-events:auto;overflow-x:auto;scrollbar-width:none;border-radius:21px}#tabs a{flex:none;height:42px;padding:0 14px;border-radius:21px;display:flex;align-items:center;color:#f7f1e2;background:#0c1311c9;text-decoration:none;font:600 15px/1 var(--body)}#tabs a.on{background:#f7f1e2;color:#17201c}
+.phone.read #tabs{display:none}.phone #tabs{flex:1}#home{margin-right:0}#src{margin-left:auto}
+#sheet .in a{color:inherit}#sheet .in li{display:block}
+.nums .long{font-size:2.850rem;line-height:1.25}.light .hero img,.light .p1 img{mix-blend-mode:multiply}.light .hero,.light .p1 .im{background:var(--bg)}
