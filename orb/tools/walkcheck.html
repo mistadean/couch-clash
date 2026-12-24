@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>walks</title><pre id="o" style="white-space:pre-wrap;font:12px monospace"></pre><script type="module">
+import{walk}from'../src/walk.js';const U=new URLSearchParams(location.search),o=document.querySelector('#o'),say=s=>o.textContent+=s+'\n';
+const D=await(await fetch('../data-next.json').catch(()=>fetch('../data.json'))).json(),T=[],by=new Map();D.g.forEach((g,gi)=>g[3].forEach((s,si)=>s[2].forEach(t=>{const x={i:T.length,name:t[0],title:t[1]||t[0],g:gi};T.push(x);by.set(x.title,x)})));
+const P=(U.get('p')||'Coffee>Black hole').split('|').map(x=>x.split('>'));for(const[a,b]of P){const A=T.find(t=>t.name===a||t.title===a)||{title:a},B=T.find(t=>t.name===b||t.title===b)||{title:b},t0=performance.now();const w=await walk(A.title,B.title,T,by).catch(e=>String(e));say(`\n## ${a} > ${b}  ${((performance.now()-t0)/1000).toFixed(1)}s`);if(Array.isArray(w))w.forEach(s=>say(`  ${s.name}${s.i===undefined?' (off the orb)':''}: ${s.txt} ${s.r?'['+s.r.name+' '+s.r.year+']':'[no strong source]'}`));else say('  '+w)}
+say('DONE');document.title='done'</script>
