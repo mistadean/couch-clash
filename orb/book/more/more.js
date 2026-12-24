@@ -40,7 +40,7 @@ pyramid:{t:'Great Pyramid',orb:'Great Pyramid of Giza',light:1,c:['#ecd09a','#3b
  p1:['Kairo Museum Statuette Cheops 03.jpg','50% 22%','Olaf Tausch, CC BY 3.0','Big tomb, tiny king','This is Khufu, who ordered the biggest pyramid in Egypt. The statue is about 7.5 cm tall.'],
  a:['Who built it','Crews who lived in a town beside it. They were fed, and patched up when they got hurt.'],
  p2:['All Gizah Pyramids.jpg','50% 60%','Ricardo Liberato, CC BY-SA 2.0','A family habit','Three kings from one family built their pyramids here, all within about 70 years.'],
- n:[['2.3 million','blocks of stone, roughly'],['147 metres','tall when it was new'],['4,500 years','old, give or take'],['?','How did they lift the last blocks to the top? Nobody is sure']],
+ n:[['2.3 million','blocks of stone, roughly'],['146 metres','tall when it was new'],['4,500 years','old, give or take'],['?','How did they lift the last blocks to the top? Nobody is sure']],
  s:[['Egypt Exploration Society','https://www.ees.ac.uk/resource/who-built-the-egyptian-pyramids.html'],['Archaeology magazine, 2025','https://archaeology.org/issues/november-december-2025/collection/great-pyramid-of-giza/secrets-of-the-seven-wonders/'],['National Geographic, on the diary','https://www.nationalgeographic.com/premium/article/red-sea-scrolls-pyramids-egypt'],['Discover magazine','https://www.discovermagazine.com/giza-pyramids-1153']]},
 coffee:{t:'Coffee',orb:'Coffee',c:['#1c1310','#fbf0e2','#f0a860'],
  hero:['A small cup of coffee.JPG','50% 40%','Julius Schorzman, CC BY-SA 2.0'],
@@ -50,8 +50,8 @@ coffee:{t:'Coffee',orb:'Coffee',c:['#1c1310','#fbf0e2','#f0a860'],
  p1:['Coffee berries.jpg','50% 50%','Cornellier, CC BY-SA 4.0','It isn’t a bean','Coffee grows as a fruit called a cherry. The “bean” is the seed inside it.'],
  a:['Named after a port','Mocha was the harbour in Yemen that coffee sailed from. The name stuck.'],
  p2:['Palestinian women grinding coffee beans.jpg','50% 35%','Keystone View Company, public domain','Before the machine','Grinding used to be done by hand. These women were photographed in the early 1900s.'],
- n:[['1400s','first brewed in Yemen'],['1600s','coffee houses open across Europe'],['1,000 years','ago, people in Ethiopia were eating it in fried cakes'],['2','seeds in most cherries']],
- s:[['University of California, Irvine','https://news.uci.edu/?p=26182'],['National University of Singapore, Middle East Institute','https://mei.nus.edu.sg/wp-content/uploads/2018/02/The-Story-of-Coffee-in-the-Middle-East2.pdf'],['Britannica','https://www.britannica.com/topic/coffee']]}};
+ n:[['1400s','first brewed in Yemen'],['1600s','traders bring it to Europe'],['1,000 years','ago, people in Ethiopia were eating it in fried cakes'],['0','beans in it. They’re seeds']],
+ s:[['University of California, Irvine','https://news.uci.edu/?p=26182'],['National University of Singapore, Middle East Institute','https://mei.nus.edu.sg/wp-content/uploads/2018/02/The-Story-of-Coffee-in-the-Middle-East2.pdf']]}};
 /* ---------- pour a topic into the design ---------- */
 let cur='octopus';const im=(p,w,cls='')=>`<img src="${F(p[0],w)}" alt="" style="object-position:${p[1]}">`;
 function fill(k){cur=TOPICS[k]?k:'octopus';const d=TOPICS[cur];sp.style.cssText=`--bg:${d.c[0]};--fg:${d.c[1]};--ac:${d.c[2]}`;document.title=d.t+' · The Orb of Knowledge, as a book';
