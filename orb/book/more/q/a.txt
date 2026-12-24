@@ -1,0 +1,79 @@
+p:human blood volume adult litres~5
+p:red blood cell production two million per second~million
+p:resting cardiac output normal litres per minute~l/min|litres|liters
+s:ABO blood group system~universal|donor|O 
+p:James Harrison anti-D donor Australia~Harrison|donor
+p:mosquito landing preference blood group O~blood group
+s:erythrocyte physiology~120|nucle
+p:Lidwill Booth pacemaker 1928~Lidwill
+p:Larsson first implantable pacemaker 1958~Larsson|1958
+p:leadless pacemaker~leadless
+p:heart transplantation median survival years registry~median
+p:heart transplantation donation after circulatory death Sydney~circulatory|DCD
+p:cyclosporine discovery soil fungus~fung
+p:normal aortic diameter adult cm~cm|mm
+p:2017 hypertension guideline normal blood pressure below 120/80~120
+p:hypertension prevalence Australian adults~third|34|33|per cent
+p:Stephen Hales horse blood pressure measurement~Hales|horse
+p:white coat hypertension prevalence~white
+p:reducing salt alcohol exercise lowers blood pressure~sodium|salt|alcohol
+p:James Blundell human blood transfusion 1818~Blundell|1818
+p:Denis lamb blood transfusion 1667~lamb|1667
+p:blood donors Australia proportion of population~population|per cent
+s:carbon monoxide toxicity~affinity|times
+s:iron deficiency anemia~fatigue|tired|diet
+p:human brain 86 billion neurons~86
+p:brain energy consumption 20% of body~20
+p:string players cortical representation left hand~left
+p:Phineas Gage recovery Chile stagecoach~Gage|Chile
+s:nerve conduction velocity~m/s|meters
+p:tetrodotoxin pufferfish blocks sodium channels~sodium
+s:vagal nerve stimulation~epilep|depress
+p:vagus nerve 80% afferent fibres~80|afferent
+s:vasovagal syncope~faint|vagal|heart rate|bradycardia
+s:primitive reflexes grasp~month|disappear|grasp
+s:spinal cord anatomy~cm|31
+s:cerebrospinal fluid physiology~500|mL|ml
+p:epidural stimulation walking after spinal cord injury~walk|step
+p:Braille reading congenitally blind visual cortex~visual
+p:stroke rehabilitation repetition plasticity~repetit
+p:corpus callosum 200 million fibres~million
+p:corpus callosotomy epilepsy seizures~seizure
+p:medial clavicle epiphysis fusion age~years|age
+p:bone loss spaceflight percent per month~per month|%
+p:peak bone mass age~peak bone mass
+p:adult skeleton replaced every ten years remodeling~10|ten
+p:tennis players humerus playing arm bone~arm|side
+s:anterior fontanelle closure~month
+s:achilles tendon rupture~kick|snap|pop|struck
+p:Achilles tendon force running body weight~body weight
+p:rinsing after brushing fluoride toothpaste caries~rins
+p:dental caries bacteria sugar acid~acid
+p:Shea stapedectomy 1956~Shea|1956
+s:otosclerosis~hearing
+p:knuckle cracking arthritis~arthritis
+p:joint cracking refractory period~min|cavit|refractory
+p:Australian joint replacement registry annual number hip knee~000
+p:femur stature ratio~stature
+p:ear length increases with age mm~mm
+p:chest radiograph effective dose days of background radiation~mSv|background
+p:shoe-fitting fluoroscope~shoe
+p:diurnal variation in stature~mm|cm|%
+p:astronauts height increase spine spaceflight~cm|height
+p:low back pain advice to stay active~active
+p:outdoor time prevents myopia children~outdoor
+p:spontaneous blink rate per minute adults~min
+p:human eye candle flame visible distance~candle|km
+p:number of hair cells human cochlea~hair cells
+p:noise induced hearing loss hair cells do not regenerate~regenerat
+s:cerumen impaction~cotton|clean|swab
+p:taste bud cell turnover days~days
+p:cats cannot taste sweet Tas1r2~sweet
+p:tongue taste map~region|map|areas
+p:human olfactory receptor functional genes 400~functional|400
+p:COVID-19 loss of smell prevalence~smell|olfact
+p:PIEZO2 touch sensation~touch
+p:proprioception loss large fibre neuropathy deafferented Waterman~propriocep|vision
+p:red-green colour vision deficiency prevalence men women~8|males|men
+p:Pingelap achromatopsia~Pingelap|%
+p:John Dalton colour blindness DNA~Dalton
