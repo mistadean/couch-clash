@@ -3,7 +3,7 @@
 @font-face{font-family:Hanken;src:url(fonts/hanken.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{color-scheme:dark;--bg:#0c1311;--ink:#f3eee1;--dim:#a7b3aa;--line:#ffffff24;--c:#8fc4ae;--paper:#fcfcf9;--pi:#17201c;--pd:#59665f;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--head:Besley,"Clarendon",Rockwell,Georgia,serif;--body:Hanken,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body);overscroll-behavior:none;-webkit-text-size-adjust:100%}
+*{scrollbar-width:thin;scrollbar-color:#8a968f66 transparent}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:500 16px/1.5 var(--body);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:3px;border-radius:8px}
 h1,h2,h3,p,figure,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none!important}
@@ -16,7 +16,7 @@ h1,h2,h3,p,figure,ul{margin:0;padding:0}ul{list-style:none}[hidden]{display:none
 .l{position:absolute;left:0;top:0;text-align:center;will-change:transform;opacity:0;text-shadow:0 1px 2px #000c,0 0 12px #000a,0 0 3px #000a}
 .l.g{font:800 19px/1.08 var(--head);max-width:150px}
 .l.s{font:750 13.5px/1.14 var(--body)}
-.l.t{font:650 12px/1.13 var(--body);text-wrap:balance}
+.l.t{font:650 12px/1.13 var(--body);text-wrap:balance}.deep .l.t{font-size:14px;font-weight:700}
 .l.e{font:700 13px/1.15 var(--body);white-space:nowrap;background:#0c1311e8;border:1.5px solid var(--c);border-radius:99px;padding:3px 11px 4px;text-shadow:none}.l.e b{font-weight:700}.l.e i{font-style:normal;color:var(--dim);margin-left:6px;font-weight:600}
 
 #top{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;gap:12px;align-items:flex-start;padding:calc(12px + var(--st)) calc(14px + env(safe-area-inset-right)) 26px calc(16px + env(safe-area-inset-left));background:linear-gradient(#0c1311d9,#0c131100);pointer-events:none}
@@ -88,7 +88,7 @@ body[data-mode=time] #say{min-height:44px;margin-bottom:8px}body[data-mode=time]
 
 @media(max-width:389px){.root #title{font-size:29px}#sheet h2{font-size:31px}.kb button{height:38px}}
 @media(max-height:520px) and (orientation:landscape){.root #title{font-size:24px;max-width:none}#say{min-height:0;margin-bottom:6px;font-size:15px}#foot{padding-top:14px}#stage{display:grid;grid-template:auto 1fr/1.3fr 1fr}#stage header{grid-column:2}.toy{grid-row:1/3;grid-column:1}.ctlw{grid-column:2;max-height:none;margin:0}#year{font-size:30px}#title{font-size:22px}}
-@media(min-width:900px){#title{font-size:36px}.root #title{font-size:46px;max-width:8em}#sub{font-size:17px}#top{padding:calc(22px + var(--st)) 26px 30px}#lucky span{display:inline}#say{font-size:18px;justify-content:center;padding:0 24px}#foot{padding-bottom:22px}#modes{justify-content:center;-webkit-mask:none}.l.g{font-size:25px;max-width:210px}.l.s{font-size:16px}.l.t{font-size:13.5px}.l.e{font-size:15px}
+@media(min-width:900px){#title{font-size:36px}.root #title{font-size:46px;max-width:8em}#sub{font-size:17px}#top{padding:calc(22px + var(--st)) 26px 30px}#lucky span{display:inline}#say{font-size:18px;justify-content:center;text-align:center;padding:0 24px;text-shadow:0 1px 8px #000}#say:has(small){justify-items:center}#say:has(small) small{justify-self:center}#foot{padding-bottom:22px}#modes{justify-content:center;-webkit-mask:none}.l.g{font-size:25px;max-width:210px}.l.s{font-size:16px}.l.t{font-size:13.5px}.l.e{font-size:15px}
 #sheet,#sheet.full{left:auto;top:0;width:min(480px,40vw);height:100dvh;border-radius:24px 0 0 24px;transform:translateX(105%)}#sheet.on{transform:none!important}.grab{display:none}#sheet .in{padding:0 26px 40px}.gal{margin:0 -26px}.track,.wait{border-radius:24px 0 0 0}.sl img,.sl video,.vid,.wait{height:300px}.sl figcaption{padding:9px 26px 0}
 .read #foot{transform:none;opacity:1;visibility:visible;right:min(480px,40vw);pointer-events:none}.read #foot>*{pointer-events:auto}.read #top{right:min(480px,40vw)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

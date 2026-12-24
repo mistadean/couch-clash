@@ -127,7 +127,7 @@ export class View{
     this.arcs=new THREE.Group();this.resize();this.hands()}
   setSphere(s){if(this.s)this.scene.remove(this.s.group);this.s=s;this.scene.add(s.group);s.group.add(this.arcs);s.mesh.material.uniforms.dim.value=1}
   resize(){this.W=innerWidth;this.H=innerHeight;this.R.setPixelRatio(this.dpr);this.R.setSize(this.W,this.H,false);this.cam.aspect=this.W/this.H;this.cam.updateProjectionMatrix();this.stars.material.uniforms.r.value=this.dpr;this.tan=Math.tan(this.cam.fov*Math.PI/360)}
-  get S(){return Math.min(this.W-2*Math.abs(this.oxt),(this.H-2*Math.abs(this.oyt))*.94,this.H*.8)} // the room we have
+  get S(){return Math.min(this.W-2*Math.abs(this.oxt),(this.H-2*Math.abs(this.oyt))*.94,this.H*(this.W>=900?.76:.8))} // the room we have
   ppr(D=this.D){return this.H/(2*this.tan*(D-1))} // pixels per radian on the bit facing us
   get z(){return this.S/this.ppr()} // how much of the orb is in view, in radians. Big = far away
   distFor(z){return 1+z*this.H/(2*this.tan*this.S)}
