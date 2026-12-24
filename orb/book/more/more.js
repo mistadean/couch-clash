@@ -12,7 +12,7 @@ octopus:{t:'Octopus',orb:'Octopus',c:['#0d3440','#f3fbf8','#ffab86'],
  p2:['Octopus vulgaris 2.jpg','50% 50%','Albert Kok, public domain','Blue blood','Our blood carries oxygen with iron, which turns it red. An octopus uses copper, which turns it blue.'],
  n:[['3','hearts, and two of them only serve the gills'],['8','arms, lined with suckers'],['500 million','nerve cells, about the same as a dog'],['0','bones']],
  s:[['Natural History Museum, London','https://www.nhm.ac.uk/discover/octopuses-keep-surprising-us-here-are-eight-examples-how.html'],['PBS Nature','https://www.pbs.org/wnet/nature/group/other-species/octopus/'],['National Geographic','https://www.nationalgeographic.com/magazine/article/octopus-anatomy-cephalopod-disguise-evolution']]},
-saturn:{t:'Saturn',orb:'Saturn',c:['#0a090b','#f7efdf','#f1c46c'],
+saturn:{t:'Saturn',bleed:1,orb:'Saturn',c:['#0a090b','#f7efdf','#f1c46c'],
  hero:['Saturn during Equinox.jpg','44% 50%','NASA, JPL, Space Science Institute, public domain'],
  intro:'A huge ball of gas wearing rings of ice. You can see them yourself with a backyard telescope.',
  wow:'If you could find a big enough ocean, Saturn would float in it.',
@@ -25,9 +25,9 @@ saturn:{t:'Saturn',orb:'Saturn',c:['#0a090b','#f7efdf','#f1c46c'],
 heart:{t:'Heart',orb:'Heart',light:1,c:['#ffe9e1','#4a0f16','#c01f33'],
  hero:['Heart anterior exterior view.jpg','50% 20%','Patrick J. Lynch, CC BY 2.5'],
  intro:'A muscle about as big as your fist. It started before you were born and never takes a day off.',
- wow:'By this time tomorrow, yours will have beaten about 100,000 times.',
+ wow:'Yours will beat about 100,000 times today.',
  on:['Two pumps in one','The right side sends blood to your lungs to load up on oxygen. The left side sends it everywhere else.'],
- p1:['Blausen 0457 Heart SectionalAnatomy.png','50% 40%','Blausen Medical, CC BY 3.0','Four rooms, one way through','Blood moves through four chambers. The valves only open one way, so it can’t run backwards.'],
+ p1:['Blausen 0457 Heart SectionalAnatomy.png','50% 40%','Blausen Medical, CC BY 3.0','Four rooms, one way through','Blood moves through four chambers. The valves only open one way, so it can’t run backwards.',1],
  a:['Its own spark','A small patch of cells sets off every beat with a tiny burst of electricity.'],
  p2:['Red White Blood cells.jpg','50% 50%','National Cancer Institute, public domain','What it’s pushing','Red cells carry oxygen and white cells fight germs. This is real blood under a very strong microscope.'],
  n:[['5 litres','of blood, going round and round'],['100,000','beats a day'],['4','valves'],['72','beats a minute, for an average adult']],
@@ -45,18 +45,18 @@ pyramid:{t:'Great Pyramid',orb:'Great Pyramid of Giza',light:1,c:['#ecd09a','#3b
 coffee:{t:'Coffee',orb:'Coffee',c:['#1c1310','#fbf0e2','#f0a860'],
  hero:['A small cup of coffee.JPG','50% 40%','Julius Schorzman, CC BY-SA 2.0'],
  intro:'The seed of a red fruit, roasted until it’s brown and drowned in hot water.',
- wow:'People first drank it to stay awake for prayers.',
+ wow:'The first known coffee drinkers wanted to stay awake for prayers.',
  on:['It started in Yemen','That was in the 1400s, with Sufi worshippers who prayed through the night. The plant came from Ethiopia, across the sea.'],
  p1:['Coffee berries.jpg','50% 50%','Cornellier, CC BY-SA 4.0','It isn’t a bean','Coffee grows as a fruit called a cherry. The “bean” is the seed inside it.'],
  a:['Named after a port','Mocha was the harbour in Yemen that coffee sailed from. The name stuck.'],
  p2:['Palestinian women grinding coffee beans.jpg','50% 35%','Keystone View Company, public domain','Before the machine','Grinding used to be done by hand. These women were photographed in the early 1900s.'],
- n:[['1400s','first brewed in Yemen'],['1600s','coffee houses open across Europe'],['1680s','a London coffee house becomes the insurer Lloyd’s'],['2','seeds in most cherries']],
+ n:[['1400s','first brewed in Yemen'],['1600s','coffee houses open across Europe'],['1,000 years','ago, people in Ethiopia were eating it in fried cakes'],['2','seeds in most cherries']],
  s:[['University of California, Irvine','https://news.uci.edu/?p=26182'],['National University of Singapore, Middle East Institute','https://mei.nus.edu.sg/wp-content/uploads/2018/02/The-Story-of-Coffee-in-the-Middle-East2.pdf'],['Britannica','https://www.britannica.com/topic/coffee']]}};
 /* ---------- pour a topic into the design ---------- */
 let cur='octopus';const im=(p,w,cls='')=>`<img src="${F(p[0],w)}" alt="" style="object-position:${p[1]}">`;
 function fill(k){cur=TOPICS[k]?k:'octopus';const d=TOPICS[cur];sp.style.cssText=`--bg:${d.c[0]};--fg:${d.c[1]};--ac:${d.c[2]}`;document.title=d.t+' · The Orb of Knowledge, as a book';
- const pic=(p,c)=>`<figure class="pic ${c}"><div class="im">${im(p,960)}</div><figcaption><h2>${p[3]}</h2><p>${p[4]}</p></figcaption></figure>`;
- sp.className=d.light?'light':'';sp.innerHTML=`<div class="hero">${im(d.hero,1280)}</div><div class="veil"></div><section class="head"><h1>${d.t}</h1><p>${d.intro}</p></section><section class="fc"><h2>${d.on[0]}</h2><p>${d.on[1]}</p></section><p class="wow">${d.wow}</p>${pic(d.p1,'p1')}<section class="fa"><h2>${d.a[0]}</h2><p>${d.a[1]}</p></section>${pic(d.p2,'p2')}<div class="nums">${d.n.map(([a,b])=>`<div><b${a.length>8?' class="long"':''}>${a}</b>${b}</div>`).join('')}</div><div class="gutter"></div>`;
+ const pic=(p,c)=>`<figure class="pic ${c}"><div class="im${p[5]?' zoomed':''}">${im(p,960)}</div><figcaption><h2>${p[3]}</h2><p>${p[4]}</p></figcaption></figure>`;
+ sp.className=(d.light?'light ':'')+(d.bleed?'bleed':'');sp.innerHTML=`<div class="hero">${im(d.hero,1280)}</div><div class="veil"></div><section class="head"><h1>${d.t}</h1><p>${d.intro}</p></section><section class="fc"><h2>${d.on[0]}</h2><p>${d.on[1]}</p></section><p class="wow">${d.wow}</p>${pic(d.p1,'p1')}<section class="fa"><h2>${d.a[0]}</h2><p>${d.a[1]}</p></section>${pic(d.p2,'p2')}<div class="nums">${d.n.map(([a,b])=>`<div><b${a.length>6?' class="long"':''}>${a}</b>${b}</div>`).join('')}</div><div class="gutter"></div>`;
  $('#home').href='../../#t/'+encodeURIComponent(d.orb);$('#tabs').innerHTML=Object.entries(TOPICS).map(([q,x])=>`<a href="#${q}" class="${q===cur?'on':''}">${x.t}</a>`).join('')+'<a href="../">Volcano</a>';
  const cr=p=>`<p><a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(p[0].replace(/ /g,'_'))}" target="_blank" rel="noopener">${p[0].replace(/\.\w+$/,'')}</a>, ${p[2]}</p>`;
  $('#sheet .in').innerHTML=`<button class="rb x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Where this comes from</h2><ol>${d.s.map(([a,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${a}</a></li>`).join('')}</ol><h3>Pictures</h3><div class="cr">${[d.hero,d.p1,d.p2].map(cr).join('')}</div>`;size();strip.scrollLeft=0}
