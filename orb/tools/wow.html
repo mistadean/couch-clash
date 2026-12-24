@@ -2,4 +2,4 @@
 // checks each hand-written "what?" line against the Wikipedia article it's about: every pattern (split by &&) must be in the text
 const W=await import('../src/wiki.js?'+Date.now()),L=await(await fetch('wow.json?'+Date.now())).json(),o=document.querySelector('#o');let n=0,bad=[];
 const one=async([t,f,r,k])=>{let x='';try{x=await W.full(t)}catch(e){}if(!x){bad.push('NOPAGE '+k)}else{const m=r.split('&&').filter(q=>!new RegExp(q,'i').test(x));if(m.length)bad.push(k+' :: '+m.join(' && ')+'  ['+x.length+']')}n++;document.querySelector('#n').textContent=n+' of '+L.length};
-await Promise.all(L.map(one));o.textContent=bad.length+' not found\n'+bad.join('\n')+'\nDONE';document.title='done'</script>
+for(let i=0;i<L.length;i+=3){await Promise.all(L.slice(i,i+3).map(one));await new Promise(r=>setTimeout(r,120))}o.textContent=bad.length+' not found\n'+bad.join('\n')+'\nDONE';document.title='done'</script>
