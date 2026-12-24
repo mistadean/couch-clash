@@ -64,5 +64,11 @@
 "getting-around":["Bicycle","Car","Airplane","Wright brothers","Shinkansen","Submarine","Hot air balloon","Helicopter","Concorde","Parachute","Satellite navigation","Road train"],
 "computers":["Computer","Analytical engine","Ada Lovelace","Alan Turing","Transistor","Integrated circuit","Moore's law","ENIAC","Apollo Guidance Computer","Quantum computing","Software bug","Grace Hopper"],
 "the-internet":["Internet","World Wide Web","ARPANET","Email","Search engine","Submarine communications cable","Wi-Fi","Bluetooth","Computer virus","QR code","Dark web","Tim Berners-Lee"],
-"ai-and-robots":["Artificial intelligence","Neural network (machine learning)","Turing test","Deep Blue (chess computer)","AlphaGo","ChatGPT","Robot","Uncanny valley","ELIZA","Self-driving car","Mechanical Turk","Large language model"]
+"ai-and-robots":["Artificial intelligence","Neural network (machine learning)","Turing test","Deep Blue (chess computer)","AlphaGo","ChatGPT","Robot","Uncanny valley","ELIZA","Self-driving car","Mechanical Turk","Large language model"],
+"talking-across-distance":["Electrical telegraph","Morse code","Telephone","Radio","Television","Mobile phone","Communications satellite","Homing pigeon","Optical telegraph","Smartphone","Penny Black","Pneumatic tube"],
+"codes-and-secrets":["Cryptography","Enigma machine","Caesar cipher","Bletchley Park","Code talker","Public-key cryptography","Steganography","Beale ciphers","One-time pad","Kryptos","Linear A","Password"],
+"power-10":["Electric battery","Incandescent light bulb","Nuclear power","Solar cell","Hydroelectricity","Three Gorges Dam","Petroleum","Coal","Thomas Edison","War of the currents","Wind turbine","Centennial Light"],
+"war-machines":["Nuclear weapon","Gunpowder","Manhattan Project","Tsar Bomba","Trebuchet","Tank","Radar","Stealth aircraft","Unmanned aerial vehicle","Greek fire","Katana","Armour"],
+"big-builds":["Bridge","Roman concrete","Golden Gate Bridge","Panama Canal","Channel Tunnel","Great Wall of China","Roman aqueduct","Hoover Dam","Palm Islands","Tower Bridge","Tunnel","Suez Canal"],
+"small-genius":["Microwave oven","Post-it note","Hook-and-loop fastener","Paper","Pencil","Zipper","Safety pin","Flush toilet","Cyanoacrylate","Barcode","Flight recorder","Hills hoist"]
 }
