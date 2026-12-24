@@ -1,0 +1,89 @@
+s:human skin area surface square metres~square|m2
+p:Australian lifetime risk skin cancer two in three by age 70~two|70
+p:sunburn treatment cool compress emollient fluids~cool|emollient
+p:slip slop slap campaign Australia 1981~1981|slop
+p:albinism prevalence sub-Saharan Africa~1/|1 in|prevalence
+p:oculocutaneous albinism prevalence worldwide~17|20|1:
+p:human nail growth rate mm per month~mm|per month
+p:William Bean nail growth 35 years~nail
+p:human hair scalp shed daily 100 hairs~100|shed
+p:moist wound healing Winter pig occlusive dressing~moist
+p:scar tensile strength percent of unwounded skin~strength
+p:first aid bleeding direct pressure~pressure
+p:eccrine sweat glands humans 2-4 million~million
+p:hippopotamus red sweat pigment~hippo|sunscreen|UV
+p:dermatoglyphics fingerprint ridge formation weeks gestation~week
+p:freckles MC1R 1995 variants red hair~freckl|red hair
+p:gastric Helicobacter pylori peptic ulcer discovery Warren Marshall~ulcer|1984|1982
+p:total gastrectomy eating small frequent meals~small|meal
+p:koala digestion retention time~retention|h
+p:Rogozov self appendectomy Antarctica 1961~append|1961
+s:appendicitis~umbil|right|migrat
+p:Amyand appendicectomy 1735~Amyand
+p:Babylonian clay liver model~liver|clay
+p:Baylis Starling secretin 1902~secretin|1902
+p:lysozyme saliva protects teeth dry mouth caries~caries|dry
+p:healthy adults water intake eight glasses evidence~evidence|glasses|8
+p:first successful kidney transplant identical twins 1954~1954|twin
+p:Kolff artificial kidney~Kolff
+p:Notomys alexis urine concentration~urine|concentrat
+p:James Lind scurvy trial 1747 oranges lemons~Lind|orange
+p:periconceptional folic acid prevents neural tube defects~neural
+p:lactase persistence evolution dairy adults worldwide~persisten
+p:Beaumont Alexis St. Martin digestion experiments~Beaumont|Martin
+p:Joseph Pujol petomane~Pujol|petomane|flat
+p:cattle methane eructation proportion~eruct|belch|%
+p:human lung alveoli number 480 million~million
+p:lung cancer risk after quitting smoking half ten years~half|50|years
+p:slow breathing reduces anxiety systematic review~slow|anxiety
+p:persistent hiccups 48 hours~48
+p:yawning contagion develops children four years~years|contagio
+p:yawning brain cooling forehead~cool|temperature
+p:Provine yawning carbon dioxide oxygen breathing~CO2|oxygen
+p:photic sneeze reflex prevalence~%
+p:sneeze velocity airflow m/s~m/s
+p:sneeze droplets travel metres~m |meters|metres|feet
+p:human circadian period near 24 hours intrinsic~24
+p:jet lag resynchronization one hour per day~per day|day
+p:Dawson fatigue alcohol performance impairment~alcohol|17
+p:sleep duration recommendations hours adults teenagers~hours
+p:didgeridoo playing obstructive sleep apnoea~didgeridoo
+p:Sullivan reversal obstructive sleep apnoea continuous positive airway pressure nares~pressure
+p:snoring lateral position alcohol~position|alcohol
+s:obstructive sleep apnea~snor|headache|daytime
+p:Bajau spleen size diving~spleen
+p:freediving hypoxic blackout ascent~blackout|consciousness|syncope
+p:Ama divers Japan Korea history women~women|years
+p:acute mountain sickness prevention sleeping altitude 500 m per night~500|3000
+p:EPAS1 Tibetan Denisovan~Denisovan
+s:acute mountain sickness~descent|headache
+p:hoarseness more than three weeks referral laryngoscopy~weeks
+p:Manuel Garcia laryngoscope mirror 1854~Garcia|mirror
+p:Egyptian pregnancy test barley wheat urine~70|barley|wheat
+p:Hogben Xenopus pregnancy test~Xenopus
+s:maternal blood volume increase pregnancy~blood volume|%
+p:von Baer mammalian ovum 1827 dog~Baer
+p:twinning rates worldwide one in 42~42|twin
+p:Upper Palaeolithic twin burial Krems-Wachtberg~twin
+p:NASA Twins Study year-long spaceflight~340|gene|telomere
+p:maternal deaths worldwide 2023 estimates~deaths
+p:preterm birth global estimates 2020~10|9.9|million
+p:Semmelweis hand washing puerperal fever~hand|mortality
+p:Marshall Tanner puberty stages~stage
+p:age at menarche secular trend nutrition~age|decline
+p:Hayflick limit fibroblast doublings~50|doubl
+p:Greenland shark lifespan radiocarbon~392|years
+s:menopause~51|12 months|flash
+p:menopause toothed whales five species~whale
+p:postreproductive killer whale grandmothers calves survival~grand
+p:supercentenarians women proportion~women|female|110
+p:Jeanne Calment longevity record validity~Calment|122
+p:oldest-old age records errors pension fraud~error|fraud|record
+p:in vitro fertilization babies born worldwide million~million
+p:Australia assisted reproductive technology births proportion~%|births
+p:first birth frozen embryo Melbourne 1984~frozen|1984|cryo
+p:Yamanaka induced pluripotent stem cells four factors~factor
+p:unproven stem cell clinics adverse events~harm|unproven|adverse
+p:melanin pigmentation number of melanocytes same~melanocyt
+p:goose bumps arrector pili piloerection~arrector|pilo
+p:kissing emotional chills music goosebumps~music|chill

@@ -1,0 +1,120 @@
+p:neurodiversity term origin Judy Singer autistic community~Singer|1990
+p:neurodivergent population prevalence 15-20%~%
+p:Sukhareva 1925 autism~Sukhareva
+p:double empathy problem autistic peer interaction~empathy|rapport|peer
+p:camouflaging autistic women missed diagnosis~women|female|camouflag
+p:vaccines not associated with autism meta-analysis~autism
+p:ADHD heritability twin studies~herit
+p:adult ADHD prevalence worldwide~%
+p:Alexander Crichton 1798 attention~Crichton
+p:ADHD girls underdiagnosed inattentive~girls|female
+p:ADHD medication efficacy network meta-analysis~efficac
+p:dyslexia phonological deficit~phonolog
+p:phonics intervention struggling readers effective~phonics
+p:coloured lenses overlays dyslexia evidence~overlay|lens
+p:Dyslexie font reading no benefit~font
+p:developmental dyslexia prevalence estimates~%
+p:coprolalia prevalence Tourette syndrome~copro
+p:tic severity peak age early adolescence decline~peak|adolesc
+p:tics decrease during music sport concentration~music|sport|physical
+p:Gilles de la Tourette 1885 nine patients~1885|nine
+p:developmental dyscalculia prevalence~%
+p:Kosc developmental dyscalculia~Kos|1974
+p:mathematics anxiety versus dyscalculia~anxiety
+p:developmental coordination disorder prevalence children~%
+p:developmental coordination disorder adults persist~adult
+p:developmental coordination disorder task-oriented intervention~task
+p:Grandin squeeze machine deep pressure autism~squeeze|pressure
+p:aphantasia prevalence~%
+p:Zeman congenital aphantasia lives without imagery~aphant|imagery
+p:hyperfocus forgotten frontier of attention~hyperfocus
+p:misophonia anterior insular cortex~insula
+p:misophonia orofacial motor cortex~motor
+p:misophonia term Jastreboff~Jastreboff|term
+p:lifetime prevalence major depression Australia~%
+s:major depressive disorder~weeks|psychotherapy
+p:12-month prevalence anxiety disorders Australia national survey~%
+p:exposure therapy anxiety disorders effective~exposure
+p:PTSD lifetime prevalence Australia~%
+p:Mesopotamia Assyrian soldiers post traumatic stress~Mesopotamia|Assyr
+p:trauma-focused psychological therapy PTSD effective~trauma-focused|TF
+s:posttraumatic stress disorder~month
+p:schizophrenia global prevalence~%|per 1000|million
+p:people with schizophrenia victims of violence~victim
+p:Japan renaming schizophrenia 2002~2002|renam
+p:duration of untreated psychosis outcome~outcome
+s:schizophrenia~onset|age
+p:Cade lithium 1949 manic patients~Cade|1949
+s:bipolar disorder~week|days
+p:Falret Baillarger 1854 circular insanity~1854|Falret
+s:obsessive-compulsive disorder~hour|exposure
+p:Esquirol 1838 obsessive compulsive~Esquirol
+p:one-session treatment specific phobia~session
+p:blood-injection-injury phobia vasovagal fainting~faint|heart
+p:virtual reality exposure therapy fear of flying~virtual
+p:therapeutic alliance outcome psychotherapy meta-analysis~alliance
+p:video psychotherapy versus in-person noninferior~video|tele
+p:Better Access Medicare psychological services Australia~Medicare|Better Access
+p:combined psychotherapy and medication depression~combin
+p:efficacy of cognitive behavioral therapy review of meta-analyses~CBT
+p:Selye 1936 stress general adaptation syndrome~Selye|1936
+p:chronic stress immune cardiovascular disease~immune|cardio
+p:patient H.M. mirror drawing motor learning~mirror|H.M.
+p:patient H.M. brain postmortem 2401 slices~slices|2,401|2401
+p:transient global amnesia duration 24 hours~24
+p:Ribot law retrograde amnesia recent memories~Ribot|remote|recent
+p:feelings persist without memory amnesia hippocampal~emotion|feeling
+p:London taxi drivers hippocampus~taxi
+p:Clark's nutcracker hippocampal volume food caching~nutcracker|cach
+p:isolated sleep paralysis duration episodes~minutes|seconds|%
+p:sleep paralysis risk factors sleep deprivation~sleep
+s:somnambulism~children|wak|safety|third
+p:imagery rehearsal therapy nightmares~imagery
+s:night terrors~child|amnesi|recall
+p:cognitive behavioural therapy insomnia first-line treatment guideline~first
+p:chronic insomnia disorder prevalence adults~%
+p:canine narcolepsy hypocretin orexin receptor mutation~canine|orexin|hypocretin
+s:narcolepsy~cataplexy|nap
+p:fatal familial insomnia number of families worldwide~famil
+p:placebos without deception irritable bowel syndrome~placebo
+p:nocebo effect expectation side effects~nocebo
+p:drug colour perceived effect red blue~colou?r|red|blue
+p:Kubler-Ross stages of grief not supported~stage
+p:Panga ya Saidi child burial 78,000~78|child
+p:prolonged grief disorder prevalence bereaved adults~%
+p:developmental prosopagnosia prevalence~%
+p:Bodamer 1947 prosopagnosia~Bodamer|1947
+p:sheep don't forget a face~sheep
+p:super-recognizers police~super
+p:stuttering incidence preschool recovery adults prevalence~%|recover
+p:singing fluency enhancement stuttering~sing
+p:aphasia frequency after first stroke~%|third
+p:melodic intonation therapy aphasia singing~sing|melod
+s:aphasia~fluent|comprehension
+p:hypnosis pain relief meta-analysis~pain
+p:gut-directed hypnotherapy irritable bowel~hypno
+p:hypnosis false memories~memor
+p:mindfulness meditation programs meta-analysis anxiety pain~moderate|evidence|small
+p:meditation adverse events systematic review~adverse
+p:gate control theory of pain 1965 Melzack Wall~gate
+p:chronic pain definition lasts longer than 3 months~months
+p:congenital insensitivity to pain injuries~pain
+p:cognitive behavioural therapy tinnitus~CBT|cognitive
+p:tinnitus global prevalence adults~%
+p:pulsatile or unilateral tinnitus imaging~pulsatile|unilateral
+p:phantom limb prevalence amputees~%
+p:mirror therapy phantom limb pain~mirror
+p:Ambroise Pare phantom limb~Par
+p:chronic pruritus six weeks definition~weeks
+p:contagious itch watching scratching~contagi|watch
+p:cowhage Mucuna pruriens itch~cowhage|Mucuna
+p:caffeine half-life hours adults~half-life
+p:caffeine content of brewed coffee cup mg~mg
+p:potato glycoalkaloids green sprouts toxicity~green|solanine
+p:social relationships mortality risk meta-analysis~%|risk
+p:loneliness health risk mortality~mortality|risk
+p:toothbrush replacement three months~month
+p:ice cream headache palate cold stimulus~palat|cold
+p:methylmercury fish consumption advice pregnancy~mercury
+p:thin cloud ultraviolet radiation transmission~cloud
+p:nitroglycerin angina history dynamite~nitroglycerin|angina
