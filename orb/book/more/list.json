@@ -52,5 +52,11 @@
 "drinks":["Caffeine","Tea","Beer","Wine","Milk","Coca-Cola","Whisky","Champagne","Espresso","Flat white","Kombucha"],
 "cooking":["Cooking","Maillard reaction","Knife","Chopsticks","Fork","Wok","Michelin Guide","Barbecue","Canning","Auguste Escoffier","Fermentation in food processing","Can opener"],
 "clothes":["Clothing","Jeans","Silk","High-heeled shoe","Kimono","Cotton","Bikini","Tattoo","Perfume","Tyrian purple","Ugg boots","Jacquard machine"],
-"home":["House","Bed","Chair","Soap","Toothbrush","Toilet paper","Mirror","Umbrella","Candle","Air conditioning","Refrigerator","Bubble wrap"]
+"home":["House","Bed","Chair","Soap","Toothbrush","Toilet paper","Mirror","Umbrella","Candle","Air conditioning","Refrigerator","Bubble wrap"],
+"sport":["Olympic Games","Association football","Cricket","Tennis","Basketball","Australian rules football","Rugby league","Surfing","Boxing","Formula One","Sumo","Bodyline"],
+"games":["Playing card","Chess","Go (game)","Rubik's Cube","Monopoly (game)","Backgammon","Rock paper scissors","Tetris","Sudoku","Dice","Nintendo","Royal Game of Ur"],
+"animals-we-live-with":["Dog","Cat","Chicken","Horse","Sheep","Cattle","Goldfish","Pig","Camel","Domestication","Hachikō","Guide dog"],
+"travel":["Tourism","Passport","Jet lag","Beach","Camping","Orient Express","Hotel","Map","Compass","Seven Wonders of the Ancient World","Loganair Westray to Papa Westray route","Great Ocean Road"],
+"celebrations":["Birthday","New Year's Eve","Fireworks","April Fools' Day","Wedding","Christmas tree","Gift","Valentine's Day","Oktoberfest","Karaoke","Piñata","Birthday cake"],
+"small-mysteries":["Petrichor","Ice cream headache","Murphy's law","ASMR","QWERTY","Daylight saving time","Buttered toast phenomenon","Paper size","Traffic wave","Spontaneous human combustion","Coincidence","Sock"]
 }
