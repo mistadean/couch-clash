@@ -127,7 +127,7 @@ export class View{
     this.arcs=new THREE.Group();this.resize();this.hands()}
   setSphere(s){if(this.s)this.scene.remove(this.s.group);this.s=s;this.scene.add(s.group);s.group.add(this.arcs);s.mesh.material.uniforms.dim.value=1}
   resize(){this.W=innerWidth;this.H=innerHeight;this.R.setPixelRatio(this.dpr);this.R.setSize(this.W,this.H,false);this.cam.aspect=this.W/this.H;this.cam.updateProjectionMatrix();this.stars.material.uniforms.r.value=this.dpr;this.tan=Math.tan(this.cam.fov*Math.PI/360)}
-  get S(){return Math.min(this.W-2*Math.abs(this.oxt),(this.H-2*Math.abs(this.oyt))*.94,this.H*(this.W>=900?.76:.8))} // the room we have
+  get S(){return Math.min(this.W-2*Math.abs(this.oxt),(this.H-2*Math.abs(this.oyt))*.94,this.H*(this.W>=900?.76:.8))*(this.k||1)} // the room we have
   ppr(D=this.D){return this.H/(2*this.tan*(D-1))} // pixels per radian on the bit facing us
   get z(){return this.S/this.ppr()} // how much of the orb is in view, in radians. Big = far away
   distFor(z){return 1+z*this.H/(2*this.tan*this.S)}
@@ -161,7 +161,7 @@ export class View{
   // no 3D graphics on this device? then draw the tiles the old way
   paint(){const x=this.flat,s=this.s,d=this.dpr,p=new V3(),q=new V3();x.setTransform(d,0,0,d,0,0);x.fillStyle='#0c1311';x.fillRect(0,0,this.W,this.H);if(!s)return;const lim=1/this.D+.01;x.lineJoin='round';
     for(let i=0;i<s.n;i++){p.copy(s.dirs[i]).applyQuaternion(this.Q);if(p.z<lim)continue;const f=.55+.45*p.z,l=clamp(s.lit[i],0,1.2),c=s.colors[i],k=(.10+.72*l)*f;let a=1e9,b=1e9,e=-1e9,g=-1e9;x.beginPath();s.poly[i].forEach((v,n)=>{q.copy(s.dirs[i]).lerp(v,.93).normalize();this.project(q,q);n?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y);a=Math.min(a,q.x);b=Math.min(b,q.y);e=Math.max(e,q.x);g=Math.max(g,q.y)});if(e<0||a>this.W||g<0||b>this.H)continue;x.closePath();
-      x.fillStyle=`rgb(${[c.r,c.g,c.b].map(v=>Math.min(255,Math.round(255*Math.pow(v*k,.4545)))).join()})`;x.fill();const im=s.imgs.get(i);if(im&&l>.3){const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),z=Math.max(e-a,g-b);x.save();x.clip();x.globalAlpha=.9;x.drawImage(im,(w-m)/2,(h-m)*(h>w?.2:.5),m,m,(a+e-z)/2,(b+g-z)/2,z,z);x.restore()}if(s.sel[i]>.05){x.strokeStyle='#fff5dc';x.lineWidth=4*s.sel[i];x.stroke()}}
+      x.fillStyle=`rgb(${[c.r,c.g,c.b].map(v=>Math.min(255,Math.round(255*Math.pow(v*k,.4545)))).join()})`;x.fill();const im=s.imgs.get(i);if(im&&l>.3){const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height,m=Math.min(w,h),z=Math.max(e-a,g-b);x.save();x.clip();x.globalAlpha=.9;x.drawImage(im,(w-m)/2,(h-m)*(h>w?.2:.5),m,m,(a+e-z)/2,(b+g-z)/2,z,z);x.restore()}if(s.sel[i]>.05){x.strokeStyle='#fff5dc';x.lineWidth=4*s.sel[i];x.stroke()}}
     x.lineWidth=2.5;for(const m of this.arcs.children){const u=m.userData;x.strokeStyle='#'+u.u.c.value.getHexString();x.globalAlpha=clamp(u.u.f.value,0,1);x.beginPath();let on=false;u.pts.forEach((v,n)=>{if(n/u.pts.length>u.u.t.value)return;p.copy(v).applyQuaternion(this.Q);if(p.z<.2){on=false;return}const w=this.D-p.z,k=this.H/(2*this.tan*w),X=this.W/2+p.x*k+this.ox,Y=this.H/2-p.y*k+this.oy;on?x.lineTo(X,Y):x.moveTo(X,Y);on=true});x.stroke();x.globalAlpha=1}}
   // a thread: a curved line from one tile to another
   arc(a,b,color,delay=0){const an=a.angleTo(b),N=56,hgt=.06+an*.17,ax=new V3().crossVectors(a,b).normalize();if(ax.lengthSq()<.5)ax.set(0,1,0);const pts=[];for(let i=0;i<=N;i++){const t=i/N;pts.push(a.clone().applyAxisAngle(ax,an*t).multiplyScalar(1.022+Math.sin(Math.PI*t)*hgt))}
