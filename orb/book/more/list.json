@@ -108,5 +108,10 @@
 "magic-and-superstition":["Witchcraft","Salem witch trials","Alchemy","Astrology","Tarot","Friday the 13th","Evil eye","Haitian Vodou","Ouija","Nostradamus","Philosopher's stone","Feng shui"],
 "hoaxes-and-odd-beliefs":["Flat Earth","Moon landing conspiracy theories","Cottingley Fairies","Piltdown Man","Crop circle","Roswell incident","Cardiff Giant","Urban legend","Homeopathy","Phantom time conspiracy theory","Great Moon Hoax","Pseudoscience"],
 "memory":["Memory","Hyperthymesia","Method of loci","False memory","Déjà vu","Flashbulb memory","Forgetting curve","Eidetic memory","Childhood amnesia"],
-"numbers":["0","Pi","Prime number","Infinity","Golden ratio","Fibonacci sequence","Imaginary number","Googol","E (mathematical constant)","Graham's number","Binary number","Roman numerals"]
+"numbers":["0","Pi","Prime number","Infinity","Golden ratio","Fibonacci sequence","Imaginary number","Googol","E (mathematical constant)","Graham's number","Binary number","Roman numerals"],
+"shapes":["Geometry","Fractal","Mandelbrot set","Möbius strip","Klein bottle","Tesseract","Penrose tiling","Platonic solid","Pythagorean theorem","Topology","Menger sponge","Einstein problem"],
+"chance":["Probability","Monty Hall problem","Birthday problem","Gambler's fallacy","Game theory","Prisoner's dilemma","Randomness","Normal distribution","Benford's law","Simpson's paradox","Statistics","Infinite monkey theorem"],
+"forces-and-motion":["Gravity","Newton's laws of motion","Isaac Newton","Friction","Momentum","Centrifugal force","Terminal velocity","Buoyancy","Double pendulum","Chaos theory","Perpetual motion","Gyroscope"],
+"heat-and-energy":["Energy","Thermodynamics","Absolute zero","Entropy","Heat","Fire","Plasma (physics)","Nuclear fusion","Nuclear fission","Leidenfrost effect","Maxwell's demon","Superconductivity"],
+"light-and-sound":["Light","Speed of light","Laser","Sound","Doppler effect","Resonance","Radio wave","Infrared","Ultraviolet","Electromagnetic spectrum","Sonic boom","Holography"]
 }
