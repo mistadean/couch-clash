@@ -1,0 +1,25 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>model test</title><pre id="o" style="font:13px/18px system-ui;white-space:pre-wrap">starting</pre>
+<script type="module">
+const o=document.getElementById('o'),say=s=>{o.textContent+='\n'+s};
+say('cores '+navigator.hardwareConcurrency+' memory '+navigator.deviceMemory+' isolated '+crossOriginIsolated+' gpu '+!!navigator.gpu+' '+navigator.userAgent);
+const Q=new URLSearchParams(location.search),M=(Q.get('m')||'Xenova/nli-deberta-v3-xsmall').split(','),D=Q.get('d')||'q8';
+const PAIRS=[
+['Platelets stick to the edges of the wound and to one another, and strands of fibrin form a mesh that traps red blood cells and holds the clot together.','When you’re cut, tiny bits called platelets stick together, and a net forms across the hole.','E'],
+['Approximately 2.4 million new erythrocytes are produced per second in human adults.','You make about two million new red blood cells every second.','E'],
+['Horseshoe crabs use hemocyanin, which contains copper, instead of hemoglobin, giving their blood a blue colour.','Horseshoe crabs have blue blood that uses copper to carry oxygen.','E'],
+['Mount Tambora erupted in April 1815, the most powerful volcanic eruption in recorded history.','Mount Tambora erupted in 1816.','C'],
+['The oldest known musical instruments are bone flutes about 40,000 years old found in Germany.','The oldest known instruments are flutes carved from bone, found in Germany.','E'],
+['The Emu War was a military operation undertaken in Australia in late 1932 to address public concern over the number of emus.','In 1932 Australia sent the army after emus, and the emus won.','N'],
+['Wombats can run at up to 40 km/h and maintain that speed for 90 seconds.','A wombat can run at 40 km an hour.','E'],
+['The average depth of the ocean is about 3,688 metres.','The sea is nearly four kilometres deep on average.','E'],
+['The tower was completed in 1889 as the entrance to the World’s Fair and was meant to stand for 20 years.','The Eiffel Tower was only supposed to stand for 20 years.','E'],
+['Honey bees perform a waggle dance to tell other foragers the direction and distance of flowers.','Bees dance to show each other where the flowers are.','E'],
+['The great auk became extinct in 1844, when the last confirmed pair were killed on Eldey, off Iceland.','The last two great auks were killed in Scotland.','C'],
+['Coffee originated in Ethiopia, but the earliest credible evidence of coffee drinking comes from fifteenth-century Yemen.','Coffee drinking started in Yemen in the 1400s.','E']];
+try{const H=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');say('library ok '+(H.env.version||''));H.env.allowLocalModels=false;
+for(const m of M){try{let t=performance.now();const tk=await H.AutoTokenizer.from_pretrained(m),md=await H.AutoModelForSequenceClassification.from_pretrained(m,{dtype:D});say(m+' '+D+' loaded in '+((performance.now()-t)/1000|0)+' s, labels '+JSON.stringify(md.config.id2label));
+ const run=async(a,b)=>{const x=await tk(a,{text_pair:b,padding:true,truncation:true}),{logits}=await md(x),L=logits.tolist();return L.map(r=>{const e=r.map(Math.exp),s=e.reduce((p,q)=>p+q);return e.map(v=>(v/s).toFixed(2))})};
+ await run([PAIRS[0][0]],[PAIRS[0][1]]);t=performance.now();const out=[];for(const p of PAIRS)out.push((await run([p[0]],[p[1]]))[0]);const one=(performance.now()-t)/PAIRS.length;t=performance.now();await run(PAIRS.map(p=>p[0]),PAIRS.map(p=>p[1]));const bat=(performance.now()-t)/PAIRS.length;
+ say('one at a time '+one.toFixed(0)+' ms each, in a batch '+bat.toFixed(0)+' ms each');PAIRS.forEach((p,i)=>say('  '+p[2]+' '+out[i].join(' ')+'  '+p[1].slice(0,60)))}catch(e){say(m+' FAILED '+e)}}
+const e='Xenova/bge-small-en-v1.5';let t=performance.now();const ex=await H.pipeline('feature-extraction',e,{dtype:'q8'});say(e+' loaded in '+((performance.now()-t)/1000|0)+' s');const S=PAIRS.map(p=>p[0]);await ex(S.slice(0,2),{pooling:'cls',normalize:true});t=performance.now();await ex([...S,...S],{pooling:'cls',normalize:true});say('meaning vectors '+((performance.now()-t)/24).toFixed(0)+' ms each');say('done')}catch(e){say('FAILED '+e)}
+</script>
