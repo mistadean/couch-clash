@@ -313,14 +313,16 @@ async function runAsk(q,o={}){q=q.replace(/\s+/g,' ').trim().slice(0,240);if(!q)
   if(HARD.test(q)){end('care');return}
   try{await askReady()}catch(e){end('off');return}if(my!==askJob)return;
   // the AI reads what it's given and nothing else. N is what it's given
-  let ai=A.on(),look=o.dig||'';const speak=async(N,kind)=>{const C=new AbortController();t.notes=N.map(n=>n.r?{r:n.r}:{i:n.i});t.N=N;const out=await A.tell({q:real,past,notes:N,kind},s=>{if(my!==askJob){C.abort();return}t.text=A.read(s,1).text;askLive(t)},C.signal);return A.read(out)};
-  if(o.dig===undefined){const F=await A.find(real,past,at);if(my!==askJob)return;t.hits=F.hits;t.near=F.R.filter((r,k)=>!k||r.all>=.5).slice(0,3).map(r=>r.i);if(F.kind!=='again'){t.step=`Reading ${and(F.hits.slice(0,3).map(i=>T[i].name))}`;askLive(t);askTour(F.hits.slice(0,4),my)}
+  // "how long do they live?" needs to know who "they" are
+  const who=at!==null?T[at].name:last&&A.points(real)?last.art||(T[last.ids[0]??last.hits[0]]||{}).name||'':'',full=who&&!real.toLowerCase().includes(who.toLowerCase())?`${who}: ${real}`:real;
+  let ai=A.on(),look=o.dig||'';const speak=async(N,kind)=>{const C=new AbortController();t.notes=N.map(n=>n.r?{r:n.r}:{i:n.i});t.N=N;const out=await A.tell({q:full,past,notes:N,kind},s=>{if(my!==askJob){C.abort();return}t.text=A.read(s,1).text;askLive(t)},C.signal);return A.read(out)};
+  if(o.dig===undefined){const F=await A.find(real,past,at);if(my!==askJob)return;t.hits=F.hits;t.near=F.R.filter((r,k)=>!k||r.all>=.5&&r.s>F.R[0].s*.5).slice(0,3).map(r=>r.i);if(F.kind!=='again'){t.step=`Reading ${and(F.hits.slice(0,3).map(i=>T[i].name))}`;askLive(t);askTour(F.hits.slice(0,4),my)}
     if(ai&&F.hits.length)try{const again=F.kind==='again'&&last&&last.N,r=await speak(again||A.notes(F,F.kind==='again'&&last?last.q:real),again?last.kind:'orb');t.text=r.text;look=r.look;if(r.text){t.kind=again?last.kind:'orb';if(again&&last.art)t.art=last.art;t.look=look}}catch(e){ai=false;t.why=e.why||'down';t.text=''}
     if(my!==askJob)return;
     if(!ai){if(F.kind==='like'){t.kind='orb';t.say=`These are the closest tiles to ${T[F.of].name}.`;t.ids=F.hits.slice(0,4)}
       else if(F.kind==='again'){const L=A.about(F.hits[0],real,new Set(past.flatMap(p=>p.lines.map(x=>x.t))));if(L.length){t.kind='orb';t.lines=L}else{t.kind='orb';t.say=`That’s everything the orb has on ${T[F.hits[0]].name}.`;t.ids=F.hits.slice(0,1)}}
       else{const g=A.closest(F,real);if(g.L.length&&(g.c>=.6||F.about)){t.kind='orb';t.pick=1;t.say=g.L.length>1?'These pages are the closest to that.':'This page is the closest to that.';t.ids=g.L.map(x=>x.i);t.bits=Object.fromEntries(g.L.map(x=>[x.i,x.t]))}}}}
-  if(!t.kind){t.step=o.dig===undefined?'That one’s not on the orb, so it’s digging':'Digging';askLive(t);const D=await A.dig(real,look,x=>{if(my===askJob){t.step=`Digging through the full article on ${x}`;askLive(t)}}).catch(()=>null);if(my!==askJob)return;
+  if(!t.kind){t.step=o.dig===undefined?'That one’s not on the orb, so it’s digging':'Digging';askLive(t);const D=await A.dig(full,look,x=>{if(my===askJob){t.step=`Digging through the full article on ${x}`;askLive(t)}}).catch(()=>null);if(my!==askJob)return;
     if(D){t.art=D.title;if(ai)try{const r=await speak(D.lines.map(l=>({name:D.title+(l.at?', '+l.at:''),text:l.t,r:l.r})),'dug');t.text=r.text;if(r.text)t.kind='dug'}catch(e){ai=false;t.why=e.why||'down';t.text=''}
       if(my!==askJob)return;if(!ai&&D.v>=.6){t.kind='dug';t.lines=D.lines.slice(0,Math.max(1,D.n))}}}
   // light up the pages that were really used

@@ -14,11 +14,12 @@ const META=/\b(say|explain|put|tell|simply|simple|simpler|simplest|easy|easier|a
 const more1=q=>[...new Set(terms(q.replace(META,' ')))];
 // pages nearest in meaning, worked out by the helper. Handy when nobody used the same words
 async function near(q){if(!helper)return[];const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);try{const r=await fetch(helper+'/near',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q}),signal:c.signal});return r.ok?(await r.json()).near||[]:[]}catch(e){return[]}finally{clearTimeout(t)}}
-export async function find(q,past=[],about=null){const last=past[past.length-1]||(about!==null?{q:'',hits:[about],ids:[about]}:null),own=more1(q);
+export const points=q=>BACK.test(q);
+export async function find(q,past=[],about=null){const last=past[past.length-1]||(about!==null?{q:I.T[about].name,hits:[about],ids:[about]}:null),own=more1(q);
   if(last&&last.hits.length&&!own.length){ // "say that more simply", "what else is like that?"
     if(LIKE.test(q)){const i=last.ids[0]??last.hits[0],R=like(I,i,6);return{kind:'like',of:i,hits:R.map(r=>r.i),R}}
     return{kind:'again',hits:last.hits,R:rank(I,last.q,8).filter(r=>last.hits.includes(r.i))}}
-  const boost=new Map();if(about!==null)boost.set(about,60);const back=last&&(BACK.test(q)||own.length<2);if(back)(last.ids.length?last.ids:last.hits).slice(0,3).forEach((i,k)=>boost.set(i,16-4*k));
+  const boost=new Map();if(about!==null)boost.set(about,60);const back=last&&(!past.length||BACK.test(q)||own.length<2);if(back)(last.ids.length?last.ids:last.hits).slice(0,3).forEach((i,k)=>boost.set(i,16-4*k));
   let R=rank(I,q,12,boost);const N=await near(back?last.q+' '+q:q);
   // put the two lists together: a page that both of them like goes to the front
   if(N.length){const s=new Map();R.forEach((r,k)=>s.set(r.i,(s.get(r.i)||0)+1.15/(4+k)+(boost.has(r.i)?.2:0)));N.forEach((i,k)=>s.set(i,(s.get(i)||0)+1/(4+k)));const by=new Map(R.map(r=>[r.i,r]));R=[...s].sort((a,b)=>b[1]-a[1]).map(([i])=>by.get(i)||{i,s:0,c:0,all:0,L:[]})}
