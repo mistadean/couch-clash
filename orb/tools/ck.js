@@ -2,7 +2,7 @@
 import*as P_ from'../src/page.js';
 import*as W from'../src/wiki.js';
 const o=document.getElementById('o'),Q=new URLSearchParams(location.search),V=Q.get('v')||Date.now(),J=u=>fetch(u+'?v='+V).then(r=>r.json()),nap=ms=>new Promise(r=>setTimeout(r,ms)),say=s=>{o.textContent=s};
-const db=await new Promise((r,j)=>{const q=indexedDB.open('ck',1);q.onupgradeneeded=()=>{for(const s of['art','r1','r2'])q.result.createObjectStore(s)};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const db=await new Promise((r,j)=>{const q=indexedDB.open(Q.get('db')||'ck',1);q.onupgradeneeded=()=>{for(const s of['art','r1','r2'])q.result.createObjectStore(s)};q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const put=(s,k,v)=>new Promise((r,j)=>{const t=db.transaction(s,'readwrite');t.objectStore(s).put(v,k);t.oncomplete=r;t.onerror=()=>j(t.error)}),got=(s,k)=>new Promise((r,j)=>{const q=db.transaction(s).objectStore(s).get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}),keys=s=>new Promise(r=>{const q=db.transaction(s).objectStore(s).getAllKeys();q.onsuccess=()=>r(q.result)});
 const D=await J('../data.json'),T=[];D.g.forEach((g,gi)=>g[3].forEach((s,si)=>s[2].forEach(t=>T.push({name:t[0],title:t[1]||t[0],g:gi,s:si}))));
 const PG=await J('pg.json');
