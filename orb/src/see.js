@@ -20,14 +20,16 @@ export async function photos(I,ids,q,n=3,was=new Set()){const P=await load(),S=a
   // one from each page first, then seconds
   const L=[];for(let r=0;r<3;r++)for(const s of S)if(s[r])L.push({...s[r],r});const C=L.slice(0,n+2);await info(C.map(x=>x.id));const seen=new Set();
   return C.filter(x=>{const y=INFO.get(x.id);if(!y||seen.has(y.f))return false;seen.add(y.f);Object.assign(x,y,{k:'i'});return true}).slice(0,n)}
+// captions can run on. The first sentence is plenty
+const brief=t=>{const s=(t||'').split(/(?<=[^.\s]{3}[.!?])\s+(?=[A-Z“"])/)[0].trim();return s.length>170?s.slice(0,168).replace(/[\s,;]+\S*$/,'')+'…':s};
 const best=(I,q,L)=>{const S=pick(I,q,L.map(m=>({t:m.cap+' '+m.f.replace(/\.\w+$/,'').replace(/[-_]/g,' ')})),1)[0];return L[S?S.k:0]};
 // the video that fits best. Nothing over ten minutes
 export async function clip(I,title,q){const L=(await W.media(title)).filter(m=>m.t==='v'&&!W.TOUCHY.test(m.f+' '+m.cap));if(!L.length)return null;const a=best(I,q,L),F=await W.files([a,...L.filter(m=>m!==a)].slice(0,4).map(m=>m.f));
-  for(const m of[a,...L.filter(m=>m!==a)]){const f=F[m.f];if(!f||f.dur>600||!(f.src.length||f.url))continue;return{k:'v',id:m.f,f:m.f,cap:m.cap||f.desc||'',poster:f.poster,src:f.src.length?f.src.map(d=>({src:d.src,type:(d.type||'').replace(/&quot;/g,'"'),width:d.width||0})):[{src:f.url,type:f.mime||'',width:0}],by:[f.by||'Wikimedia Commons',f.lic].filter(Boolean).join(', '),page:f.page}}return null}
+  for(const m of[a,...L.filter(m=>m!==a)]){const f=F[m.f];if(!f||f.dur>600||!(f.src.length||f.url))continue;return{k:'v',id:m.f,f:m.f,cap:brief(m.cap||f.desc),poster:f.poster,src:f.src.length?f.src.map(d=>({src:d.src,type:(d.type||'').replace(/&quot;/g,'"'),width:d.width||0})):[{src:f.url,type:f.mime||'',width:0}],by:[f.by||'Wikimedia Commons',f.lic].filter(Boolean).join(', '),page:f.page}}return null}
 // for an answer that was dug up: a photo from that article. No portraits, and nothing that's only a chart
 const WHO=/\b(born|1[89]\d\d|20\d\d)\b.*\)|\b(?:politician|actor|actress|singer|footballer|cricketer|player|author|writer|scientist|physicist|president|minister|king|queen)\b/i;
 // ats = the parts of the article the answer leaned on. A picture from one of those beats anything else
 export async function fromArticle(I,title,q,was=new Set(),ats=[]){const k=W.known(title)||(await W.thumbs([title]))[0]||{};if(WHO.test(k.desc||''))return[];const P=await P_.page(title);if(!P)return[];const on=new Set(ats),L=[];
   P.all.forEach((s,n)=>{const near=on.has(s===P.lead?'':s.name)?2:s.up&&on.has(s.up.name)||s.kids.some(x=>on.has(x.name))?1:0;for(const m of s.figs)if(m.t==='i'&&!m.svg&&!was.has(m.f)&&!FIT.test(m.f)&&!/\.(gif|tiff?)$/i.test(m.f)&&!W.TOUCHY.test(m.f+' '+m.cap)&&!/\b(portrait|bust|map|flag|coat of arms)\b|\bphotograph of [A-Z]/i.test(m.f+' '+m.cap))L.push({...m,v:near*.3-n*.002})});
   if(!L.length)return[];for(const y of pick(I,q,L.map(m=>({t:m.cap+' '+m.f.replace(/\.\w+$/,'').replace(/[-_]/g,' ')})),L.length))L[y.k].v+=y.c;const a=L.sort((x,y)=>y.v-x.v)[0],F=(await W.files([a.f]).catch(()=>({})))[a.f]||{};
-  return[{k:'i',id:a.f,f:a.f,src:a.src,big:FP(a.f,1280),h:'',x:a.cap||F.desc||'',by:[F.by||'Wikimedia Commons',F.lic].filter(Boolean).join(', '),page:F.page||'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)}]}
+  return[{k:'i',id:a.f,f:a.f,src:a.src,big:FP(a.f,1280),h:'',x:brief(a.cap||F.desc),by:[F.by||'Wikimedia Commons',F.lic].filter(Boolean).join(', '),page:F.page||'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(a.f)}]}
