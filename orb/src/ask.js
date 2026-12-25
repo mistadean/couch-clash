@@ -4,7 +4,7 @@ import{index,rank,like,gather,terms}from'./find.js';
 import*as W from'./wiki.js';
 import*as P_ from'./page.js';
 let I=null,going=null,helper='';
-export const on=()=>!!helper,set=u=>{helper=u};
+export const on=()=>!!helper,set=u=>{helper=u},words=()=>I;
 // the words of every page, and where the AI lives. No address there means it isn't switched on
 export function ready(T,short,more){return going||(going=(async()=>{const[p,h]=await Promise.all([fetch('ask/pages.json?v=1').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),fetch('ask/helper.json?t='+Math.floor(Date.now()/6e4)).then(r=>r.json()).catch(()=>({}))]);
   helper=h.url||'';I=await index(T,p,await short,more,()=>new Promise(r=>setTimeout(r)));return I})().catch(e=>{going=null;throw e}))}
