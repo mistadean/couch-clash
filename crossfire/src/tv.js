@@ -26,7 +26,7 @@ function hear(c,d){
   if(d.t==='hi'){const id=String(d.id||'').slice(0,40);if(!id)return;let p=P.find(q=>q.id===id);if(!p){p={id:id};P.push(p);sfx.tick()}if(p.conn&&p.conn!==c){const o=p.conn;p.conn=null;try{o.close()}catch(e){}}p.conn=c;p.name=clean(d.name);p.on=true;p.heard=Date.now();if(phase!=='lobby'){const s=seatOf(p);if(s>=0){seats[s].name=p.name;WHO[s]=p.name}}changed();sync(p);return}
   const p=P.find(q=>q.conn===c);if(!p)return;p.heard=Date.now();if(!p.on){p.on=true;changed();sync(p)}
   if(d.t==='p')return tell(c,{t:'p'});
-  if(d.t==='lock'&&phase==='turn'&&d.r===S.round&&d.g===stamp){const s=seatOf(p);if(s<0)return;const v=(x,a,b,z)=>isFinite(x)&&x!==null?clamp(Math.round(+x),a,b):z;p.plan={ang:v(d.ang,2,178,60),pow:v(d.pow,15,100,55),arm:B.ARMS[d.arm]?d.arm:'shell',move:v(d.move,-1,1,0),dropX:v(d.dropX,20,W-20,750)};sfx.lock();shown();waiting();ready();return}
+  if(d.t==='lock'&&phase==='turn'&&d.r===S.round&&d.g===stamp){const s=seatOf(p);if(s<0||!S.tanks[s].alive)return;const v=(x,a,b,z)=>isFinite(x)&&x!==null?clamp(Math.round(+x),a,b):z;p.plan={ang:v(d.ang,2,178,60),pow:v(d.pow,15,100,55),arm:B.ARMS[d.arm]?d.arm:'shell',move:v(d.move,-1,1,0)};sfx.lock();shown();waiting();ready();return}
   if(d.t==='unlock'&&phase==='turn'){p.plan=null;shown();waiting();return}
   if(d.t==='bye'){p.on=false;if(phase==='lobby')P.splice(P.indexOf(p),1);changed();return}
   if(p!==lead())return;
@@ -41,6 +41,7 @@ function hear(c,d){
 function sync(p){
   const me=seatOf(p),l=lead()===p,base={lead:l,snd:sound};
   if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),skill:skill===1.7?0:skill===1?1:2}));
+  if(phase==='turn'&&!S.tanks[me].alive)return tell(p.conn,Object.assign(base,{t:'out',at:S.tanks[me].outAt,wait:waitNames()}));
   if(phase==='turn')return tell(p.conn,Object.assign(base,turnFor(p,me)));
   if(phase==='fight')return tell(p.conn,Object.assign(base,{t:'fight'}));
   if(phase==='over')tell(p.conn,Object.assign(base,{t:'over',win:seats[S.won].name,won:me===S.won,lead:l}));
@@ -52,7 +53,7 @@ function turnFor(p,me){
   return{t:'turn',g:stamp,r:S.round,wind:S.wind,sea:S.sea,top:top,fir:fir,sc:S.scars.map(q=>[Math.round(q.x),Math.round(q.y),q.r]),me:me,who:seats.map(q=>q.name),ammo:S.tanks[me].ammo,gh:gh,
     tk:S.tanks.map(t=>({x:t.x,y:t.y,hp:t.hp,alive:t.alive,ang:t.ang})),pow:S.tanks[me].pow,lost:S.tanks[me].was==null?0:Math.round(S.tanks[me].was-S.tanks[me].hp),locked:p.plan&&!p.plan.skip?p.plan:null,wait:waitNames()};
 }
-const holdouts=()=>seats.filter(q=>q.pid).map(q=>P.find(x=>x.id===q.pid)).filter(p=>p&&!p.plan),waitNames=()=>holdouts().map(p=>p.name);
+const holdouts=()=>seats.filter((q,i)=>q.pid&&S.tanks[i].alive).map(q=>P.find(x=>x.id===q.pid)).filter(p=>p&&!p.plan),waitNames=()=>holdouts().map(p=>p.name);
 function waiting(){const w=waitNames();here().forEach(p=>tell(p.conn,{t:'wait',w:w,lead:lead()===p}))}
 function changed(){shown();if(phase==='turn'){waiting();here().forEach(p=>{if(seatOf(p)<0)sync(p)})}else here().forEach(sync)}
 
@@ -66,6 +67,7 @@ function play(s){S=s;S.ev=[];WHO=seats.map(q=>q.name);trails=[];bits.length=word
 function turn(){
   phase='turn';mode='turn';turnAt=Date.now();P.forEach(p=>p.plan=null);botPlans={};const s=S;seats.forEach((q,i)=>{if(!q.pid)setTimeout(()=>{if(S===s&&phase==='turn'&&!botPlans[i])botPlans[i]=B.bot(S,i,skill)},120+i*130)});
   save();fit();shown();here().forEach(sync);say(S.round>5?'The sea is rising. Aim on your phones':S.round===5?'The sea starts rising after this round':'Aim on your phones');
+  if(!holdouts().length){say('Down to the bots');setTimeout(()=>{if(S===s)ready()},pace>1?60:1500)}
 }
 function ready(){if(phase==='turn'&&!holdouts().length)fire()}
 function fire(){
@@ -101,7 +103,7 @@ function shown(){
   if(phase==='lobby'){const h=here().slice(0,6),b=nBots();$('ppl').innerHTML=h.map((p,i)=>'<li style="--c:'+COL[i]+'">'+esc(p.name)+(p===l?'<small>picks the battle</small>':'')+'</li>').join('')+Array(b+1).join('x').split('').map((_,i)=>'<li class="bot" style="--c:'+COL[h.length+i]+'">Bot</li>').join('');
     $('hint').textContent=!h.length?'Scan the code with your phone to join':h.length+b<2?'One more player or a bot, and you can start':'When everyone is in, '+l.name+' starts the battle';$('tally').textContent=tally()}
   $('seats').hidden=phase==='lobby';
-  if(phase!=='lobby')$('seats').innerHTML=S.tanks.map((t,i)=>{const q=seats[i],p=q.pid&&P.find(x=>x.id===q.pid),st=phase!=='turn'?'':q.pid?(p&&p.plan?'Locked in':p&&p.on?(t.alive?'Aiming':'Picking a bomb'):'Phone lost'):'Locked in';
+  if(phase!=='lobby')$('seats').innerHTML=S.tanks.map((t,i)=>{const q=seats[i],p=q.pid&&P.find(x=>x.id===q.pid),st=phase!=='turn'||!t.alive?'':q.pid?(p&&p.plan?'Locked in':p&&p.on?'Aiming':'Phone lost'):'Locked in';
     return'<div class="'+(t.alive?'':'out ')+(st==='Locked in'?'in':'')+'" style="--c:'+COL[i]+'"><b>'+esc(q.name)+'</b><i><u style="width:'+Math.round(t.hp)+'%"></u></i><small>'+(st||(t.alive?'':'Out'))+'</small></div>'}).join('');
   $('snd').hidden=!sound||!!(ac&&ac.state==='running');
 }

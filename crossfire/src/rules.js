@@ -20,13 +20,13 @@ var B=(function(){
   function shot(s,o,arm,x,y,vx,vy){s.shots.push({o:o,arm:arm,x:x,y:y,vx:vx,vy:vy,t:0,b:0,roll:false})}
   /* everyone's plan goes in, then step() plays it out for everybody at once */
   function begin(s,plans){
-    s.tanks.forEach(function(t){var p=plans[t.id]||{};t.go=p;if(t.alive){t.ang=p.ang==null?t.ang:p.ang;t.pow=p.pow==null?t.pow:p.pow;t.arm=p.arm&&(p.arm==='shell'||t.ammo[p.arm]>0)?p.arm:'shell';t.left=(p.move||0)*78}else if(p.dropX!=null)t.dropX=p.dropX;t.was=t.hp});
+    s.tanks.forEach(function(t){var p=plans[t.id]||{};t.go=p;if(t.alive){t.ang=p.ang==null?t.ang:p.ang;t.pow=p.pow==null?t.pow:p.pow;t.arm=p.arm&&(p.arm==='shell'||t.ammo[p.arm]>0)?p.arm:'shell';t.left=(p.move||0)*78}t.was=t.hp});
     s.phase='move';s.t=0;s.still=0;
   }
   function fireAll(s){
     s.tanks.forEach(function(t){
       if(t.go.skip)return;
-      if(!t.alive){if(t.go.dropX!=null)shot(s,t.id,'drop',t.dropX,-260-Math.random()*160,0,60);return}
+      if(!t.alive)return;
       if(t.arm!=='shell')t.ammo[t.arm]--;
       if(t.arm==='dome'){t.dome=true;s.ev.push({k:'dome',x:t.x,y:t.y});return}
       var a=t.ang*Math.PI/180,m=muzzle(t,s),v=t.pow*VP;shot(s,t.id,t.arm,m.x,m.y,Math.cos(a)*v,-Math.sin(a)*v);s.ev.push({k:'fire',x:m.x,y:m.y,o:t.id,a:a});
@@ -88,7 +88,7 @@ var B=(function(){
   function path(s,x0,ang,pow,max,keep){var a=ang*Math.PI/180,p={x:x0+Math.cos(a)*32,y:gy(s,x0)-22-Math.sin(a)*32,vx:Math.cos(a)*pow*VP,vy:-Math.sin(a)*pow*VP,t:0},o=[];while(p.t<(max||9)){fly(s,p,1/60);if(keep)o.push(p.x,p.y);if(p.y>s.sea+40||(p.x>=0&&p.x<=W&&p.y>=gy(s,p.x)))break}return keep?o:p}
   function bot(s,id,skill){
     var t=s.tanks[id],foes=s.tanks.filter(function(q){return q.alive&&q.id!==id});if(!foes.length)return{};
-    if(!t.alive)return{dropX:foes[Math.floor(Math.random()*foes.length)].x+rnd(-70,70)};
+    if(!t.alive)return{};
     var e=foes[Math.floor(Math.random()*foes.length)];if(t.mad>=0&&s.tanks[t.mad].alive&&Math.random()<.5)e=s.tanks[t.mad];
     var move=Math.random()<(t.was!=null&&t.hp<t.was-4?.65:.25)?(Math.random()<.5?-1:1):0,x=t.x+move*78;if(x<190||x>W-190){move=0;x=t.x}
     var top={d:1e9},i;for(i=0;i<90;i++){var L=e.x<x,an=L?rnd(100,155):rnd(25,80),po=rnd(28,100),p=path(s,x,an,po),d=Math.hypot(p.x-e.x,p.y-e.y);if(Math.abs(p.x-x)<95)d+=300;if(d<top.d)top={d:d,an:an,po:po}}

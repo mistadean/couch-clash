@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),PI=Math.PI,COL=['#ff7a33','#57a9d9','#e8bf
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=B.rnd,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S=B.fresh(4),ME=-1,WHO=[],mode='idle',whole=false,sound=true,ghost=null,plan={ang:60,pow:55,arm:'shell',move:0,dropX:750};
+let S=B.fresh(4),ME=-1,WHO=[],mode='idle',whole=false,sound=true,ghost=null,plan={ang:60,pow:55,arm:'shell',move:0};
 const ICON={shell:'<circle cx="12" cy="11" r="5"/>',heavy:'<circle cx="12" cy="11" r="9"/>',cluster:'<circle cx="12" cy="5" r="3"/><circle cx="5" cy="13" r="3"/><circle cx="12" cy="17" r="3"/><circle cx="19" cy="13" r="3"/>',roller:'<path d="M1 7l22 11v3H1z" opacity=".45"/><circle cx="9" cy="6" r="5"/>',fire:'<path d="M12 0c1 6 7 7 7 14a7 7 0 01-14 0c0-3 2-4 3-7 1 2 2 2 2 3 2-3 2-6 2-10z"/>',dome:'<path d="M2 19a10 10 0 0120 0h-3a7 7 0 00-14 0z"/><circle cx="12" cy="17" r="2.5"/>'};
 const TIP={shell:'A solid, dependable shell',heavy:'Heavy: one huge blast',cluster:'Cluster: splits into five at the top of its arc',roller:'Roller: lands, then runs downhill',fire:'Fire: burns along the ground',dome:'Shield: shells bounce off, but you don\'t fire'};
 
@@ -95,7 +95,7 @@ function draw(){
     if(me.alive){const x=minX(me.x+plan.move*78),y=B.gy(S,x);if(plan.move)tank(me,x,y,plan.ang*PI/180,{slope:B.slope(S,x),alpha:.45});
       if(plan.arm==='dome'){g.strokeStyle='rgba(210,240,250,.9)';g.lineWidth=3;g.beginPath();g.arc(x,y-13,46,0,7);g.stroke()}
       else{const p=B.path(S,x,plan.ang,plan.pow,1.05,true);for(let i=6;i<p.length;i+=10){g.globalAlpha=1-i/p.length*.8;g.fillStyle='#fff6df';g.beginPath();g.arc(p[i],p[i+1],3.2/Math.sqrt(cam.z),0,7);g.fill()}g.globalAlpha=1}
-    }else{const x=plan.dropX;g.strokeStyle=COL[ME];g.lineWidth=3/Math.sqrt(cam.z);g.setLineDash([10,8]);g.beginPath();g.moveTo(x,-900);g.lineTo(x,B.gy(S,x));g.stroke();g.setLineDash([]);g.beginPath();g.arc(x,B.gy(S,x),30,0,7);g.stroke()}
+    }
   }
   S.tanks.forEach(t=>{if(!t.alive)return;const mine=t.id===ME&&mode==='plan',a=(mine&&!plan.move?plan.ang:t.sa==null?t.ang:t.sa)*PI/180;tank(t,t.x,t.y,a,{slope:t.air?clamp(t.vx*.004,-.6,.6):B.slope(S,t.x),kick:kicks[t.id]});
     if(t.dome){g.fillStyle='rgba(200,236,248,.22)';g.strokeStyle='rgba(225,246,252,.9)';g.lineWidth=2.5;g.beginPath();g.arc(t.x,t.y-13,46,0,7);g.fill();g.stroke()}});
