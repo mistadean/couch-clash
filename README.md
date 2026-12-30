@@ -9,7 +9,7 @@ Free arcade party games for up to 10 players (co-op modes take everyone; most ot
 3. The leader's phone controls everything: game choice, bots, sound, music, TV screen size, start, restart, quit.
 4. Anyone can pause from their phone (⏸). Press P on a keyboard to pause too.
 
-**Crossfire** (test page, not in the lobby yet): `/crossfire/`. Turn-based artillery for 1 to 6. Everyone aims in secret on their own phone, then every gun fires at once on the TV. Parts are in `crossfire/src`, joined by `build.sh`.
+**Crossfire** (test page, not in the lobby yet): `/crossfire/`. Turn-based artillery for 1 to 6. Everyone aims in secret on their own phone, then every gun fires at once on the TV. Two kinds of battle: Classic (one tank each) and Squads (two or three tanks each on a wider map; all can roll, one fires). Parts are in `crossfire/src`, joined by `build.sh`.
 
 Modes:
 - **Party Cup**: Goal Guard, Ice Sumo and Tile Takeover back to back (or play any one on its own).
