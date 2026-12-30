@@ -5,7 +5,7 @@ const $=i=>document.getElementById(i),PI=Math.PI,COL=['#ff7a33','#57a9d9','#e8bf
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=B.rnd,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S=B.fresh(4),ME=-1,WHO=[],mode='idle',whole=false,sound=true,ghost=null,plan={ang:60,pow:55,arm:'shell',move:0};
+let S=B.fresh(4),ME=-1,WHO=[],mode='idle',whole=get('xf_zoom')!=='1',sound=true,ghost=null,plan={ang:60,pow:55,arm:'shell',move:0};
 const ICON={shell:'<circle cx="12" cy="11" r="5"/>',heavy:'<circle cx="12" cy="11" r="9"/>',cluster:'<circle cx="12" cy="5" r="3"/><circle cx="5" cy="13" r="3"/><circle cx="12" cy="17" r="3"/><circle cx="19" cy="13" r="3"/>',roller:'<path d="M1 7l22 11v3H1z" opacity=".45"/><circle cx="9" cy="6" r="5"/>',fire:'<path d="M12 0c1 6 7 7 7 14a7 7 0 01-14 0c0-3 2-4 3-7 1 2 2 2 2 3 2-3 2-6 2-10z"/>',dome:'<path d="M2 19a10 10 0 0120 0h-3a7 7 0 00-14 0z"/><circle cx="12" cy="17" r="2.5"/>'};
 const TIP={shell:'A solid, dependable shell',heavy:'Heavy: one huge blast',cluster:'Cluster: splits into five at the top of its arc',roller:'Roller: lands, then runs downhill',fire:'Fire: burns along the ground',dome:'Shield: shells bounce off, but you don\'t fire'};
 
@@ -59,7 +59,7 @@ function boom(e){const r=e.r,k=calm?.4:1;rings.push({x:e.x,y:e.y,r:r,t:0});bit('
   shake=Math.max(shake,k*r*.16);if(r>80)flash=calm?0:.35;scars.push({x:e.x,y:e.y,r:r});if(scars.length>40)scars.shift();dirt(e.x-r*1.5,e.x+r*1.5);sfx.boom(r)}
 
 function tank(t,x,y,a,o){ /* side-on, sitting on the slope */
-  const c=COL[t.id],sl=o.slope;g.save();g.translate(x,y);g.globalAlpha=o.alpha||1;
+  const c=COL[t.id],sl=o.slope;g.save();g.translate(x,y);const zm=clamp(.44/cam.z,1,1.6);g.scale(zm,zm);g.globalAlpha=o.alpha||1;
   g.save();g.rotate(sl);
   g.fillStyle='rgba(12,10,8,.35)';g.beginPath();g.ellipse(0,1,31,4,0,0,7);g.fill();g.restore();
   g.save();g.translate(0,-20);g.rotate(-a);const kick=o.kick||0;g.fillStyle='#20282a';g.fillRect(4-kick,-4.5,31,9);g.fillStyle='#5d6b6c';g.fillRect(4-kick,-4.5,31,3);g.fillStyle=c;g.fillRect(21-kick,-4.5,4,9);g.fillStyle='#20282a';g.fillRect(31-kick,-6,7,12);g.restore();

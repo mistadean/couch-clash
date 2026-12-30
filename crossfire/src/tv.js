@@ -2,7 +2,7 @@
 function startTV(){
 document.body.className='tv';
 const BOTS=['Mags','Dusty','Kev','Boss','Rip','Sal'],P=[];/* people: {id,name,conn,on,heard,plan} in joining order */
-let code='',bots=2,skill=1,seats=[],phase='lobby',wins={},peer=null,left=0,trails=[],pace=1,botPlans={},stamp=0,turnAt=0;
+let code='',bots=2,skill=1,clockS=20,due=0,shownS=-1,seats=[],phase='lobby',wins={},peer=null,left=0,trails=[],pace=1,botPlans={},stamp=0,turnAt=0;
 const lead=()=>P.filter(p=>p.on)[0],here=()=>P.filter(p=>p.on),clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 const nBots=()=>Math.min(bots,6-Math.min(6,here().length)),seatOf=p=>seats.findIndex(q=>q.pid===p.id);
 
@@ -32,6 +32,7 @@ function hear(c,d){
   if(p!==lead())return;
   if(d.t==='bots'&&phase==='lobby'){bots=clamp(+d.v||0,0,5);changed()}
   if(d.t==='skill'&&phase==='lobby'){skill=[1.7,1,.5][+d.v]||1;changed()}
+  if(d.t==='clock'&&phase==='lobby'){clockS=[0,20,40].indexOf(+d.v)<0?20:+d.v;changed()}
   if(d.t==='snd'){sound=!sound;changed()}
   if(d.t==='start'&&(phase==='lobby'||phase==='over'))start();
   if(d.t==='lobby'&&phase!=='fight')toLobby();
@@ -40,7 +41,7 @@ function hear(c,d){
 /* ---------- What each phone is told ---------- */
 function sync(p){
   const me=seatOf(p),l=lead()===p,base={lead:l,snd:sound};
-  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),skill:skill===1.7?0:skill===1?1:2}));
+  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),clock:clockS,skill:skill===1.7?0:skill===1?1:2}));
   if(phase==='turn'&&!S.tanks[me].alive)return tell(p.conn,Object.assign(base,{t:'out',at:S.tanks[me].outAt,wait:waitNames()}));
   if(phase==='turn')return tell(p.conn,Object.assign(base,turnFor(p,me)));
   if(phase==='fight')return tell(p.conn,Object.assign(base,{t:'fight'}));
@@ -50,9 +51,12 @@ function turnFor(p,me){
   const top=[],fir=[];for(let x=0;x<=W;x+=2){top.push(Math.round(S.top[x]));fir.push(Math.round((S.first||S.top)[x]))}
   const tr=trails[me]||[],st=Math.max(1,Math.ceil(tr.length/2/70)),gh=[];for(let i=0;i<tr.length;i+=2*st)gh.push(Math.round(tr[i]),Math.round(tr[i+1]));
   /* everyone's position and health is public. Ammo, last shot and the locked plan go to their owner only */
-  return{t:'turn',g:stamp,r:S.round,wind:S.wind,sea:S.sea,top:top,fir:fir,sc:S.scars.map(q=>[Math.round(q.x),Math.round(q.y),q.r]),me:me,who:seats.map(q=>q.name),ammo:S.tanks[me].ammo,gh:gh,
+  return{t:'turn',left:due?Math.max(1000,due-Date.now()):0,g:stamp,r:S.round,wind:S.wind,sea:S.sea,top:top,fir:fir,sc:S.scars.map(q=>[Math.round(q.x),Math.round(q.y),q.r]),me:me,who:seats.map(q=>q.name),ammo:S.tanks[me].ammo,gh:gh,
     tk:S.tanks.map(t=>({x:t.x,y:t.y,hp:t.hp,alive:t.alive,ang:t.ang})),pow:S.tanks[me].pow,lost:S.tanks[me].was==null?0:Math.round(S.tanks[me].was-S.tanks[me].hp),locked:p.plan&&!p.plan.skip?p.plan:null,wait:waitNames()};
 }
+/* phones lock themselves in when time is up. Anyone still missing 2 seconds later holds fire. With no phones connected the clock waits */
+const TURNSAY=()=>S.round>5?'The sea is rising. Aim on your phones':S.round===5?'The sea starts rising after this round':'Aim on your phones';
+setInterval(()=>{if(phase!=='turn'||!due)return;const n=Date.now();if(!here().length){due=Math.max(due,n+10000);return}const s=Math.max(0,Math.ceil((due-n)/1000));if(s!==shownS){shownS=s;say(TURNSAY()+': '+s);if(s<=5&&s>0)sfx.tick()}if(n>due+2000){holdouts().forEach(p=>p.plan={skip:true});ready()}},200);
 const holdouts=()=>seats.filter((q,i)=>q.pid&&S.tanks[i].alive).map(q=>P.find(x=>x.id===q.pid)).filter(p=>p&&!p.plan),waitNames=()=>holdouts().map(p=>p.name);
 function waiting(){const w=waitNames();here().forEach(p=>tell(p.conn,{t:'wait',w:w,lead:lead()===p}))}
 function changed(){shown();if(phase==='turn'){waiting();here().forEach(p=>{if(seatOf(p)<0)sync(p)})}else here().forEach(sync)}
@@ -65,8 +69,8 @@ function start(){
 }
 function play(s){S=s;S.ev=[];WHO=seats.map(q=>q.name);trails=[];bits.length=words.length=rings.length=0;hp=S.tanks.map(t=>t.hp);newLand();stamp=Math.floor(Math.random()*1e9);S.tanks.forEach(t=>t.sa=t.ang);$('lobby').hidden=$('over').hidden=true;turn()}
 function turn(){
-  phase='turn';mode='turn';turnAt=Date.now();P.forEach(p=>p.plan=null);botPlans={};const s=S;seats.forEach((q,i)=>{if(!q.pid)setTimeout(()=>{if(S===s&&phase==='turn'&&!botPlans[i])botPlans[i]=B.bot(S,i,skill)},120+i*130)});
-  save();fit();shown();here().forEach(sync);say(S.round>5?'The sea is rising. Aim on your phones':S.round===5?'The sea starts rising after this round':'Aim on your phones');
+  phase='turn';mode='turn';turnAt=Date.now();due=clockS&&S.tanks.some((t,i)=>t.alive&&seats[i].pid)?turnAt+(clockS+(S.round===1?10:0))*1000:0;shownS=-1;P.forEach(p=>p.plan=null);botPlans={};const s=S;seats.forEach((q,i)=>{if(!q.pid)setTimeout(()=>{if(S===s&&phase==='turn'&&!botPlans[i])botPlans[i]=B.bot(S,i,skill)},120+i*130)});
+  save();fit();shown();here().forEach(sync);say(TURNSAY());
   if(!holdouts().length){say('Down to the bots');setTimeout(()=>{if(S===s)ready()},pace>1?60:1500)}
 }
 function ready(){if(phase==='turn'&&!holdouts().length)fire()}
@@ -94,7 +98,7 @@ function results(){const w=S.won;$('overT').textContent=WHO[w]+' holds the field
   $('overW').textContent=tally();$('over').hidden=false;say('');shown();here().forEach(sync)}
 const tally=()=>{const k=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]);return k.length?'Wins so far: '+k.map(n=>n+' '+wins[n]).join(', '):''};
 function toLobby(){phase='lobby';mode='idle';for(let i=P.length-1;i>=0;i--)if(!P[i].on)P.splice(i,1);seats=[];S=B.fresh(5);WHO=[];hp=S.tanks.map(t=>t.hp);bits.length=0;S.tanks.length=0;newLand();fit();$('over').hidden=true;$('lobby').hidden=false;say('');save();changed()}
-function save(){put('xf_tv',JSON.stringify({at:Date.now(),wins:wins,bots:bots,skill:skill,seats:phase==='turn'?seats:null,S:phase==='turn'?S:null}))}
+function save(){put('xf_tv',JSON.stringify({at:Date.now(),wins:wins,bots:bots,skill:skill,clock:clockS,seats:phase==='turn'?seats:null,S:phase==='turn'?S:null}))}
 
 /* ---------- TV words ---------- */
 const say=t=>{$('tvsay').textContent=t};
@@ -124,7 +128,7 @@ let last=0;function frame(now){
 }
 addEventListener('resize',fit);
 const r0=+get('xf_ratio');if(r0>0&&r0<ratio)ratio=r0;
-let o=null;try{o=JSON.parse(get('xf_tv'))}catch(e){}if(o&&Date.now()-o.at<6*36e5){wins=o.wins||{};bots=o.bots==null?2:o.bots;skill=o.skill||1}else o=null;
+let o=null;try{o=JSON.parse(get('xf_tv'))}catch(e){}if(o&&Date.now()-o.at<6*36e5){wins=o.wins||{};bots=o.bots==null?2:o.bots;skill=o.skill||1;if(o.clock!=null)clockS=o.clock}else o=null;
 if(o&&o.S&&o.seats&&o.S.phase==='plan'&&o.S.top.length===W+1){seats=o.seats;seats.forEach(q=>{if(q.pid)P.push({id:q.pid,name:q.name,on:false,heard:0})});play(o.S);say('Picking up where you left off. Waiting for your phones')}else toLobby();
 aimCam(0);room(0);requestAnimationFrame(frame);
 window.crossfire={get S(){return S},get phase(){return phase},get P(){return P},get fps(){return fps},pace:v=>pace=v,get code(){return code}};

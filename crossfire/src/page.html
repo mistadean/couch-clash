@@ -117,7 +117,7 @@ html{font-size:16px}
 <div class="t" id="lobby"><div class="in"><h2>Crossfire</h2><p id="hint"></p><ul id="ppl"></ul></div></div>
 <div class="t" id="tvfoot"><span id="net" hidden></span><span id="snd">Press OK on the remote for sound</span><span id="tally"></span></div>
 <div class="t veil" id="over" hidden><div class="card"><h2 id="overT"></h2><p id="overP"></p><div id="overB"></div><p id="overW" style="margin-bottom:0"></p></div></div>
-<header class="p" id="bar" hidden><h1>Crossfire</h1><div><button id="bMap">Whole map</button><button id="bRules">Rules</button></div></header>
+<header class="p" id="bar" hidden><h1>Crossfire</h1><div><button id="bMap">Zoom in</button><button id="bRules">Rules</button></div></header>
 <section id="panel" hidden><p id="say"></p>
 <div class="row" id="dials">
 <div class="dial"><button id="aL" aria-label="Aim further left">‹</button><span><b class="num" id="ang"></b>angle</span><button id="aR" aria-label="Aim further right">›</button></div>
@@ -127,12 +127,13 @@ html{font-size:16px}
 <div class="row"><div class="mv" id="mv"><button id="mL">Roll left</button><button id="m0">Stay</button><button id="mR">Roll right</button></div><button class="go" id="lock">Lock in</button></div>
 </section>
 <div class="p veil" id="joinV" hidden><form class="card" id="join"><h2>Crossfire</h2><p>Aim in secret here. Watch it all go off on the TV.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go wide" id="go">Join the battle</button><p id="err" role="alert"></p></form></div>
-<div class="p veil" id="lobbyV" hidden><div class="card"><h2 id="lT"></h2><p id="lP"></p><p id="lW"></p><div id="lead"><div id="l1">Bots</div><div class="pick" id="foes" role="group" aria-labelledby="l1"></div><div id="l2">How well they shoot</div><div class="pick" id="skill" role="group" aria-labelledby="l2"></div><button class="go wide" id="play">Start the battle</button><button class="wide" id="lS"></button></div><button class="wide" id="lR">How to fight</button></div></div>
+<div class="p veil" id="lobbyV" hidden><div class="card"><h2 id="lT"></h2><p id="lP"></p><p id="lW"></p><div id="lead"><div id="l1">Bots</div><div class="pick" id="foes" role="group" aria-labelledby="l1"></div><div id="l2">How well they shoot</div><div class="pick" id="skill" role="group" aria-labelledby="l2"></div><div id="l3">Time to aim</div><div class="pick" id="clock" role="group" aria-labelledby="l3"></div><button class="go wide" id="play">Start the battle</button><button class="wide" id="lS"></button></div><button class="wide" id="lR">How to fight</button></div></div>
 <div class="p veil" id="coverV" hidden><div class="card"><h2 id="cT"></h2><p id="cP"></p><div id="cB"></div></div></div>
 <div class="p" id="lost" hidden>Lost the TV. Reconnecting...</div>
 <div class="p veil" style="z-index:4" id="rules" hidden><div class="card"><h2>How to fight</h2><ul>
 <li><b>Aim.</b> Drag on the battlefield, or use the buttons. The dashed line is your last shot, so you can correct it.</li>
 <li><b>Watch the wind.</b> It changes every round.</li>
+<li><b>Beat the clock.</b> When time runs out, you fire with whatever you've set. The first round gets 10 extra seconds.</li>
 <li><b>Roll or stay.</b> Everyone moves first, then everyone fires. Your target may not be there any more, and neither may you.</li>
 <li><b>Five specials, one of each.</b> Heavy is a huge blast. Cluster splits into five. Roller runs downhill until it hits someone. Fire burns along the ground. Shield bounces shells away for one round, but you don't fire.</li>
 <li><b>Shells can hit each other</b> in the air, and blasts throw tanks around. If you end up in the sea, you're out.</li>

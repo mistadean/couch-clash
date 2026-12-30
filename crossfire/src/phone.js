@@ -31,7 +31,7 @@ function pick(box,items,cur,f){const e=$(box);e.innerHTML='';items.forEach(([v,n
 function lobby(m){
   $('lT').textContent=m.late?'Battle in progress':'You\'re in';$('lP').textContent=m.late?'You\'ll join the next one.':m.i>5?'Six can play at once. You\'ll get a tank when someone leaves.':m.ppl.length>1?'Playing: '+m.ppl.join(', '):'Others can join with the code on the TV.';document.documentElement.style.setProperty('--me',COL[m.i]||COL[5]);
   $('lead').hidden=!m.lead||m.late;$('lW').hidden=m.lead||m.late;$('lW').textContent=m.ppl[0]+' starts the battle.';if(!m.lead)return;
-  pick('foes',[0,1,2,3,4,5].map(n=>[n,n,n>m.room]),m.bots,v=>send({t:'bots',v:v}));pick('skill',[[0,'Badly'],[1,'Decently'],[2,'Too well']],m.skill,v=>send({t:'skill',v:v}));$('play').disabled=m.ppl.length+m.bots<2;$('lS').textContent=m.snd?'TV sound on':'TV sound off';
+  pick('foes',[0,1,2,3,4,5].map(n=>[n,n,n>m.room]),m.bots,v=>send({t:'bots',v:v}));pick('skill',[[0,'Badly'],[1,'Decently'],[2,'Too well']],m.skill,v=>send({t:'skill',v:v}));pick('clock',[[0,'No timer'],[20,'20 sec'],[40,'40 sec']],m.clock,v=>send({t:'clock',v:v}));$('play').disabled=m.ppl.length+m.bots<2;$('lS').textContent=m.snd?'TV sound on':'TV sound off';
 }
 $('play').onclick=()=>send({t:'start'});$('lS').onclick=()=>send({t:'snd'});
 function turn(m){
@@ -40,23 +40,25 @@ function turn(m){
   S={W:W,top:full(m.top),first:full(m.fir),scars:m.sc.map(q=>({x:q[0],y:q[1],r:q[2]})),sea:m.sea,wind:m.wind,round:m.r,shots:[],fires:[],ev:[],tanks:m.tk.map((t,i)=>Object.assign({id:i,vx:0,vy:0,ammo:{}},t))};S.tanks[ME].ammo=m.ammo;
   hp=S.tanks.map(t=>t.hp);ghost=m.gh.length>3?m.gh:null;newLand();const me=S.tanks[ME];document.documentElement.style.setProperty('--me',COL[ME]);
   if(fresh)plan={ang:me.ang,pow:m.pow,arm:'shell',move:0};if(m.locked)plan=Object.assign({},m.locked);else if(next){plan.move=0;if(plan.arm!=='shell'&&!me.ammo[plan.arm])plan.arm='shell'}
-  if(next){whole=false;$('bMap').textContent='Whole map';if(navigator.vibrate)try{navigator.vibrate(m.lost?[60,60,60]:30)}catch(e){}}
-  mode='plan';locked=!!m.locked;wait=m.wait;$('panel').hidden=$('seats').hidden=$('bar').hidden=false;seats();fit();if(fresh)aimCam(0);
+  if(next){if(navigator.vibrate)try{navigator.vibrate(m.lost?[60,60,60]:30)}catch(e){}}
+  due=m.left?Date.now()+m.left:0;mode='plan';locked=!!m.locked;wait=m.wait;$('panel').hidden=$('seats').hidden=$('bar').hidden=false;seats();fit();if(fresh)aimCam(0);
   if(locked)cover();else{only('');panel(next&&m.lost&&me.alive?'You lost '+m.lost+' last round':'')}
 }
 /* once you lock in, your aim leaves the screen too, so nobody reads it off your lap */
 function cover(){only('coverV');const o=wait.filter(n=>n!==$('nm').value.trim());$('cT').textContent='Locked in';$('cP').textContent=o.length?'Waiting for '+o.join(', ')+'.':'Everyone is ready.';$('cB').innerHTML='';btn('Change my mind','',()=>{send({t:'unlock'});locked=false;only('');panel()});if(st.lead&&o.length)btn('Fire without '+(o.length>1?'them':o[0]),'',()=>send({t:'skip'}))}
 let isOut=false;
 function outCard(){only('coverV');$('cT').textContent='You\'re out';$('cP').textContent='Watch the rest on the TV.';$('cB').innerHTML='';if(st.lead&&wait.length)btn('Fire without '+(wait.length>1?'them':wait[0]),'',()=>send({t:'skip'}));if(st.lead){let n=0;const b=btn('End this battle','',()=>{if(!n++){b.textContent='Tap again to end it for everyone';return}send({t:'lobby'})})}}
+let due=0;const lockText=()=>{const n=due?Math.max(0,Math.ceil((due-Date.now())/1000)):0,t=due?'Lock in '+n:'Lock in';if($('lock').textContent!==t)$('lock').textContent=t;$('lock').style.background=due&&n<=5?'#efe8d6':''};
+setInterval(()=>{if(mode!=='plan'||locked)return;lockText();if(due&&Date.now()>=due){$('rules').hidden=true;$('lock').onclick()}},150);
 $('lock').onclick=()=>{if(mode!=='plan'||locked)return;locked=true;send(Object.assign({t:'lock',r:round,g:stamp},plan));cover();if(navigator.vibrate)try{navigator.vibrate([20,40,50])}catch(e){}};
 /* ---------- Controls ---------- */
 const say=t=>$('say').textContent=t;
 function seats(){$('seats').innerHTML=S.tanks.map(t=>'<div class="'+(t.alive?'':'out')+'" style="--c:'+COL[t.id]+'">'+esc(WHO[t.id])+'<i><u style="width:'+Math.round(t.hp)+'%"></u></i></div>').join('')}
 const keys=Object.keys(B.ARMS);keys.forEach(k=>{const b=document.createElement('button');b.id='w-'+k;b.innerHTML='<svg viewBox="0 0 24 22" fill="currentColor" aria-hidden="true">'+ICON[k]+'</svg>'+B.ARMS[k].name;b.onclick=()=>{plan.arm=k;panel()};$('arms').appendChild(b)});
 function panel(tip){const up=S.tanks[ME].alive,me=S.tanks[ME];$('ang').textContent=plan.ang+'°';$('pow').textContent=plan.pow;
-  keys.forEach(k=>{const b=$('w-'+k);b.disabled=!up||(k!=='shell'&&!me.ammo[k]);b.className=plan.arm===k&&up?'on':''});[['mL',-1],['m0',0],['mR',1]].forEach(([i,v])=>{$(i).disabled=!up;$(i).className=plan.move===v&&up?'on':''});['pD','pU'].forEach(i=>$(i).disabled=!up);$('lock').textContent='Lock in';
+  keys.forEach(k=>{const b=$('w-'+k);b.disabled=!up||(k!=='shell'&&!me.ammo[k]);b.className=plan.arm===k&&up?'on':''});[['mL',-1],['m0',0],['mR',1]].forEach(([i,v])=>{$(i).disabled=!up;$(i).className=plan.move===v&&up?'on':''});['pD','pU'].forEach(i=>$(i).disabled=!up);lockText();
   say(tip||'Round '+S.round+(S.round>5?'. The sea is rising':S.round===5?'. The sea rises after this':'')+'. '+TIP[plan.arm])}
-$('bMap').onclick=()=>{whole=!whole;$('bMap').textContent=whole?'Zoom in':'Whole map'};
+const mapBtn=()=>$('bMap').textContent=whole?'Zoom in':'Whole map';mapBtn();$('bMap').onclick=()=>{whole=!whole;put('xf_zoom',whole?'0':'1');mapBtn()};
 let sure=0;$('bRules').onclick=()=>{$('rules').hidden=false;sure=0;$('endIt').hidden=!st.lead;$('endIt').textContent='End this battle'};$('endIt').onclick=()=>{if(!sure++){$('endIt').textContent='Tap again to end it for everyone';return}$('rules').hidden=true;send({t:'lobby'})};$('closeRules').onclick=()=>$('rules').hidden=true;$('lR').onclick=()=>{$('rules').hidden=false;$('endIt').hidden=true};
 [['mL',-1],['m0',0],['mR',1]].forEach(([i,v])=>$(i).onclick=()=>{plan.move=v;panel(v?'You\'ll roll before you fire. So might they':'')});
 const turnBy=(a,p)=>{if(mode!=='plan'||locked)return;plan.ang=clamp(plan.ang+a,2,178);plan.pow=clamp(plan.pow+p,15,100);panel()};

@@ -117,7 +117,7 @@ html{font-size:16px}
 <div class="t" id="lobby"><div class="in"><h2>Crossfire</h2><p id="hint"></p><ul id="ppl"></ul></div></div>
 <div class="t" id="tvfoot"><span id="net" hidden></span><span id="snd">Press OK on the remote for sound</span><span id="tally"></span></div>
 <div class="t veil" id="over" hidden><div class="card"><h2 id="overT"></h2><p id="overP"></p><div id="overB"></div><p id="overW" style="margin-bottom:0"></p></div></div>
-<header class="p" id="bar" hidden><h1>Crossfire</h1><div><button id="bMap">Whole map</button><button id="bRules">Rules</button></div></header>
+<header class="p" id="bar" hidden><h1>Crossfire</h1><div><button id="bMap">Zoom in</button><button id="bRules">Rules</button></div></header>
 <section id="panel" hidden><p id="say"></p>
 <div class="row" id="dials">
 <div class="dial"><button id="aL" aria-label="Aim further left">‹</button><span><b class="num" id="ang"></b>angle</span><button id="aR" aria-label="Aim further right">›</button></div>
@@ -127,12 +127,13 @@ html{font-size:16px}
 <div class="row"><div class="mv" id="mv"><button id="mL">Roll left</button><button id="m0">Stay</button><button id="mR">Roll right</button></div><button class="go" id="lock">Lock in</button></div>
 </section>
 <div class="p veil" id="joinV" hidden><form class="card" id="join"><h2>Crossfire</h2><p>Aim in secret here. Watch it all go off on the TV.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go wide" id="go">Join the battle</button><p id="err" role="alert"></p></form></div>
-<div class="p veil" id="lobbyV" hidden><div class="card"><h2 id="lT"></h2><p id="lP"></p><p id="lW"></p><div id="lead"><div id="l1">Bots</div><div class="pick" id="foes" role="group" aria-labelledby="l1"></div><div id="l2">How well they shoot</div><div class="pick" id="skill" role="group" aria-labelledby="l2"></div><button class="go wide" id="play">Start the battle</button><button class="wide" id="lS"></button></div><button class="wide" id="lR">How to fight</button></div></div>
+<div class="p veil" id="lobbyV" hidden><div class="card"><h2 id="lT"></h2><p id="lP"></p><p id="lW"></p><div id="lead"><div id="l1">Bots</div><div class="pick" id="foes" role="group" aria-labelledby="l1"></div><div id="l2">How well they shoot</div><div class="pick" id="skill" role="group" aria-labelledby="l2"></div><div id="l3">Time to aim</div><div class="pick" id="clock" role="group" aria-labelledby="l3"></div><button class="go wide" id="play">Start the battle</button><button class="wide" id="lS"></button></div><button class="wide" id="lR">How to fight</button></div></div>
 <div class="p veil" id="coverV" hidden><div class="card"><h2 id="cT"></h2><p id="cP"></p><div id="cB"></div></div></div>
 <div class="p" id="lost" hidden>Lost the TV. Reconnecting...</div>
 <div class="p veil" style="z-index:4" id="rules" hidden><div class="card"><h2>How to fight</h2><ul>
 <li><b>Aim.</b> Drag on the battlefield, or use the buttons. The dashed line is your last shot, so you can correct it.</li>
 <li><b>Watch the wind.</b> It changes every round.</li>
+<li><b>Beat the clock.</b> When time runs out, you fire with whatever you've set. The first round gets 10 extra seconds.</li>
 <li><b>Roll or stay.</b> Everyone moves first, then everyone fires. Your target may not be there any more, and neither may you.</li>
 <li><b>Five specials, one of each.</b> Heavy is a huge blast. Cluster splits into five. Roller runs downhill until it hits someone. Fire burns along the ground. Shield bounces shells away for one round, but you don't fire.</li>
 <li><b>Shells can hit each other</b> in the air, and blasts throw tanks around. If you end up in the sea, you're out.</li>
@@ -144,7 +145,7 @@ html{font-size:16px}
 /* ---------- The battle itself: no drawing in here, so whole battles can be tested alone. y grows downwards ---------- */
 var B=(function(){
   var W=1500,G=260,VP=5.9,N0=[];
-  var ARMS={shell:{name:'Shell',n:99,r:50,d:40},heavy:{name:'Heavy',n:1,r:92,d:66},cluster:{name:'Cluster',n:1,r:34,d:21},roller:{name:'Roller',n:1,r:62,d:50},fire:{name:'Fire',n:1,r:26,d:14},dome:{name:'Shield',n:1,r:0,d:0}};
+  var ARMS={shell:{name:'Shell',n:99,r:50,d:40},heavy:{name:'Heavy',n:1,r:92,d:66},cluster:{name:'Cluster',n:1,r:34,d:21},roller:{name:'Roller',n:1,r:50,d:34},fire:{name:'Fire',n:1,r:26,d:14},dome:{name:'Shield',n:1,r:0,d:0}};
   function rnd(a,b){return a+Math.random()*(b-a)}
   function wind(){return Math.round(rnd(-1,1)*Math.abs(rnd(-1,1))*70)}
   function fresh(n){
@@ -183,7 +184,7 @@ var B=(function(){
       if(!t.dome){var u=q||1;t.vx+=dx/u*(r*2.1)*(.35+f)+(dx===0?rnd(-20,20):0);t.vy-=r*2.4*(.4+f);t.air=true;t.y-=2}});
   }
   function hit(s,p){var a=ARMS[p.arm]||{r:30,d:12};
-    if(p.arm==='fire'){blast(s,p.x,p.y,26,12,p.o,'fire');for(var i=-4;i<=4;i++)s.fires.push({x:p.x+i*21+rnd(-6,6),t:rnd(2.1,3),o:p.o});return}
+    if(p.arm==='fire'){blast(s,p.x,p.y,24,8,p.o,'fire');for(var i=-4;i<=4;i++)s.fires.push({x:p.x+i*21+rnd(-6,6),t:rnd(2.1,3),o:p.o});return}
     if(p.arm==='drop')return blast(s,p.x,p.y,30,13,p.o,'drop');
     if(p.arm==='bomblet')return blast(s,p.x,p.y,34,21,p.o,'bomblet');
     blast(s,p.x,p.y,a.r,a.d,p.o,p.arm)}
@@ -215,7 +216,7 @@ var B=(function(){
     }
     for(i=s.fires.length-1;i>=0;i--){var f=s.fires[i];f.t-=dt;f.x+=Math.sin(slope(s,f.x))*46*dt;if(f.t<0||f.x<0||f.x>W||gy(s,f.x)>s.sea){s.fires.splice(i,1);continue}}
     s.tanks.forEach(function(t){if(!t.alive)return;
-      var near=0;s.fires.forEach(function(f){if(Math.abs(f.x-t.x)<24&&Math.abs(gy(s,f.x)-t.y)<34){near=1;t.fo=f.o}});if(near)hurt(s,t,13*dt,t.fo);
+      var near=0;s.fires.forEach(function(f){if(Math.abs(f.x-t.x)<24&&Math.abs(gy(s,f.x)-t.y)<34){near=1;t.fo=f.o}});if(near)hurt(s,t,6.5*dt,t.fo);
       var g=gy(s,t.x);if(!t.air&&t.y<g-1.5){t.air=true}
       if(t.air){t.vy+=G*1.5*dt;t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x>=0&&t.x<=W&&t.y>=gy(s,t.x)&&t.vy>=0){t.y=gy(s,t.x);if(t.vy>270){hurt(s,t,(t.vy-270)*.07,t.by==null?-1:t.by);s.ev.push({k:'thud',x:t.x,y:t.y})}t.vy=0;t.air=false}else if(t.x>=0&&t.x<=W&&t.y>gy(s,t.x))t.y=gy(s,t.x)}
       else{t.y=g;t.vx*=Math.max(0,1-3.4*dt);if(Math.abs(slope(s,t.x))>1.0)t.vx+=Math.sin(slope(s,t.x))*300*dt;if(Math.abs(t.vx)<6)t.vx=0;t.x+=t.vx*dt}
@@ -248,7 +249,7 @@ const $=i=>document.getElementById(i),PI=Math.PI,COL=['#ff7a33','#57a9d9','#e8bf
 const calm=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches,rnd=B.rnd,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S=B.fresh(4),ME=-1,WHO=[],mode='idle',whole=false,sound=true,ghost=null,plan={ang:60,pow:55,arm:'shell',move:0};
+let S=B.fresh(4),ME=-1,WHO=[],mode='idle',whole=get('xf_zoom')!=='1',sound=true,ghost=null,plan={ang:60,pow:55,arm:'shell',move:0};
 const ICON={shell:'<circle cx="12" cy="11" r="5"/>',heavy:'<circle cx="12" cy="11" r="9"/>',cluster:'<circle cx="12" cy="5" r="3"/><circle cx="5" cy="13" r="3"/><circle cx="12" cy="17" r="3"/><circle cx="19" cy="13" r="3"/>',roller:'<path d="M1 7l22 11v3H1z" opacity=".45"/><circle cx="9" cy="6" r="5"/>',fire:'<path d="M12 0c1 6 7 7 7 14a7 7 0 01-14 0c0-3 2-4 3-7 1 2 2 2 2 3 2-3 2-6 2-10z"/>',dome:'<path d="M2 19a10 10 0 0120 0h-3a7 7 0 00-14 0z"/><circle cx="12" cy="17" r="2.5"/>'};
 const TIP={shell:'A solid, dependable shell',heavy:'Heavy: one huge blast',cluster:'Cluster: splits into five at the top of its arc',roller:'Roller: lands, then runs downhill',fire:'Fire: burns along the ground',dome:'Shield: shells bounce off, but you don\'t fire'};
 
@@ -302,7 +303,7 @@ function boom(e){const r=e.r,k=calm?.4:1;rings.push({x:e.x,y:e.y,r:r,t:0});bit('
   shake=Math.max(shake,k*r*.16);if(r>80)flash=calm?0:.35;scars.push({x:e.x,y:e.y,r:r});if(scars.length>40)scars.shift();dirt(e.x-r*1.5,e.x+r*1.5);sfx.boom(r)}
 
 function tank(t,x,y,a,o){ /* side-on, sitting on the slope */
-  const c=COL[t.id],sl=o.slope;g.save();g.translate(x,y);g.globalAlpha=o.alpha||1;
+  const c=COL[t.id],sl=o.slope;g.save();g.translate(x,y);const zm=clamp(.44/cam.z,1,1.6);g.scale(zm,zm);g.globalAlpha=o.alpha||1;
   g.save();g.rotate(sl);
   g.fillStyle='rgba(12,10,8,.35)';g.beginPath();g.ellipse(0,1,31,4,0,0,7);g.fill();g.restore();
   g.save();g.translate(0,-20);g.rotate(-a);const kick=o.kick||0;g.fillStyle='#20282a';g.fillRect(4-kick,-4.5,31,9);g.fillStyle='#5d6b6c';g.fillRect(4-kick,-4.5,31,3);g.fillStyle=c;g.fillRect(21-kick,-4.5,4,9);g.fillStyle='#20282a';g.fillRect(31-kick,-6,7,12);g.restore();
@@ -386,7 +387,7 @@ const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
 function startTV(){
 document.body.className='tv';
 const BOTS=['Mags','Dusty','Kev','Boss','Rip','Sal'],P=[];/* people: {id,name,conn,on,heard,plan} in joining order */
-let code='',bots=2,skill=1,seats=[],phase='lobby',wins={},peer=null,left=0,trails=[],pace=1,botPlans={},stamp=0,turnAt=0;
+let code='',bots=2,skill=1,clockS=20,due=0,shownS=-1,seats=[],phase='lobby',wins={},peer=null,left=0,trails=[],pace=1,botPlans={},stamp=0,turnAt=0;
 const lead=()=>P.filter(p=>p.on)[0],here=()=>P.filter(p=>p.on),clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 const nBots=()=>Math.min(bots,6-Math.min(6,here().length)),seatOf=p=>seats.findIndex(q=>q.pid===p.id);
 
@@ -416,6 +417,7 @@ function hear(c,d){
   if(p!==lead())return;
   if(d.t==='bots'&&phase==='lobby'){bots=clamp(+d.v||0,0,5);changed()}
   if(d.t==='skill'&&phase==='lobby'){skill=[1.7,1,.5][+d.v]||1;changed()}
+  if(d.t==='clock'&&phase==='lobby'){clockS=[0,20,40].indexOf(+d.v)<0?20:+d.v;changed()}
   if(d.t==='snd'){sound=!sound;changed()}
   if(d.t==='start'&&(phase==='lobby'||phase==='over'))start();
   if(d.t==='lobby'&&phase!=='fight')toLobby();
@@ -424,7 +426,7 @@ function hear(c,d){
 /* ---------- What each phone is told ---------- */
 function sync(p){
   const me=seatOf(p),l=lead()===p,base={lead:l,snd:sound};
-  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),skill:skill===1.7?0:skill===1?1:2}));
+  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),clock:clockS,skill:skill===1.7?0:skill===1?1:2}));
   if(phase==='turn'&&!S.tanks[me].alive)return tell(p.conn,Object.assign(base,{t:'out',at:S.tanks[me].outAt,wait:waitNames()}));
   if(phase==='turn')return tell(p.conn,Object.assign(base,turnFor(p,me)));
   if(phase==='fight')return tell(p.conn,Object.assign(base,{t:'fight'}));
@@ -434,9 +436,12 @@ function turnFor(p,me){
   const top=[],fir=[];for(let x=0;x<=W;x+=2){top.push(Math.round(S.top[x]));fir.push(Math.round((S.first||S.top)[x]))}
   const tr=trails[me]||[],st=Math.max(1,Math.ceil(tr.length/2/70)),gh=[];for(let i=0;i<tr.length;i+=2*st)gh.push(Math.round(tr[i]),Math.round(tr[i+1]));
   /* everyone's position and health is public. Ammo, last shot and the locked plan go to their owner only */
-  return{t:'turn',g:stamp,r:S.round,wind:S.wind,sea:S.sea,top:top,fir:fir,sc:S.scars.map(q=>[Math.round(q.x),Math.round(q.y),q.r]),me:me,who:seats.map(q=>q.name),ammo:S.tanks[me].ammo,gh:gh,
+  return{t:'turn',left:due?Math.max(1000,due-Date.now()):0,g:stamp,r:S.round,wind:S.wind,sea:S.sea,top:top,fir:fir,sc:S.scars.map(q=>[Math.round(q.x),Math.round(q.y),q.r]),me:me,who:seats.map(q=>q.name),ammo:S.tanks[me].ammo,gh:gh,
     tk:S.tanks.map(t=>({x:t.x,y:t.y,hp:t.hp,alive:t.alive,ang:t.ang})),pow:S.tanks[me].pow,lost:S.tanks[me].was==null?0:Math.round(S.tanks[me].was-S.tanks[me].hp),locked:p.plan&&!p.plan.skip?p.plan:null,wait:waitNames()};
 }
+/* phones lock themselves in when time is up. Anyone still missing 2 seconds later holds fire. With no phones connected the clock waits */
+const TURNSAY=()=>S.round>5?'The sea is rising. Aim on your phones':S.round===5?'The sea starts rising after this round':'Aim on your phones';
+setInterval(()=>{if(phase!=='turn'||!due)return;const n=Date.now();if(!here().length){due=Math.max(due,n+10000);return}const s=Math.max(0,Math.ceil((due-n)/1000));if(s!==shownS){shownS=s;say(TURNSAY()+': '+s);if(s<=5&&s>0)sfx.tick()}if(n>due+2000){holdouts().forEach(p=>p.plan={skip:true});ready()}},200);
 const holdouts=()=>seats.filter((q,i)=>q.pid&&S.tanks[i].alive).map(q=>P.find(x=>x.id===q.pid)).filter(p=>p&&!p.plan),waitNames=()=>holdouts().map(p=>p.name);
 function waiting(){const w=waitNames();here().forEach(p=>tell(p.conn,{t:'wait',w:w,lead:lead()===p}))}
 function changed(){shown();if(phase==='turn'){waiting();here().forEach(p=>{if(seatOf(p)<0)sync(p)})}else here().forEach(sync)}
@@ -449,8 +454,8 @@ function start(){
 }
 function play(s){S=s;S.ev=[];WHO=seats.map(q=>q.name);trails=[];bits.length=words.length=rings.length=0;hp=S.tanks.map(t=>t.hp);newLand();stamp=Math.floor(Math.random()*1e9);S.tanks.forEach(t=>t.sa=t.ang);$('lobby').hidden=$('over').hidden=true;turn()}
 function turn(){
-  phase='turn';mode='turn';turnAt=Date.now();P.forEach(p=>p.plan=null);botPlans={};const s=S;seats.forEach((q,i)=>{if(!q.pid)setTimeout(()=>{if(S===s&&phase==='turn'&&!botPlans[i])botPlans[i]=B.bot(S,i,skill)},120+i*130)});
-  save();fit();shown();here().forEach(sync);say(S.round>5?'The sea is rising. Aim on your phones':S.round===5?'The sea starts rising after this round':'Aim on your phones');
+  phase='turn';mode='turn';turnAt=Date.now();due=clockS&&S.tanks.some((t,i)=>t.alive&&seats[i].pid)?turnAt+(clockS+(S.round===1?10:0))*1000:0;shownS=-1;P.forEach(p=>p.plan=null);botPlans={};const s=S;seats.forEach((q,i)=>{if(!q.pid)setTimeout(()=>{if(S===s&&phase==='turn'&&!botPlans[i])botPlans[i]=B.bot(S,i,skill)},120+i*130)});
+  save();fit();shown();here().forEach(sync);say(TURNSAY());
   if(!holdouts().length){say('Down to the bots');setTimeout(()=>{if(S===s)ready()},pace>1?60:1500)}
 }
 function ready(){if(phase==='turn'&&!holdouts().length)fire()}
@@ -478,7 +483,7 @@ function results(){const w=S.won;$('overT').textContent=WHO[w]+' holds the field
   $('overW').textContent=tally();$('over').hidden=false;say('');shown();here().forEach(sync)}
 const tally=()=>{const k=Object.keys(wins).sort((a,b)=>wins[b]-wins[a]);return k.length?'Wins so far: '+k.map(n=>n+' '+wins[n]).join(', '):''};
 function toLobby(){phase='lobby';mode='idle';for(let i=P.length-1;i>=0;i--)if(!P[i].on)P.splice(i,1);seats=[];S=B.fresh(5);WHO=[];hp=S.tanks.map(t=>t.hp);bits.length=0;S.tanks.length=0;newLand();fit();$('over').hidden=true;$('lobby').hidden=false;say('');save();changed()}
-function save(){put('xf_tv',JSON.stringify({at:Date.now(),wins:wins,bots:bots,skill:skill,seats:phase==='turn'?seats:null,S:phase==='turn'?S:null}))}
+function save(){put('xf_tv',JSON.stringify({at:Date.now(),wins:wins,bots:bots,skill:skill,clock:clockS,seats:phase==='turn'?seats:null,S:phase==='turn'?S:null}))}
 
 /* ---------- TV words ---------- */
 const say=t=>{$('tvsay').textContent=t};
@@ -508,7 +513,7 @@ let last=0;function frame(now){
 }
 addEventListener('resize',fit);
 const r0=+get('xf_ratio');if(r0>0&&r0<ratio)ratio=r0;
-let o=null;try{o=JSON.parse(get('xf_tv'))}catch(e){}if(o&&Date.now()-o.at<6*36e5){wins=o.wins||{};bots=o.bots==null?2:o.bots;skill=o.skill||1}else o=null;
+let o=null;try{o=JSON.parse(get('xf_tv'))}catch(e){}if(o&&Date.now()-o.at<6*36e5){wins=o.wins||{};bots=o.bots==null?2:o.bots;skill=o.skill||1;if(o.clock!=null)clockS=o.clock}else o=null;
 if(o&&o.S&&o.seats&&o.S.phase==='plan'&&o.S.top.length===W+1){seats=o.seats;seats.forEach(q=>{if(q.pid)P.push({id:q.pid,name:q.name,on:false,heard:0})});play(o.S);say('Picking up where you left off. Waiting for your phones')}else toLobby();
 aimCam(0);room(0);requestAnimationFrame(frame);
 window.crossfire={get S(){return S},get phase(){return phase},get P(){return P},get fps(){return fps},pace:v=>pace=v,get code(){return code}};
@@ -547,7 +552,7 @@ function pick(box,items,cur,f){const e=$(box);e.innerHTML='';items.forEach(([v,n
 function lobby(m){
   $('lT').textContent=m.late?'Battle in progress':'You\'re in';$('lP').textContent=m.late?'You\'ll join the next one.':m.i>5?'Six can play at once. You\'ll get a tank when someone leaves.':m.ppl.length>1?'Playing: '+m.ppl.join(', '):'Others can join with the code on the TV.';document.documentElement.style.setProperty('--me',COL[m.i]||COL[5]);
   $('lead').hidden=!m.lead||m.late;$('lW').hidden=m.lead||m.late;$('lW').textContent=m.ppl[0]+' starts the battle.';if(!m.lead)return;
-  pick('foes',[0,1,2,3,4,5].map(n=>[n,n,n>m.room]),m.bots,v=>send({t:'bots',v:v}));pick('skill',[[0,'Badly'],[1,'Decently'],[2,'Too well']],m.skill,v=>send({t:'skill',v:v}));$('play').disabled=m.ppl.length+m.bots<2;$('lS').textContent=m.snd?'TV sound on':'TV sound off';
+  pick('foes',[0,1,2,3,4,5].map(n=>[n,n,n>m.room]),m.bots,v=>send({t:'bots',v:v}));pick('skill',[[0,'Badly'],[1,'Decently'],[2,'Too well']],m.skill,v=>send({t:'skill',v:v}));pick('clock',[[0,'No timer'],[20,'20 sec'],[40,'40 sec']],m.clock,v=>send({t:'clock',v:v}));$('play').disabled=m.ppl.length+m.bots<2;$('lS').textContent=m.snd?'TV sound on':'TV sound off';
 }
 $('play').onclick=()=>send({t:'start'});$('lS').onclick=()=>send({t:'snd'});
 function turn(m){
@@ -556,23 +561,25 @@ function turn(m){
   S={W:W,top:full(m.top),first:full(m.fir),scars:m.sc.map(q=>({x:q[0],y:q[1],r:q[2]})),sea:m.sea,wind:m.wind,round:m.r,shots:[],fires:[],ev:[],tanks:m.tk.map((t,i)=>Object.assign({id:i,vx:0,vy:0,ammo:{}},t))};S.tanks[ME].ammo=m.ammo;
   hp=S.tanks.map(t=>t.hp);ghost=m.gh.length>3?m.gh:null;newLand();const me=S.tanks[ME];document.documentElement.style.setProperty('--me',COL[ME]);
   if(fresh)plan={ang:me.ang,pow:m.pow,arm:'shell',move:0};if(m.locked)plan=Object.assign({},m.locked);else if(next){plan.move=0;if(plan.arm!=='shell'&&!me.ammo[plan.arm])plan.arm='shell'}
-  if(next){whole=false;$('bMap').textContent='Whole map';if(navigator.vibrate)try{navigator.vibrate(m.lost?[60,60,60]:30)}catch(e){}}
-  mode='plan';locked=!!m.locked;wait=m.wait;$('panel').hidden=$('seats').hidden=$('bar').hidden=false;seats();fit();if(fresh)aimCam(0);
+  if(next){if(navigator.vibrate)try{navigator.vibrate(m.lost?[60,60,60]:30)}catch(e){}}
+  due=m.left?Date.now()+m.left:0;mode='plan';locked=!!m.locked;wait=m.wait;$('panel').hidden=$('seats').hidden=$('bar').hidden=false;seats();fit();if(fresh)aimCam(0);
   if(locked)cover();else{only('');panel(next&&m.lost&&me.alive?'You lost '+m.lost+' last round':'')}
 }
 /* once you lock in, your aim leaves the screen too, so nobody reads it off your lap */
 function cover(){only('coverV');const o=wait.filter(n=>n!==$('nm').value.trim());$('cT').textContent='Locked in';$('cP').textContent=o.length?'Waiting for '+o.join(', ')+'.':'Everyone is ready.';$('cB').innerHTML='';btn('Change my mind','',()=>{send({t:'unlock'});locked=false;only('');panel()});if(st.lead&&o.length)btn('Fire without '+(o.length>1?'them':o[0]),'',()=>send({t:'skip'}))}
 let isOut=false;
 function outCard(){only('coverV');$('cT').textContent='You\'re out';$('cP').textContent='Watch the rest on the TV.';$('cB').innerHTML='';if(st.lead&&wait.length)btn('Fire without '+(wait.length>1?'them':wait[0]),'',()=>send({t:'skip'}));if(st.lead){let n=0;const b=btn('End this battle','',()=>{if(!n++){b.textContent='Tap again to end it for everyone';return}send({t:'lobby'})})}}
+let due=0;const lockText=()=>{const n=due?Math.max(0,Math.ceil((due-Date.now())/1000)):0,t=due?'Lock in '+n:'Lock in';if($('lock').textContent!==t)$('lock').textContent=t;$('lock').style.background=due&&n<=5?'#efe8d6':''};
+setInterval(()=>{if(mode!=='plan'||locked)return;lockText();if(due&&Date.now()>=due){$('rules').hidden=true;$('lock').onclick()}},150);
 $('lock').onclick=()=>{if(mode!=='plan'||locked)return;locked=true;send(Object.assign({t:'lock',r:round,g:stamp},plan));cover();if(navigator.vibrate)try{navigator.vibrate([20,40,50])}catch(e){}};
 /* ---------- Controls ---------- */
 const say=t=>$('say').textContent=t;
 function seats(){$('seats').innerHTML=S.tanks.map(t=>'<div class="'+(t.alive?'':'out')+'" style="--c:'+COL[t.id]+'">'+esc(WHO[t.id])+'<i><u style="width:'+Math.round(t.hp)+'%"></u></i></div>').join('')}
 const keys=Object.keys(B.ARMS);keys.forEach(k=>{const b=document.createElement('button');b.id='w-'+k;b.innerHTML='<svg viewBox="0 0 24 22" fill="currentColor" aria-hidden="true">'+ICON[k]+'</svg>'+B.ARMS[k].name;b.onclick=()=>{plan.arm=k;panel()};$('arms').appendChild(b)});
 function panel(tip){const up=S.tanks[ME].alive,me=S.tanks[ME];$('ang').textContent=plan.ang+'°';$('pow').textContent=plan.pow;
-  keys.forEach(k=>{const b=$('w-'+k);b.disabled=!up||(k!=='shell'&&!me.ammo[k]);b.className=plan.arm===k&&up?'on':''});[['mL',-1],['m0',0],['mR',1]].forEach(([i,v])=>{$(i).disabled=!up;$(i).className=plan.move===v&&up?'on':''});['pD','pU'].forEach(i=>$(i).disabled=!up);$('lock').textContent='Lock in';
+  keys.forEach(k=>{const b=$('w-'+k);b.disabled=!up||(k!=='shell'&&!me.ammo[k]);b.className=plan.arm===k&&up?'on':''});[['mL',-1],['m0',0],['mR',1]].forEach(([i,v])=>{$(i).disabled=!up;$(i).className=plan.move===v&&up?'on':''});['pD','pU'].forEach(i=>$(i).disabled=!up);lockText();
   say(tip||'Round '+S.round+(S.round>5?'. The sea is rising':S.round===5?'. The sea rises after this':'')+'. '+TIP[plan.arm])}
-$('bMap').onclick=()=>{whole=!whole;$('bMap').textContent=whole?'Zoom in':'Whole map'};
+const mapBtn=()=>$('bMap').textContent=whole?'Zoom in':'Whole map';mapBtn();$('bMap').onclick=()=>{whole=!whole;put('xf_zoom',whole?'0':'1');mapBtn()};
 let sure=0;$('bRules').onclick=()=>{$('rules').hidden=false;sure=0;$('endIt').hidden=!st.lead;$('endIt').textContent='End this battle'};$('endIt').onclick=()=>{if(!sure++){$('endIt').textContent='Tap again to end it for everyone';return}$('rules').hidden=true;send({t:'lobby'})};$('closeRules').onclick=()=>$('rules').hidden=true;$('lR').onclick=()=>{$('rules').hidden=false;$('endIt').hidden=true};
 [['mL',-1],['m0',0],['mR',1]].forEach(([i,v])=>$(i).onclick=()=>{plan.move=v;panel(v?'You\'ll roll before you fire. So might they':'')});
 const turnBy=(a,p)=>{if(mode!=='plan'||locked)return;plan.ang=clamp(plan.ang+a,2,178);plan.pow=clamp(plan.pow+p,15,100);panel()};

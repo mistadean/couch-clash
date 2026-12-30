@@ -1,7 +1,7 @@
 /* ---------- The battle itself: no drawing in here, so whole battles can be tested alone. y grows downwards ---------- */
 var B=(function(){
   var W=1500,G=260,VP=5.9,N0=[];
-  var ARMS={shell:{name:'Shell',n:99,r:50,d:40},heavy:{name:'Heavy',n:1,r:92,d:66},cluster:{name:'Cluster',n:1,r:34,d:21},roller:{name:'Roller',n:1,r:62,d:50},fire:{name:'Fire',n:1,r:26,d:14},dome:{name:'Shield',n:1,r:0,d:0}};
+  var ARMS={shell:{name:'Shell',n:99,r:50,d:40},heavy:{name:'Heavy',n:1,r:92,d:66},cluster:{name:'Cluster',n:1,r:34,d:21},roller:{name:'Roller',n:1,r:50,d:34},fire:{name:'Fire',n:1,r:26,d:14},dome:{name:'Shield',n:1,r:0,d:0}};
   function rnd(a,b){return a+Math.random()*(b-a)}
   function wind(){return Math.round(rnd(-1,1)*Math.abs(rnd(-1,1))*70)}
   function fresh(n){
@@ -40,7 +40,7 @@ var B=(function(){
       if(!t.dome){var u=q||1;t.vx+=dx/u*(r*2.1)*(.35+f)+(dx===0?rnd(-20,20):0);t.vy-=r*2.4*(.4+f);t.air=true;t.y-=2}});
   }
   function hit(s,p){var a=ARMS[p.arm]||{r:30,d:12};
-    if(p.arm==='fire'){blast(s,p.x,p.y,26,12,p.o,'fire');for(var i=-4;i<=4;i++)s.fires.push({x:p.x+i*21+rnd(-6,6),t:rnd(2.1,3),o:p.o});return}
+    if(p.arm==='fire'){blast(s,p.x,p.y,24,8,p.o,'fire');for(var i=-4;i<=4;i++)s.fires.push({x:p.x+i*21+rnd(-6,6),t:rnd(2.1,3),o:p.o});return}
     if(p.arm==='drop')return blast(s,p.x,p.y,30,13,p.o,'drop');
     if(p.arm==='bomblet')return blast(s,p.x,p.y,34,21,p.o,'bomblet');
     blast(s,p.x,p.y,a.r,a.d,p.o,p.arm)}
@@ -72,7 +72,7 @@ var B=(function(){
     }
     for(i=s.fires.length-1;i>=0;i--){var f=s.fires[i];f.t-=dt;f.x+=Math.sin(slope(s,f.x))*46*dt;if(f.t<0||f.x<0||f.x>W||gy(s,f.x)>s.sea){s.fires.splice(i,1);continue}}
     s.tanks.forEach(function(t){if(!t.alive)return;
-      var near=0;s.fires.forEach(function(f){if(Math.abs(f.x-t.x)<24&&Math.abs(gy(s,f.x)-t.y)<34){near=1;t.fo=f.o}});if(near)hurt(s,t,13*dt,t.fo);
+      var near=0;s.fires.forEach(function(f){if(Math.abs(f.x-t.x)<24&&Math.abs(gy(s,f.x)-t.y)<34){near=1;t.fo=f.o}});if(near)hurt(s,t,6.5*dt,t.fo);
       var g=gy(s,t.x);if(!t.air&&t.y<g-1.5){t.air=true}
       if(t.air){t.vy+=G*1.5*dt;t.x+=t.vx*dt;t.y+=t.vy*dt;if(t.x>=0&&t.x<=W&&t.y>=gy(s,t.x)&&t.vy>=0){t.y=gy(s,t.x);if(t.vy>270){hurt(s,t,(t.vy-270)*.07,t.by==null?-1:t.by);s.ev.push({k:'thud',x:t.x,y:t.y})}t.vy=0;t.air=false}else if(t.x>=0&&t.x<=W&&t.y>gy(s,t.x))t.y=gy(s,t.x)}
       else{t.y=g;t.vx*=Math.max(0,1-3.4*dt);if(Math.abs(slope(s,t.x))>1.0)t.vx+=Math.sin(slope(s,t.x))*300*dt;if(Math.abs(t.vx)<6)t.vx=0;t.x+=t.vx*dt}
