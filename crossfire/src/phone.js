@@ -17,7 +17,7 @@ $('join').onsubmit=e=>{e.preventDefault();code=$('cd').value.trim();if(!$('nm').
 /* ---------- What the TV says ---------- */
 const only=k=>['joinV','lobbyV','coverV'].forEach(i=>$(i).hidden=i!==k);
 function on(m){
-  if(!m||!m.t||m.t==='p')return;joined=true;if(m.lead!=null)st.lead=m.lead;if(m.snd!=null)st.snd=m.snd;
+  if(!m||!m.t||m.t==='p')return;joined=true;$('cN').textContent=$('nm').value.trim();if(m.lead!=null)st.lead=m.lead;if(m.snd!=null)st.snd=m.snd;
   if(m.t==='lobby'){mode='idle';$('panel').hidden=$('seats').hidden=$('bar').hidden=true;only('lobbyV');lobby(m)}
   if(m.t!=='wait'&&m.t!=='turn')$('rules').hidden=true;
   if(m.t==='turn')turn(m);
@@ -28,9 +28,13 @@ function on(m){
 }
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c+' wide';b.onclick=f;$('cB').appendChild(b);return b}
 function pick(box,items,cur,f){const e=$(box);e.innerHTML='';items.forEach(([v,n,off])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.disabled=!!off;b.className=v===cur?'on':'';b.onclick=()=>f(v);e.appendChild(b)})}
+/* five quick taps on your own name takes the lead */
+let nT=0,nAt=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;nAt=0;send({t:'crown'})}};
+$('cN').addEventListener('pointerdown',name5);$('seats').addEventListener('pointerdown',e=>{const d=e.target.closest('#seats>div');if(d&&[].indexOf.call($('seats').children,d)===ME)name5()});
+function names(m){const e=$('lN');e.innerHTML='';if(m.late)return;m.ppl.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=i===m.i?'on':'';b.onclick=()=>{if(i===m.i)name5();else if(m.lead)send({t:'crown',v:i})};e.appendChild(b)});$('lH').hidden=!(m.lead&&m.ppl.length>1)}
 function lobby(m){
-  $('lT').textContent=m.late?'Battle in progress':'You\'re in';$('lP').textContent=m.late?'You\'ll join the next one.':m.i>5?'Six can play at once. You\'ll get a tank when someone leaves.':m.ppl.length>1?'Playing: '+m.ppl.join(', '):'Others can join with the code on the TV.';document.documentElement.style.setProperty('--me',COL[m.i]||COL[5]);
-  $('lead').hidden=!m.lead||m.late;$('lW').hidden=m.lead||m.late;$('lW').textContent=m.ppl[0]+' starts the battle.';if(!m.lead)return;
+  $('lT').textContent=m.late?'Battle in progress':'You\'re in';$('lP').textContent=m.late?'You\'ll join the next one.':m.i>5?'Six can play at once. You\'ll get a tank when someone leaves.':m.ppl.length>1?'Here so far:':'Others can join with the code on the TV.';document.documentElement.style.setProperty('--me',COL[m.i]||COL[5]);
+  $('lead').hidden=!m.lead||m.late;$('lW').hidden=m.lead||m.late;$('lW').textContent=m.boss+' starts the battle.';names(m);if(!m.lead)return;
   pick('foes',[0,1,2,3,4,5].map(n=>[n,n,n>m.room]),m.bots,v=>send({t:'bots',v:v}));pick('skill',[[0,'Badly'],[1,'Decently'],[2,'Too well']],m.skill,v=>send({t:'skill',v:v}));pick('modeP',[[0,'Classic'],[1,'Squads']],m.sq,v=>send({t:'mode',v:v}));$('modeH').textContent=m.sq?(m.ppl.length+m.bots<4?'Three':'Two')+' tanks each on a bigger map. All of them can roll, one fires.':'One tank each.';pick('clock',[[0,'No timer'],[20,'20 sec'],[40,'40 sec']],m.clock,v=>send({t:'clock',v:v}));$('play').disabled=m.ppl.length+m.bots<2;$('lS').textContent=m.snd?'TV sound on':'TV sound off';
 }
 $('play').onclick=()=>send({t:'start'});$('lS').onclick=()=>send({t:'snd'});

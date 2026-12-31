@@ -41,7 +41,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 #chip{width:40px;height:40px;border-radius:50%;background:#888;flex:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25);overflow:hidden;position:relative}
 #chipImg{position:absolute;inset:-2px;width:44px;height:44px;object-fit:contain;object-position:50% 20%;display:none}
 #padMsg .portrait{width:52px;height:52px;object-fit:contain;display:inline-block;vertical-align:middle;margin:-8px 6px -6px 0}
-#pname{font-weight:700;font-size:18px;flex:none}
+#pname{font-weight:700;font-size:18px;flex:none;padding:8px 6px;margin:-8px -6px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #phint{flex:1;font-size:14px;opacity:.85;text-align:right;line-height:1.2}
 #padBody{flex:1;position:relative;display:flex}
 #stickZone{flex:1.1;position:relative;touch-action:none}
@@ -6795,6 +6795,9 @@ const GESTURE_HELP = [['Tap', 'Jab'], ['Hold, release', 'Heavy hit'], ['Swipe �
 function hostCmd(p, c, v) {
   const inGame = host.phase === 'play' || host.phase === 'intro';
   if (c === 'away') { p.away = inGame && String(v) === '1'; toast(p.away ? '☕ ' + p.name + ' stepped away' : '👋 ' + p.name + ' is back'); broadcastPhase(); return; }
+  if (c === 'crown') { // no value: take it (five quick taps on your own name). A seat number: the leader hands it over
+    const q = v == null ? p : leader() === p ? host.players[+v] : null;
+    if (q && q.kind === 'phone' && q.connected) { host.crown = q.pid; broadcastPhase(); } return; }
   if (c === 'pause') { if (inGame) setPaused(true, p); return; }
   if (c === 'resume') { setPaused(false, p); return; }
   if (c === 'tag') { if (host.phase === 'play' && host.game && host.game.requestTag) host.game.requestTag(p); return; }
@@ -6872,7 +6875,12 @@ function pickChar(p, ci) {
   SFX.join(); toast((p.kind === 'key' ? 'Keyboard ' + was : p.name) + ' picked ' + ROSTER[ci].name + '!'); return true;
 }
 const active = () => host.players.filter(Boolean);
-function leader() { return host.players.find(p => p && p.kind === 'phone' && p.connected) || null; }
+function leader() { // the crown stays with one phone until it is taken, passed on, or that phone leaves
+  const ok = p => p && p.kind === 'phone' && p.connected;
+  let l = host.players.find(p => ok(p) && p.pid === host.crown);
+  if (!l) { l = host.players.find(ok) || null; if (l) host.crown = l.pid; }
+  return l;
+}
 function toast(m) { host.toast = m; host.toastT = 2.2; }
 
 function currentGameDef() { return host.game ? GAMES[host.cup[host.cupIndex]] : null; }
@@ -6889,6 +6897,7 @@ function phaseInfo(p) {
     role: host.game && (host.phase === 'play' || host.phase === 'intro') ? (host.inGame && !host.inGame.has(p.slot) ? 'spectator' : host.game.roleOf ? host.game.roleOf(p.slot) : 'fighter') : 'fighter', gestures: !!(G && G.gestures && host.controls === 'gestures' && p.kind === 'phone'), race: !!(G && G.race) });
   if (APP) Object.assign(msg, { code: host.net.code || '', net: host.net.status, url: host.net.url || '', appBots: host.appBots || 0, shDecks: host.shDecks || 0, solo: !!host.appSolo,
     plist: active().map(q => ({ n: q.name, k: q.kind, c: q.kind !== 'phone' || q.connected, col: q.color, me: q === p })) });
+  if (host.phase === 'lobby' && l === p) msg.mates = active().filter(q => q !== p && q.kind === 'phone' && q.connected).map(q => [q.slot, q.name]);
   if (host.phase === 'lobby') msg.roster = ROSTER.map((c, i) => {
     const owner = host.players.find(q => q && q.char === i);
     return { name: c.name, color: c.color, role: c.role, bio: c.bio, art: c.art, taken: owner && owner !== p ? owner.name : '' };
@@ -15117,7 +15126,7 @@ function renderPad() {
         <div class="row">${B('bots', '🤖 Bots ' + (d.bots ? 'ON' : 'OFF'), null, d.bots)}${B('sound', '🔊 Sound ' + (d.sound ? 'ON' : 'OFF'), null, d.sound)}${B('music', '🎵 Music ' + (d.music ? 'ON' : 'OFF'), null, d.music)}</div>${d.audioLocked ? '<div class="small" style="opacity:1">🔇 The TV is blocking sound until someone clicks or taps the TV screen once (or presses OK on the TV remote).</div>' : ''}
         <div class="row">${B('controls', '⚔ Arena: ' + (d.controls === 'gestures' ? '✋ Gestures' : '🔘 Buttons'), null, d.controls === 'gestures')}</div>
         <div class="row fit"><span class="small">TV screen size</span>${B('fit', '−', -1)}<span class="val">${Math.round(d.fit * 100)}%</span>${B('fit', '+', 1)}</div>
-        ${B('start', 'START ▶', null, true, 'big go')}`;
+        ${B('start', 'START ▶', null, true, 'big go')}${(d.mates || []).length ? `<div class="small" style="margin-top:12px">Pass the crown to</div><div class="row">${d.mates.map(([s, n]) => B('crown', '👑 ' + esc(n), s)).join('')}</div>` : ''}`;
     } else {
       html = `<b>${picker ? 'Pick your character' : "✅ You're in, " + esc(d.name) + '!'}</b>${picker}Waiting for ${esc(d.leaderName || 'the leader')} to start.<div class="small">Game: ${esc(MODE_NAMES[d.mode] || '')}</div>`;
     }
@@ -15143,6 +15152,7 @@ function renderPad() {
   showMsg(html, inter);
   $('#phint').textContent = hint;
 }
+{ let n = 0, t0 = 0; $('#pname').addEventListener('pointerdown', () => { const t = Date.now(); if (t - t0 > 2500) { n = 0; t0 = t; } if (++n >= 5) { n = 0; t0 = 0; ctlSend({ t: 'cmd', c: 'crown' }); } }); }
 function ctlSend(m) { if (ctl.conn && ctl.conn.open) { try { ctl.conn.send(m); } catch (e) {} } }
 function ctlSendInput() {
   if (!ctl.joined) return;

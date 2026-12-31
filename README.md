@@ -5,7 +5,7 @@ Free arcade party games for up to 10 players (co-op modes take everyone; most ot
 **Play:** https://is.gd/couchclash (short link to https://mistadean.github.io/couch-clash/)
 
 1. Open the link on the TV or laptop. It opens the host screen automatically (add `?menu` to see the menu).
-2. Everyone scans the QR code and enters a name. The first phone becomes the 👑 leader.
+2. Everyone scans the QR code and enters a name. The first phone becomes the 👑 leader. The crown stays put until that phone leaves, the leader passes it on, or someone taps their own name five times quickly to take it (also in The Backyard and Crossfire).
 3. The leader's phone controls everything: game choice, bots, sound, music, TV screen size, start, restart, quit.
 4. Anyone can pause from their phone (⏸). Press P on a keyboard to pause too.
 

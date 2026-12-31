@@ -3,7 +3,8 @@ function startTV(){
 document.body.className='tv';
 const BOTS=['Mags','Dusty','Kev','Boss','Rip','Sal'],P=[];/* people: {id,name,conn,on,heard,plan} in joining order */
 let code='',bots=2,skill=1,squads=false,clockS=20,due=0,shownS=-1,seats=[],phase='lobby',wins={},peer=null,left=0,trails=[],pace=1,botPlans={},stamp=0,turnAt=0;
-const lead=()=>P.filter(p=>p.on)[0],here=()=>P.filter(p=>p.on),up=i=>B.alive(S,i).length>0,clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
+let boss=null;/* the leader stays put until someone takes it, it is passed on, or their phone goes */
+const lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=P.filter(p=>p.on)[0]||null;return boss},here=()=>P.filter(p=>p.on),up=i=>B.alive(S,i).length>0,clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 const nBots=()=>Math.min(bots,6-Math.min(6,here().length)),seatOf=p=>seats.findIndex(q=>q.pid===p.id);
 
 /* ---------- Connection ---------- */
@@ -29,6 +30,7 @@ function hear(c,d){
   if(d.t==='lock'&&phase==='turn'&&d.r===S.round&&d.g===stamp){const s=seatOf(p);if(s<0||!up(s))return;const mv={};B.alive(S,s).forEach(t=>{const k=d.moves&&+d.moves[t.id];mv[t.id]=k>0?1:k<0?-1:0});const v=(x,a,b,z)=>isFinite(x)&&x!==null?clamp(Math.round(+x),a,b):z;const gt=S.tanks[+d.gun];p.plan={gun:gt&&gt.team===s&&gt.alive?gt.id:B.alive(S,s)[0].id,moves:mv,ang:v(d.ang,2,178,60),pow:v(d.pow,15,100,55),arm:B.ARMS[d.arm]?d.arm:'shell'};sfx.lock();shown();waiting();ready();return}
   if(d.t==='unlock'&&phase==='turn'){p.plan=null;shown();waiting();return}
   if(d.t==='bye'){p.on=false;if(phase==='lobby')P.splice(P.indexOf(p),1);changed();return}
+  if(d.t==='crown'){const q=d.v==null?p:p===lead()?here()[+d.v]:null;if(q&&(phase==='lobby'||phase==='over'||seatOf(q)>=0)){boss=q;changed()}return}
   if(p!==lead())return;
   if(d.t==='bots'&&phase==='lobby'){bots=clamp(+d.v||0,0,5);changed()}
   if(d.t==='skill'&&phase==='lobby'){skill=[1.7,1,.5][+d.v]||1;changed()}
@@ -42,7 +44,7 @@ function hear(c,d){
 /* ---------- What each phone is told ---------- */
 function sync(p){
   const me=seatOf(p),l=lead()===p,base={lead:l,snd:sound};
-  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),sq:squads?1:0,clock:clockS,skill:skill===1.7?0:skill===1?1:2}));
+  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),boss:lead()?lead().name:'',bots:nBots(),room:6-Math.min(6,here().length),sq:squads?1:0,clock:clockS,skill:skill===1.7?0:skill===1?1:2}));
   if(phase==='turn'&&!up(me))return tell(p.conn,Object.assign(base,{t:'out',wait:waitNames()}));
   if(phase==='turn')return tell(p.conn,Object.assign(base,turnFor(p,me)));
   if(phase==='fight')return tell(p.conn,Object.assign(base,{t:'fight'}));

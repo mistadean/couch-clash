@@ -135,8 +135,8 @@ html{font-size:16px}
 <div class="row" id="last"><div class="mv" id="mv"><button id="mL">Roll left</button><button id="m0">Stay</button><button id="mR">Roll right</button></div><button class="go" id="lock">Lock in</button></div>
 </section>
 <div class="p veil" id="joinV" hidden><form class="card" id="join"><h2>Crossfire</h2><p>Aim in secret here. Watch it all go off on the TV.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go wide" id="go">Join the battle</button><p id="err" role="alert"></p></form></div>
-<div class="p veil" id="lobbyV" hidden><div class="card"><h2 id="lT"></h2><p id="lP"></p><p id="lW"></p><div id="lead"><div class="pick" id="modeP" role="group" aria-label="Kind of battle"></div><p id="modeH"></p><div id="l1">Bots</div><div class="pick" id="foes" role="group" aria-labelledby="l1"></div><div id="l2">How well they shoot</div><div class="pick" id="skill" role="group" aria-labelledby="l2"></div><div id="l3">Time to aim</div><div class="pick" id="clock" role="group" aria-labelledby="l3"></div><button class="go wide" id="play">Start the battle</button><button class="wide" id="lS"></button></div><button class="wide" id="lR">How to fight</button></div></div>
-<div class="p veil" id="coverV" hidden><div class="card"><h2 id="cT"></h2><p id="cP"></p><div id="cB"></div></div></div>
+<div class="p veil" id="lobbyV" hidden><div class="card"><h2 id="lT"></h2><p id="lP"></p><div class="pick" id="lN" style="grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))" role="group" aria-label="Players"></div><p id="lH" hidden>Tap someone to make them leader.</p><p id="lW"></p><div id="lead"><div class="pick" id="modeP" role="group" aria-label="Kind of battle"></div><p id="modeH"></p><div id="l1">Bots</div><div class="pick" id="foes" role="group" aria-labelledby="l1"></div><div id="l2">How well they shoot</div><div class="pick" id="skill" role="group" aria-labelledby="l2"></div><div id="l3">Time to aim</div><div class="pick" id="clock" role="group" aria-labelledby="l3"></div><button class="go wide" id="play">Start the battle</button><button class="wide" id="lS"></button></div><button class="wide" id="lR">How to fight</button></div></div>
+<div class="p veil" id="coverV" hidden><div class="card"><h2 id="cT"></h2><p id="cP"></p><div id="cB"></div><p id="cN"></p></div></div>
 <div class="p" id="lost" hidden>Lost the TV. Reconnecting...</div>
 <div class="p veil" style="z-index:4" id="rules" hidden><div class="card"><h2>How to fight</h2><ul>
 <li><b>Aim.</b> Drag on the battlefield, or use the buttons. The dashed line is your last shot, so you can correct it.</li>
@@ -426,7 +426,8 @@ function startTV(){
 document.body.className='tv';
 const BOTS=['Mags','Dusty','Kev','Boss','Rip','Sal'],P=[];/* people: {id,name,conn,on,heard,plan} in joining order */
 let code='',bots=2,skill=1,squads=false,clockS=20,due=0,shownS=-1,seats=[],phase='lobby',wins={},peer=null,left=0,trails=[],pace=1,botPlans={},stamp=0,turnAt=0;
-const lead=()=>P.filter(p=>p.on)[0],here=()=>P.filter(p=>p.on),up=i=>B.alive(S,i).length>0,clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
+let boss=null;/* the leader stays put until someone takes it, it is passed on, or their phone goes */
+const lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=P.filter(p=>p.on)[0]||null;return boss},here=()=>P.filter(p=>p.on),up=i=>B.alive(S,i).length>0,clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 const nBots=()=>Math.min(bots,6-Math.min(6,here().length)),seatOf=p=>seats.findIndex(q=>q.pid===p.id);
 
 /* ---------- Connection ---------- */
@@ -452,6 +453,7 @@ function hear(c,d){
   if(d.t==='lock'&&phase==='turn'&&d.r===S.round&&d.g===stamp){const s=seatOf(p);if(s<0||!up(s))return;const mv={};B.alive(S,s).forEach(t=>{const k=d.moves&&+d.moves[t.id];mv[t.id]=k>0?1:k<0?-1:0});const v=(x,a,b,z)=>isFinite(x)&&x!==null?clamp(Math.round(+x),a,b):z;const gt=S.tanks[+d.gun];p.plan={gun:gt&&gt.team===s&&gt.alive?gt.id:B.alive(S,s)[0].id,moves:mv,ang:v(d.ang,2,178,60),pow:v(d.pow,15,100,55),arm:B.ARMS[d.arm]?d.arm:'shell'};sfx.lock();shown();waiting();ready();return}
   if(d.t==='unlock'&&phase==='turn'){p.plan=null;shown();waiting();return}
   if(d.t==='bye'){p.on=false;if(phase==='lobby')P.splice(P.indexOf(p),1);changed();return}
+  if(d.t==='crown'){const q=d.v==null?p:p===lead()?here()[+d.v]:null;if(q&&(phase==='lobby'||phase==='over'||seatOf(q)>=0)){boss=q;changed()}return}
   if(p!==lead())return;
   if(d.t==='bots'&&phase==='lobby'){bots=clamp(+d.v||0,0,5);changed()}
   if(d.t==='skill'&&phase==='lobby'){skill=[1.7,1,.5][+d.v]||1;changed()}
@@ -465,7 +467,7 @@ function hear(c,d){
 /* ---------- What each phone is told ---------- */
 function sync(p){
   const me=seatOf(p),l=lead()===p,base={lead:l,snd:sound};
-  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),bots:nBots(),room:6-Math.min(6,here().length),sq:squads?1:0,clock:clockS,skill:skill===1.7?0:skill===1?1:2}));
+  if(phase==='lobby'||(me<0&&phase!=='over'))return tell(p.conn,Object.assign(base,{t:'lobby',late:phase!=='lobby',ppl:here().map(q=>q.name),i:here().indexOf(p),boss:lead()?lead().name:'',bots:nBots(),room:6-Math.min(6,here().length),sq:squads?1:0,clock:clockS,skill:skill===1.7?0:skill===1?1:2}));
   if(phase==='turn'&&!up(me))return tell(p.conn,Object.assign(base,{t:'out',wait:waitNames()}));
   if(phase==='turn')return tell(p.conn,Object.assign(base,turnFor(p,me)));
   if(phase==='fight')return tell(p.conn,Object.assign(base,{t:'fight'}));
@@ -578,7 +580,7 @@ $('join').onsubmit=e=>{e.preventDefault();code=$('cd').value.trim();if(!$('nm').
 /* ---------- What the TV says ---------- */
 const only=k=>['joinV','lobbyV','coverV'].forEach(i=>$(i).hidden=i!==k);
 function on(m){
-  if(!m||!m.t||m.t==='p')return;joined=true;if(m.lead!=null)st.lead=m.lead;if(m.snd!=null)st.snd=m.snd;
+  if(!m||!m.t||m.t==='p')return;joined=true;$('cN').textContent=$('nm').value.trim();if(m.lead!=null)st.lead=m.lead;if(m.snd!=null)st.snd=m.snd;
   if(m.t==='lobby'){mode='idle';$('panel').hidden=$('seats').hidden=$('bar').hidden=true;only('lobbyV');lobby(m)}
   if(m.t!=='wait'&&m.t!=='turn')$('rules').hidden=true;
   if(m.t==='turn')turn(m);
@@ -589,9 +591,13 @@ function on(m){
 }
 function btn(t,c,f){const b=document.createElement('button');b.textContent=t;b.className=c+' wide';b.onclick=f;$('cB').appendChild(b);return b}
 function pick(box,items,cur,f){const e=$(box);e.innerHTML='';items.forEach(([v,n,off])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.disabled=!!off;b.className=v===cur?'on':'';b.onclick=()=>f(v);e.appendChild(b)})}
+/* five quick taps on your own name takes the lead */
+let nT=0,nAt=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;nAt=0;send({t:'crown'})}};
+$('cN').addEventListener('pointerdown',name5);$('seats').addEventListener('pointerdown',e=>{const d=e.target.closest('#seats>div');if(d&&[].indexOf.call($('seats').children,d)===ME)name5()});
+function names(m){const e=$('lN');e.innerHTML='';if(m.late)return;m.ppl.forEach((n,i)=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=i===m.i?'on':'';b.onclick=()=>{if(i===m.i)name5();else if(m.lead)send({t:'crown',v:i})};e.appendChild(b)});$('lH').hidden=!(m.lead&&m.ppl.length>1)}
 function lobby(m){
-  $('lT').textContent=m.late?'Battle in progress':'You\'re in';$('lP').textContent=m.late?'You\'ll join the next one.':m.i>5?'Six can play at once. You\'ll get a tank when someone leaves.':m.ppl.length>1?'Playing: '+m.ppl.join(', '):'Others can join with the code on the TV.';document.documentElement.style.setProperty('--me',COL[m.i]||COL[5]);
-  $('lead').hidden=!m.lead||m.late;$('lW').hidden=m.lead||m.late;$('lW').textContent=m.ppl[0]+' starts the battle.';if(!m.lead)return;
+  $('lT').textContent=m.late?'Battle in progress':'You\'re in';$('lP').textContent=m.late?'You\'ll join the next one.':m.i>5?'Six can play at once. You\'ll get a tank when someone leaves.':m.ppl.length>1?'Here so far:':'Others can join with the code on the TV.';document.documentElement.style.setProperty('--me',COL[m.i]||COL[5]);
+  $('lead').hidden=!m.lead||m.late;$('lW').hidden=m.lead||m.late;$('lW').textContent=m.boss+' starts the battle.';names(m);if(!m.lead)return;
   pick('foes',[0,1,2,3,4,5].map(n=>[n,n,n>m.room]),m.bots,v=>send({t:'bots',v:v}));pick('skill',[[0,'Badly'],[1,'Decently'],[2,'Too well']],m.skill,v=>send({t:'skill',v:v}));pick('modeP',[[0,'Classic'],[1,'Squads']],m.sq,v=>send({t:'mode',v:v}));$('modeH').textContent=m.sq?(m.ppl.length+m.bots<4?'Three':'Two')+' tanks each on a bigger map. All of them can roll, one fires.':'One tank each.';pick('clock',[[0,'No timer'],[20,'20 sec'],[40,'40 sec']],m.clock,v=>send({t:'clock',v:v}));$('play').disabled=m.ppl.length+m.bots<2;$('lS').textContent=m.snd?'TV sound on':'TV sound off';
 }
 $('play').onclick=()=>send({t:'start'});$('lS').onclick=()=>send({t:'snd'});
