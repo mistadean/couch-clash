@@ -5,7 +5,7 @@ const P=[];/* people: {id,name,conn,on,heard,score,c} in joining order */
 let code='',peer=null,phase='lobby',sound=true,boss=null,picker=null,used={},cur=null,k=0,tried={},passed={},quiet={},said=[],who=null,bubble='',opts=[],votes={},bets={},fans={},note='',T=0,due=0,span=0,step=0,open=false,acts=1,late=false;
 const here=()=>P.filter(p=>p.on),lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=here()[0]||null;return boss},clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 /* which board is next. Carries on from last time, so nobody gets the same questions twice until they have all been played */
-let N=(+get('sp_next')||0)%BOARDS.length,BOARD=BOARDS[N].cats,FINAL=BOARDS[N].final,fresh=true;
+let N=+(get('sp_up')||5)%BOARDS.length,BOARD=BOARDS[N].cats,FINAL=BOARDS[N].final,fresh=true;
 const total=16,val=r=>(r+1)*100;
 /* ---------- Sound: the host's clips, and a few beeps ---------- */
 let ac=null,an=null,clip={},now=null,bins=null;
@@ -64,7 +64,7 @@ function hear(c,d){
 const stop=()=>{clearTimeout(T);due=0};
 function wait(ms,f,bar){clearTimeout(T);due=bar?Date.now()+ms:0;span=ms;T=setTimeout(()=>{due=0;f()},ms)}
 const chooser=()=>picker&&picker.on?picker:lead();
-function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});used={};const h=here();if(!h.length)return;if(!fresh)nextBoard();fresh=false;put('sp_next',(N+1)%BOARDS.length);picker=h[Math.floor(Math.random()*h.length)];phase='board';voice('hello');turn();draw()}
+function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});used={};const h=here();if(!h.length)return;if(!fresh)nextBoard();fresh=false;put('sp_up',(N+1)%BOARDS.length);picker=h[Math.floor(Math.random()*h.length)];phase='board';voice('hello');turn();draw()}
 /* 30 seconds to pick, then it is random. Nobody else can pick for you. If nobody touched a phone last question, it waits */
 function turn(){stop();if(acts)wait(30000,()=>{const f=[];BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(!used[i+'-'+j])f.push([i,j])}));const r=f[Math.floor(Math.random()*f.length)];if(r&&here().length)pick(r[0],r[1])},1)}
 function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return betting();phase='board';voice('pick');turn();draw()}

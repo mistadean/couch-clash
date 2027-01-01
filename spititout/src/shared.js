@@ -17,6 +17,13 @@ const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
 /* asks the AI. Gives back {heard, ok} or {fail} */
 function ask(o){return new Promise(done=>{let over=false;const end=v=>{if(!over){over=true;done(v)}};setTimeout(()=>end({fail:'slow'}),10000);
   fetch(AI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).then(r=>end(r.why?{fail:r.why,heard:r.heard}:r)).catch(()=>end({fail:'net'}))})}
-/* The host is a mouth. o = how far it is open, 0 to 1 */
-const MOUTH='<svg viewBox="0 0 400 290" aria-hidden="true"><defs><clipPath id="mc"><path class="mi"/></clipPath></defs><path class="mo"/><g clip-path="url(#mc)"><rect width="400" height="290" fill="#3a0d1d"/><ellipse class="mt" cx="200" rx="105" ry="62"/><path d="M50 60h300v48q-150 26-300 0z" fill="#fff"/></g></svg>';
-function gape(box,o){o=Math.max(0,Math.min(1,o));const s=box.firstChild;if(!s)return;s.querySelector('.mo').setAttribute('d','M8 112Q110 12 168 40Q200 54 232 40Q290 12 392 112Q200 '+(210+o*300)+' 8 112z');s.querySelector('.mi').setAttribute('d','M48 110Q125 82 200 92Q275 82 352 110Q200 '+(122+o*285)+' 48 110z');s.querySelector('.mt').setAttribute('cy',170+o*95)}
+/* The host is a mouth. o = how far it is open, 0 to 1. Plain canvas lines only: the Samsung TV browser draws the SVG version as a box */
+const MOUTH='<canvas width="400" height="330" aria-hidden="true"></canvas>';
+function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d'),X0=48,X1=352,N=40;g.clearRect(0,0,400,330);
+  const curve=(a,b,z,t)=>a*(1-t)*(1-t)+2*b*t*(1-t)+z*t*t,top=x=>x<200?curve(110,82,92,(x-X0)/152):curve(92,82,110,(x-200)/152),low=x=>curve(110,122+o*285,110,(x-X0)/304);
+  const fill=(col,hi,lo)=>{g.fillStyle=col;g.beginPath();for(let i=0;i<=N;i++){const x=X0+(X1-X0)*i/N;if(i)g.lineTo(x,hi(x));else g.moveTo(x,hi(x))}for(let i=N;i>=0;i--){const x=X0+(X1-X0)*i/N;g.lineTo(x,Math.max(hi(x),lo(x)))}g.closePath();g.fill()};
+  g.fillStyle=lip||'#ff4a36';g.beginPath();g.moveTo(8,112);g.quadraticCurveTo(110,12,168,40);g.quadraticCurveTo(200,54,232,40);g.quadraticCurveTo(290,12,392,112);g.quadraticCurveTo(200,210+o*300,8,112);g.closePath();g.fill();
+  fill('#3a0d1d',top,low);
+  const cy=170+o*95,tongue=x=>{const d=1-Math.pow((x-200)/105,2);return d>0?cy-62*Math.sqrt(d):999};
+  fill('#ff8d86',x=>Math.min(low(x),Math.max(top(x),tongue(x))),low);
+  fill('#ffffff',top,x=>Math.min(low(x),108+13*(1-Math.pow((x-200)/150,2))))}
