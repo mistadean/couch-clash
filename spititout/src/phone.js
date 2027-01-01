@@ -29,7 +29,7 @@ let holding=false,granted=false,letgo=false,shot=null,maxT=0,downAt=0,heldFor=0,
 const talk=$('talk');
 function press(e){if(e){e.preventDefault();try{talk.setPointerCapture(e.pointerId)}catch(x){}}if(holding||talk.disabled)return;if(actx&&actx.state!=='running')actx.resume();
   if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can||!st.open)return;
-  if(st.t==='ask'){shot={k:st.k,q:st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
+  if(st.t==='ask'){shot={k:st.k,q:st.cat+': '+st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
   holding=true;downAt=Date.now();granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,HOLD)}
 function letGo(){if(!holding)return;holding=false;letgo=true;heldFor=Date.now()-downAt;if(heldFor<300)rec=null;/* a bump, not an answer */clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
 function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.className=''}

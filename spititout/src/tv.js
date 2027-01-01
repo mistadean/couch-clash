@@ -22,7 +22,7 @@ function voice(f){hush();const b=clip[f],ms=b?b.duration*1000:900+(LINES[f]||f).
 const check=()=>fresher(()=>phase==='lobby'||phase==='over');setInterval(()=>{if(phase==='lobby'||phase==='over')check()},60000);check();
 const any=(f,n)=>f+Math.floor(Math.random()*n);
 function tone(a,b,t,v,type,d){if(!ac||!sound||ac.state!=='running')return;const n=ac.currentTime+(d||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+t);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+t+.02)}
-const sfx={buzz:()=>tone(520,780,.16,.16,'square'),yes:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.09)),no:()=>tone(190,80,.42,.2,'sawtooth'),go:()=>tone(880,1320,.13,.12,'triangle'),pop:()=>tone(700,900,.05,.06,'square'),win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.16,'triangle',i*.13))};
+const sfx={buzz:()=>tone(520,780,.16,.16,'square'),yes:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.09)),no:()=>tone(190,80,.42,.2,'sawtooth'),tick:n=>tone(n%2?620:780,n%2?560:700,.05,.07,'triangle'),go:()=>tone(880,1320,.13,.12,'triangle'),pop:()=>tone(700,900,.05,.06,'square'),win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.16,'triangle',i*.13))};
 /* ---------- Connection ---------- */
 function room(n){
   const old=get('sp_room');code=old&&/^\d{4}$/.test(old)&&n<4?old:('000'+Math.floor(Math.random()*1e4)).slice(-4);
@@ -68,13 +68,13 @@ function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.
 /* 30 seconds to pick, then it is random. Nobody else can pick for you. If nobody touched a phone last question, it waits */
 function turn(){stop();if(acts)wait(30000,()=>{const f=[];BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(!used[i+'-'+j])f.push([i,j])}));const r=f[Math.floor(Math.random()*f.length)];if(r&&here().length)pick(r[0],r[1])},1)}
 function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return betting();phase='board';voice('pick');turn();draw()}
-function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';acts=0;phase='ask';listen(voice(q.q),15000)}
+function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';acts=0;phase='ask';listen(voice(q.q),7000)}
 /* nobody can answer until the host has finished talking */
 function listen(ms,t){open=false;wait(ms+80,()=>{open=true;sfx.go();wait(t,help,1);draw()});draw()}
 const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]);
 function dry(){if(phase==='ask'&&here().length&&!could().length)help()}
 /* back to an open question after a wrong answer, a dropped phone or a mumble */
-function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&w){quiet[w.id]=(quiet[w.id]||0)+1;if(quiet[w.id]>1)tried[w.id]=1;line='what'}if(!here().filter(p=>!tried[p.id]&&!passed[p.id]).length)return help();phase='ask';listen(voice(line),12000)}
+function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&w){quiet[w.id]=(quiet[w.id]||0)+1;if(quiet[w.id]>1)tried[w.id]=1;line='what'}if(!here().filter(p=>!tried[p.id]&&!passed[p.id]).length)return help();phase='ask';listen(voice(line),5000)}
 /* held the button and said nothing, or ran out of time typing: that counts as wrong */
 function slow(){bubble='';late=true;verdict(false)}
 function answered(d){const h=String(d.heard||'').slice(0,90);if(d.slow)return slow();if(d.quiet||(!h&&!d.fail))return reopen();bubble=h;if(d.fail){phase='ref';note=d.fail==='day'?'The AI has used up today\'s free allowance.':'The AI didn\'t answer.';stop();return draw()}phase='heard';const ok=!!d.ok;wait(1300,()=>verdict(ok));draw()}
@@ -82,10 +82,10 @@ function answered(d){const h=String(d.heard||'').slice(0,90);if(d.slow)return sl
 const ref=()=>{const o=here().filter(p=>p!==who);return lead()!==who||!o.length?lead():o[0]};
 function verdict(ok){const p=who;if(!p)return;if(!late)said.push({p:p,h:bubble||'(not heard)',ok:ok});if(ok){p.score+=cur.v;picker=p;sfx.yes();const l=any('yes',3);note=p.name+' gets '+cur.v;return show(l)}
   tried[p.id]=1;p.score-=cur.v;sfx.no();const more=here().filter(q=>!tried[q.id]&&!passed[q.id]).length;phase='no';const ms=voice(any('no',3));wait(Math.max(1300,ms),()=>{who=null;late=false;if(more)reopen('else0');else help()});draw()}
-function help(){if(phase==='choice')return;stop();who=null;bubble='';if(!here().length){note='No phones connected';return show()}phase='choice';fans={};opts=cur.q.x.concat(cur.q.a).map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]);const ms=voice('help');wait(ms+12000,tally,1);draw()}
+function help(){if(phase==='choice')return;stop();who=null;bubble='';if(!here().length){note='No phones connected';return show()}phase='choice';fans={};opts=cur.q.x.concat(cur.q.a).map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]);const ms=voice('help');wait(ms+8000,tally,1);draw()}
 function enough(){if(phase==='choice'&&here().every(p=>fans[p.id]!=null))wait(500,tally)}
 function tally(){const ok=P.filter(p=>fans[p.id]!=null&&opts[fans[p.id]]===cur.q.a);ok.forEach(p=>{p.score+=cur.v/2;p.half=k});note=ok.length?ok.map(p=>p.name).join(', ')+(ok.length>1?' get ':' gets ')+cur.v/2:'Nobody got it';(ok.length?sfx.yes:sfx.no)();show()}
-function show(l){phase='show';votes={};who=null;bubble='';if(l)voice(l);wait(said.some(s=>!s.ok)?10000:6000,next,1);draw()}
+function show(l){phase='show';votes={};who=null;bubble='';if(l)voice(l);wait(said.some(s=>!s.ok)?7000:3500,next,1);draw()}
 function next(){if(phase==='show')board()}
 function allow(p,s){if(!s||s.ok||(s.p===p&&here().length>1))return;const i=said.indexOf(s);votes[i]=votes[i]||{};votes[i][p.id]=1;const need=Math.max(1,Math.ceil(here().filter(q=>q!==s.p).length/2));if(Object.keys(votes[i]).length>=need){s.ok=true;s.p.score+=cur.v*2-(s.p.half===k?cur.v/2:0)/* their lost points back, plus the win */;picker=s.p;note=s.p.name+' gets '+cur.v;voice('allow');wait(4500,next,1)}draw()}
 /* ---------- The final ---------- */
@@ -94,7 +94,7 @@ function betting(){phase='bet';bets={};fans={};k++;note='';const ms=voice('bet')
 function allIn(){const h=here();if(!h.length)return;if(phase==='bet'&&h.every(p=>bets[p.id]!=null))wait(500,finalQ);if(phase==='final'&&h.every(p=>fans[p.id]))wait(500,mark)}
 function finalQ(){phase='final';const ms=voice(FINAL.q);wait(ms+40000,mark,1);draw()}
 function mark(){if(phase==='mark')return;stop();phase='mark';step=-1;const row=here().slice().sort((a,b)=>a.score-b.score);draw();
-  Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
+  Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.name+': '+FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
 function over(){phase='over';sfx.win();voice('win');draw()}
 /* ---------- What each phone is told ---------- */
 function sync(p){
@@ -133,6 +133,8 @@ function draw(){
   const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:{};
   $('score').innerHTML=P.map(p=>'<div class="'+(p.on?'':'off')+(who===p?' up':'')+'" style="--c:'+p.c+'"><b>'+esc(p.name)+'</b>'+(phase==='lobby'?'':'<span>'+p.score+'</span>')+'<small>'+(!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':phase==='lobby'&&p===L?'leader':'')+'</small></div>').join('');
   here().forEach(sync)}
+/* a clock while everyone thinks, twice as fast in the last three seconds */
+let tk=0;setInterval(()=>{const l=due-Date.now();if(due&&l>0&&((phase==='ask'&&open)||phase==='choice')&&(++tk%2||l<3000)&&!now)sfx.tick(tk>>(l<3000?0:1))},500);
 let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0;gape($('host'),m0)}
   const b=due?Math.max(0,(due-Date.now())/span):0;if(b!==frame.b){frame.b=b;$('bar').style.transform='scaleX('+b+')'}}
 $('host').innerHTML=MOUTH;['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
