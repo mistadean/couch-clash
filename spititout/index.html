@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spit It Out</title>
+<meta name="description" content="Trivia you answer out loud. Hold the button on your phone, say it, and the AI judges. 1 to 8 players.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffcb1f">
+<style>
+@font-face{font-family:"Bowlby One";src:url(fonts/bowlby.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:500;src:url(fonts/rubik500.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Rubik;font-weight:700;src:url(fonts/rubik700.woff2) format("woff2");font-display:swap}
+/* Written for older TV browsers too: no flex gap, clamp(), inset or optional chaining. */
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#ffcb1f;color:#21102e;font:500 17px/1.35 Rubik,Arial,sans-serif;-webkit-user-select:none;user-select:none}
+h1,h2,h3,output{font-family:"Bowlby One",Impact,"Arial Black",sans-serif;font-weight:400;line-height:1.08;margin:0}
+p{margin:0}[hidden]{display:none!important}
+.mo{fill:#ff4a36}.mt{fill:#ff8d86}
+button{font:700 17px/1.15 Rubik,Arial,sans-serif;min-height:48px;border:0;border-radius:12px;padding:10px 14px;color:#21102e;background:#fff;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none}
+button:disabled{opacity:.4}button.go{background:#21102e;color:#fff}button.me{background:var(--me);color:#fff;opacity:1}
+button:focus-visible,input:focus-visible{outline:3px solid #21102e;outline-offset:2px}
+.tv .p,.phone .t{display:none!important}
+/* ---------- TV: sized from the screen height so it reads from the couch ---------- */
+.tv{cursor:none;font-size:3vh}
+#main{position:fixed;left:4vw;top:6vh;width:66vw;height:72vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+#main h1{font-size:23vh;line-height:.95;letter-spacing:-.4vh}
+.sub{font-size:3.8vh;font-weight:700;margin-top:3vh}.cat{font-size:3.6vh;font-weight:700;margin-bottom:2vh}.tip{margin-top:2vh}
+.q{font-size:7.4vh}.q.long{font-size:6.3vh}.ans{font-size:9vh;color:#d92a17}
+#grid{display:flex;width:100%;height:60vh}#grid>div{flex:1;display:flex;flex-direction:column;margin-right:1.2vw}
+#grid b{height:10vh;display:flex;align-items:center;justify-content:center;text-align:center;font-size:3vh;line-height:1.1}
+#grid i{flex:1;display:flex;align-items:center;justify-content:center;margin-bottom:1.2vh;border-radius:1.6vh;background:#21102e;color:#fff;font:400 6vh/1 "Bowlby One",Impact,sans-serif}#grid i.gone{background:rgba(33,16,46,.12)}
+.opts{display:flex;flex-wrap:wrap;width:100%;margin-top:3vh}.opts div{width:48%;margin:0 2% 1.6vh 0;background:#fff;border-radius:1.6vh;padding:2vh 2.4vh;font-size:3.8vh;font-weight:700}
+.bub{background:#fff;border-left:1.4vh solid;border-radius:1.6vh;padding:1.6vh 3vh;margin-top:3vh;font-size:5vh;font-weight:700;max-width:100%}.bub small{display:block;font-size:2.6vh;font-weight:500}.bub.sm{font-size:3.2vh;margin-top:1.4vh;padding:1vh 2vh}.bub.sm small{font-size:2.2vh}
+.robs{display:flex;flex-wrap:wrap}.robs .bub{margin-right:1.4vh;padding:.6vh 2vh!important;max-width:48%}
+.stamp{font:400 9vh/1 "Bowlby One",Impact,sans-serif;color:#d92a17;margin-top:2vh}
+.fin{display:flex;align-items:center;width:80%;background:#fff;border-left:1.4vh solid;border-radius:1.2vh;padding:.9vh 2.4vh;margin-top:1.1vh;font-size:3.3vh}.fin b{flex:1}.fin span{flex:1}.fin em{font-style:normal;font-weight:700}
+#side{position:fixed;right:4vw;top:6vh;width:20vw;height:72vh;text-align:center}
+#jcard{display:inline-block;width:21vh;background:#fff;border-radius:1.6vh;padding:.8vh .8vh .4vh}#jqr{display:block;width:100%}#jcode{font:400 5vh/1.15 "Bowlby One",Impact,sans-serif}#jurl{display:none;font-size:2.1vh;font-weight:700;word-break:break-word;padding-bottom:1vh}
+.at-lobby #jcard{width:38vh}.at-lobby #jcode{font-size:10vh}.at-lobby #jurl{display:block}.at-lobby #side{width:24vw}
+#host{position:absolute;left:0;bottom:-4vh;width:100%}#host svg{display:block;width:100%;max-height:40vh;overflow:visible}.at-lobby #host{width:60%;left:20%;bottom:-8vh}
+#score{position:fixed;left:4vw;right:4vw;bottom:3vh;height:13vh;display:flex}
+#score div{flex:1;max-width:24vw;margin-right:1vw;background:#fff;border-bottom:1.2vh solid var(--c);border-radius:1.4vh;padding:1vh 1.6vh;position:relative;white-space:nowrap;overflow:hidden}
+#score b{display:block;font-size:2.9vh;line-height:1.2;overflow:hidden;text-overflow:ellipsis}#score span{font:400 4vh/1.1 "Bowlby One",Impact,sans-serif}#score small{font-size:2.1vh;position:absolute;right:1.4vh;bottom:.8vh}#score .off{opacity:.5}#score .up{background:var(--c);color:#fff}
+#bar{position:fixed;left:0;top:0;width:100%;height:1.6vh;background:#ff4a36;transform-origin:0 0;transform:scaleX(0)}
+#tvfoot{position:fixed;left:4vw;top:2.2vh;font-size:2.6vh;font-weight:700}#tvfoot span{margin-right:4vh}
+/* ---------- phone ---------- */
+.phone{height:100vh;height:100dvh}
+#join,#play{position:fixed;top:0;left:0;right:0;bottom:0;padding:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#join{overflow:auto}#join h1{font-size:64px;line-height:.95;margin:6vh 0 14px}#join label{display:block;font-weight:700;margin-top:18px}
+input{width:100%;font:700 20px Rubik,Arial,sans-serif;color:#21102e;background:#fff;border:0;border-radius:12px;padding:13px;margin-top:5px;-webkit-user-select:text;user-select:text}
+input[type=range]{padding:0;height:48px;background:none;accent-color:#21102e}
+#join button{width:100%;margin-top:20px;min-height:56px;font-size:20px}#err{min-height:24px;margin-top:12px;font-weight:700}
+#play{display:flex;flex-direction:column}
+#top{display:flex;align-items:center;min-height:44px;font-weight:700}#who{background:var(--me);color:#fff;border-radius:10px;padding:8px 12px}#pts{margin-left:12px;font:400 22px/1 "Bowlby One",Impact,sans-serif}#end{margin-left:auto;font-size:14px;background:none}
+#say{padding:16px 0 8px;overflow:auto;flex:0 1 auto}#say h2{font-size:34px}#say h3{font-size:23px;line-height:1.15}#say p{margin-top:8px}#say .cat{font-size:16px;font-weight:700;margin:0 0 8px}
+#talk{flex:1 1 200px;min-height:150px;width:100%;background:#21102e;color:#fff;border-radius:30px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;margin:8px 0}
+#talk.down{background:#d92a17}#talk.down .mo{fill:#ffcb1f}#talk:disabled{opacity:.3}#lips{width:62%;max-width:260px;pointer-events:none}#lips svg{display:block;width:100%;max-height:34vh;overflow:visible}#tl{font:400 25px/1.1 "Bowlby One",Impact,sans-serif;margin-top:10px;pointer-events:none}
+#foot{flex:0 1 auto;overflow:auto}#foot>button{width:100%;margin-top:8px}#foot>p{text-align:center;padding:10px 0}
+.ppl{display:flex;flex-wrap:wrap}.ppl button{margin:0 7px 7px 0;min-height:44px;opacity:1}
+.grid{display:grid;grid-template-columns:1.25fr repeat(4,1fr);grid-gap:7px;align-items:center}.grid b{font-size:15px;line-height:1.15}.grid button{padding:0;min-height:60px;background:#21102e;color:#fff}.grid button:disabled{background:rgba(33,16,46,.12);opacity:1}
+.col button{display:block;width:100%;margin-top:9px;min-height:60px;font-size:19px}.two{display:flex;margin-top:14px}.two button{flex:1;min-height:58px}.two button+button{margin-left:10px}
+.rob{display:flex;align-items:center;margin-top:12px}.rob p{flex:1;margin:0!important;padding-right:10px}output{display:block;font-size:56px;margin-top:18px}#ty button{width:100%;margin-top:10px}
+#lost{position:fixed;left:0;right:0;top:0;z-index:9;background:#d92a17;color:#fff;font-weight:700;text-align:center;padding:9px}
+@media (max-height:520px) and (orientation:landscape){#play{max-width:none}#talk{min-height:110px}#lips{width:120px}#join h1{margin-top:0;font-size:40px}}
+</style>
+</head>
+<body>
+<div class="t" id="bar"></div>
+<div class="t" id="tvfoot"><span id="net" hidden></span><span id="snd">Press OK on the remote for sound</span></div>
+<main class="t" id="main"></main>
+<div class="t" id="side"><div id="jcard"><canvas id="jqr" aria-label="QR code to join"></canvas><div id="jcode"></div><div id="jurl"></div></div><div id="host"></div></div>
+<div class="t" id="score"></div>
+<form class="p" id="join"><h1>Spit<br>It Out</h1><p>Trivia you answer out loud. Your phone will ask to use the microphone. It only records while you hold the button.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go" id="go">Join</button><p id="err" role="alert"></p></form>
+<div class="p" id="play" hidden><div id="top"><span id="who"></span><span id="pts"></span><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
+<div class="p" id="lost" hidden>Lost the TV. Reconnecting...</div>
+<script src="peerjs.min.js"></script>
+<script src="qrcode.js"></script>
+<script>
+/* The questions. To change one: q = question, a = answer, also = other answers that count, x = three wrong choices.
+   If you change a question's words, run voice.py again so the host reads the new one. */
+const BOARD=[
+{name:'Aussie Stuff',qs:[
+ {q:'What do Aussies call a sausage, especially one in bread outside the hardware shop?',a:'Snag',also:'snagger',x:['Dag','Chook','Bogan']},
+ {q:'Which Australian bird has a call that sounds like loud laughing?',a:'Kookaburra',also:'laughing kookaburra',x:['Galah','Magpie','Lyrebird']},
+ {q:'Which two animals are on the Australian coat of arms?',a:'Kangaroo and emu',also:'both are needed, in any order. Roo is fine',x:['Kangaroo and koala','Emu and wombat','Koala and platypus']},
+ {q:'What did Europeans call Tasmania before it was named Tasmania?',a:"Van Diemen's Land",also:'',x:['New Holland','Port Arthur','New Albion']}]},
+{name:'Food',qs:[
+ {q:'Which fruit is the main ingredient in guacamole?',a:'Avocado',also:'avo',x:['Lime','Tomato','Green capsicum']},
+ {q:'Halloumi cheese comes from which island country?',a:'Cyprus',also:'',x:['Malta','Crete','Sicily']},
+ {q:'Which spice is the most expensive in the world by weight?',a:'Saffron',also:'',x:['Vanilla','Cardamom','Cinnamon']},
+ {q:'Miso paste is traditionally made by fermenting which bean?',a:'Soybean',also:'soy, soya bean',x:['Black bean','Chickpea','Mung bean']}]},
+{name:'Movies and TV',qs:[
+ {q:'In Finding Nemo, what kind of fish is Nemo?',a:'Clownfish',also:'clown anemonefish',x:['Blue tang','Goldfish','Angelfish']},
+ {q:'Which actor played Jack in the 1997 movie Titanic?',a:'Leonardo DiCaprio',also:'Leo',x:['Brad Pitt','Matt Damon','Johnny Depp']},
+ {q:'Which 1986 Aussie movie stars Paul Hogan as a bushman who visits New York?',a:'Crocodile Dundee',also:'',x:['The Castle','Mad Max','Muriel\'s Wedding']},
+ {q:'What is the name of the coffee shop in the TV show Friends?',a:'Central Perk',also:'',x:['The Peach Pit','Café Nervosa','The Daily Grind']}]},
+{name:'Sport',qs:[
+ {q:'How many players does a cricket team have on the field when it is bowling?',a:'Eleven',also:'11',x:['Nine','Ten','Thirteen']},
+ {q:'In tennis, what word is used for a score of zero?',a:'Love',also:'',x:['Duck','Nil','Deuce']},
+ {q:'Which Australian city hosted the 1956 Summer Olympics?',a:'Melbourne',also:'',x:['Sydney','Brisbane','Adelaide']},
+ {q:'In rugby union, how many points is a try worth before the conversion?',a:'Five',also:'5',x:['Three','Four','Six']}]}];
+const FINAL={name:'Geography',q:'Which is the only continent that lies in all four hemispheres?',a:'Africa',also:''};
+const LINES={hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',allow:"Fine. We'll allow it.",bet:'Final question. Place your bets.',win:"And that's the game!"};
+
+/* Shared by the TV and the phones */
+const QS=new URLSearchParams(location.search),TV=!(QS.get('join')||QS.has('pad'))&&(QS.has('tv')||Math.min(screen.width,screen.height)>500);
+const $=i=>document.getElementById(i),COL=['#ff4a36','#1297a8','#8a4fd8','#1f9d55','#e0358b','#2f6fde','#b36b00','#5b6472'];
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.get('ai')||'https://spit-it-out.dean-kozanitis.workers.dev';
+/* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
+const PRE='ccspit-v1-';
+function peerOpts(){const o={debug:0};if(LOCAL&&QS.get('peerport')){o.host=location.hostname;o.port=+QS.get('peerport');o.path='/';o.secure=false}return o}
+const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
+/* asks the AI. Gives back {heard, ok} or {fail} */
+function ask(o){return new Promise(done=>{let over=false;const end=v=>{if(!over){over=true;done(v)}};setTimeout(()=>end({fail:'slow'}),10000);
+  fetch(AI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).then(r=>end(r.why?{fail:r.why,heard:r.heard}:r)).catch(()=>end({fail:'net'}))})}
+/* The host is a mouth. o = how far it is open, 0 to 1 */
+const MOUTH='<svg viewBox="0 0 400 290" aria-hidden="true"><defs><clipPath id="mc"><path class="mi"/></clipPath></defs><path class="mo"/><g clip-path="url(#mc)"><rect width="400" height="290" fill="#3a0d1d"/><ellipse class="mt" cx="200" rx="105" ry="62"/><path d="M50 60h300v48q-150 26-300 0z" fill="#fff"/></g></svg>';
+function gape(box,o){o=Math.max(0,Math.min(1,o));const s=box.firstChild;if(!s)return;s.querySelector('.mo').setAttribute('d','M8 112Q110 12 168 40Q200 54 232 40Q290 12 392 112Q200 '+(210+o*300)+' 8 112z');s.querySelector('.mi').setAttribute('d','M48 110Q125 82 200 92Q275 82 352 110Q200 '+(122+o*285)+' 48 110z');s.querySelector('.mt').setAttribute('cy',170+o*95)}
+
+/* ---------- The TV: runs the game ---------- */
+function startTV(){
+document.body.className='tv';
+const P=[];/* people: {id,name,conn,on,heard,score,c} in joining order */
+let code='',peer=null,phase='lobby',sound=true,boss=null,picker=null,used={},cur=null,k=0,tried={},passed={},quiet={},said=[],who=null,bubble='',opts=[],votes={},bets={},fans={},note='',T=0,due=0,span=0,step=0;
+const here=()=>P.filter(p=>p.on),lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=here()[0]||null;return boss},clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
+const total=BOARD.length*BOARD[0].qs.length,val=r=>(r+1)*100;
+/* ---------- Sound: the host's clips, and a few beeps ---------- */
+let ac=null,an=null,clip={},now=null,bins=null;
+function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
+  const n=Object.keys(LINES).concat(['final']);BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>n.push('q'+i+j)));n.forEach(f=>fetch('voice/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{}))}
+  if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
+function hush(){if(now){const n=now;now=null;n.onended=null;try{n.stop()}catch(e){}}}
+/* says a line and gives back roughly how long it takes, so the game keeps time even with no sound */
+function voice(f,text){hush();const b=clip[f],ms=b?b.duration*1000:900+(text||LINES[f]||'').length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
+const any=(f,n)=>f+Math.floor(Math.random()*n);
+function tone(a,b,t,v,type,d){if(!ac||!sound||ac.state!=='running')return;const n=ac.currentTime+(d||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+t);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+t+.02)}
+const sfx={buzz:()=>tone(520,780,.16,.16,'square'),yes:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.09)),no:()=>tone(190,80,.42,.2,'sawtooth'),pop:()=>tone(700,900,.05,.06,'square'),win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.16,'triangle',i*.13))};
+/* ---------- Connection ---------- */
+function room(n){
+  const old=get('sp_room');code=old&&/^\d{4}$/.test(old)&&n<4?old:('000'+Math.floor(Math.random()*1e4)).slice(-4);
+  if(!window.Peer){status('Phones can\'t join: the page didn\'t load fully. Refresh the TV.');return}
+  peer=new Peer(PRE+code,peerOpts());
+  peer.on('open',()=>{put('sp_room',code);const keep=LOCAL?['peerport','ai'].filter(q=>QS.get(q)).map(q=>'&'+q+'='+encodeURIComponent(QS.get(q))).join(''):'';joinCard(location.origin+location.pathname+'?join='+code+keep);status('')});
+  peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}setTimeout(()=>room(n+1),n<4?2500:100)}else if(e.type!=='peer-unavailable'&&!$('jcode').textContent){status('Can\'t reach the internet. Trying again...');setTimeout(()=>{try{peer.destroy()}catch(x){}room(0)},4000)}});
+  peer.on('disconnected',()=>setTimeout(()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}},1000));
+  peer.on('connection',c=>{c.on('data',d=>{if(d&&typeof d==='object')hear(c,d)});c.on('close',()=>gone(c));c.on('error',()=>gone(c))});
+}
+const status=t=>{$('net').textContent=t;$('net').hidden=!t};
+function joinCard(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('jqr'),x=c.getContext('2d');c.width=c.height=(n+6)*8;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#21102e';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+3)*8,(i+3)*8,8,8);$('jcode').textContent=code;$('jurl').textContent=(location.host+location.pathname).replace(/index\.html$/,'')}
+function gone(c){const p=P.find(q=>q.conn===c);if(p&&p.on){p.on=false;left(p)}}
+/* somebody's phone dropped off: don't leave everyone waiting for it */
+function left(p){if((phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
+setInterval(()=>{const n=Date.now();P.forEach(p=>{if(p.on&&n-p.heard>11000){p.on=false;left(p)}})},2000);
+function hear(c,d){
+  if(d.t==='hi'){const id=String(d.id||'').slice(0,40);if(!id)return;let p=P.find(q=>q.id===id);if(!p){if(here().length>=8)return tell(c,{t:'full'});p={id:id,score:0,c:COL[P.length%COL.length]};P.push(p);sfx.pop()}if(p.conn&&p.conn!==c){const o=p.conn;p.conn=null;try{o.close()}catch(e){}}p.conn=c;p.name=clean(d.name);p.on=true;p.heard=Date.now();return draw()}
+  const p=P.find(q=>q.conn===c);if(!p)return;p.heard=Date.now();if(!p.on){p.on=true;draw()}
+  if(d.t==='p')return tell(c,{t:'p'});
+  if(d.t==='crown'){const q=d.v==null?p:p===lead()?here()[+d.v]:null;if(q){boss=q;draw()}return}
+  if(d.t==='pick'&&phase==='board'&&(p===chooser()||p===lead()))return pick(+d.c,+d.r);
+  if(d.t==='buzz'&&phase==='ask'&&d.k===k&&!tried[p.id]){hush();sfx.buzz();who=p;phase='hold';delete passed[p.id];wait(d.typed?30000:13000,reopen);return draw()}
+  if(d.t==='up'&&phase==='hold'&&who===p){phase='judge';wait(13000,reopen);return draw()}
+  if(d.t==='ans'&&(phase==='hold'||phase==='judge')&&who===p&&d.k===k)return answered(d);
+  if(d.t==='pass'&&phase==='ask'&&d.k===k){passed[p.id]=1;dry();return draw()}
+  if(d.t==='opt'&&phase==='choice'&&d.k===k&&fans[p.id]==null){fans[p.id]=+d.v;sfx.pop();enough();return draw()}
+  if(d.t==='allow'&&phase==='show')return allow(p,said[+d.v]);
+  if(d.t==='ref'&&phase==='ref'&&p===ref())return verdict(!!d.v);
+  if(d.t==='bet'&&phase==='bet'&&bets[p.id]==null){bets[p.id]=Math.max(0,Math.min(most(p),Math.round(+d.v)||0));sfx.pop();allIn();return draw()}
+  if(d.t==='fin'&&phase==='final'&&!fans[p.id]){fans[p.id]=String(d.v||'').slice(0,60)||'Nothing';sfx.pop();allIn();return draw()}
+  if(p!==lead())return;
+  if(d.t==='snd'){sound=!sound;if(!sound)hush();draw()}
+  if(d.t==='start'&&(phase==='lobby'||phase==='over'))start();
+  if(d.t==='next'&&phase==='show')next();
+  if(d.t==='lobby'){stop();hush();phase='lobby';draw()}
+}
+/* ---------- The game ---------- */
+const stop=()=>{clearTimeout(T);due=0};
+function wait(ms,f,bar){clearTimeout(T);due=bar?Date.now()+ms:0;span=ms;T=setTimeout(()=>{due=0;f()},ms)}
+const chooser=()=>picker&&picker.on?picker:lead();
+function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});used={};const h=here();if(!h.length)return;picker=h[Math.floor(Math.random()*h.length)];phase='board';stop();voice('hello');draw()}
+function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return betting();phase='board';voice('pick');draw()}
+function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';phase='ask';const ms=voice('q'+c+r,q.q);wait(ms,()=>{wait(14000,help,1);draw()});draw()}
+const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]);
+function dry(){if(phase==='ask'&&here().length&&!could().length)help()}
+/* back to an open question after a wrong answer, a dropped phone or a mumble */
+function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&w){quiet[w.id]=(quiet[w.id]||0)+1;if(quiet[w.id]>1)tried[w.id]=1;line='what'}if(!here().filter(p=>!tried[p.id]&&!passed[p.id]).length)return help();phase='ask';const ms=voice(line);wait(ms,()=>{wait(12000,help,1);draw()});draw()}
+function answered(d){const h=String(d.heard||'').slice(0,90);if(d.quiet||(!h&&!d.fail))return reopen();bubble=h;if(d.fail){phase='ref';note=d.fail==='day'?'The AI has used up today\'s free allowance.':'The AI didn\'t answer.';stop();return draw()}phase='heard';const ok=!!d.ok;wait(1300,()=>verdict(ok));draw()}
+/* only if the AI is down: someone else in the room decides */
+const ref=()=>{const o=here().filter(p=>p!==who);return lead()!==who||!o.length?lead():o[0]};
+function verdict(ok){const p=who;if(!p)return;said.push({p:p,h:bubble||'(not heard)',ok:ok});if(ok){p.score+=cur.v;picker=p;sfx.yes();const l=any('yes',3);note=p.name+' gets '+cur.v;return show(l)}
+  tried[p.id]=1;sfx.no();const more=here().filter(q=>!tried[q.id]&&!passed[q.id]).length;phase='no';const ms=voice(any('no',3));wait(Math.max(1300,ms),()=>{who=null;if(more)reopen('else0');else help()});draw()}
+function help(){if(phase==='choice')return;stop();who=null;bubble='';if(!here().length){note='No phones connected';return show()}phase='choice';fans={};opts=cur.q.x.concat(cur.q.a).map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]);const ms=voice('help');wait(ms+12000,tally,1);draw()}
+function enough(){if(phase==='choice'&&here().every(p=>fans[p.id]!=null))wait(500,tally)}
+function tally(){const ok=P.filter(p=>fans[p.id]!=null&&opts[fans[p.id]]===cur.q.a);ok.forEach(p=>{p.score+=cur.v/2;p.half=k});note=ok.length?ok.map(p=>p.name).join(', ')+(ok.length>1?' get ':' gets ')+cur.v/2:'Nobody got it';(ok.length?sfx.yes:sfx.no)();show()}
+function show(l){phase='show';votes={};who=null;bubble='';if(l)voice(l);wait(said.some(s=>!s.ok)?10000:6000,next,1);draw()}
+function next(){if(phase==='show')board()}
+function allow(p,s){if(!s||s.ok||(s.p===p&&here().length>1))return;const i=said.indexOf(s);votes[i]=votes[i]||{};votes[i][p.id]=1;const need=Math.max(1,Math.ceil(here().filter(q=>q!==s.p).length/2));if(Object.keys(votes[i]).length>=need){s.ok=true;s.p.score+=cur.v-(s.p.half===k?cur.v/2:0);picker=s.p;note=s.p.name+' gets '+cur.v;voice('allow');wait(4500,next,1)}draw()}
+/* ---------- The final ---------- */
+const most=p=>Math.max(200,p.score);
+function betting(){phase='bet';bets={};fans={};k++;note='';const ms=voice('bet');wait(ms+30000,finalQ,1);draw()}
+function allIn(){const h=here();if(!h.length)return;if(phase==='bet'&&h.every(p=>bets[p.id]!=null))wait(500,finalQ);if(phase==='final'&&h.every(p=>fans[p.id]))wait(500,mark)}
+function finalQ(){phase='final';const ms=voice('final',FINAL.q);wait(ms+40000,mark,1);draw()}
+function mark(){if(phase==='mark')return;stop();phase='mark';step=-1;const row=here().slice().sort((a,b)=>a.score-b.score);draw();
+  Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
+function over(){phase='over';sfx.win();voice('win');draw()}
+/* ---------- What each phone is told ---------- */
+function sync(p){
+  const l=lead()===p,m={t:phase,k:k,lead:l,snd:sound,me:p.name,c:p.c,s:p.score,boss:lead()?lead().name:''},w=who?who.name:'';
+  if(phase==='lobby'){m.ppl=here().map(q=>q.name);m.i=here().indexOf(p)}
+  if(phase==='board'){const ch=chooser();m.pick=ch===p;m.who=ch?ch.name:'';if(m.pick||l){m.cats=BOARD.map(c=>c.name);m.used=used;m.rows=BOARD[0].qs.length}}
+  if(cur){m.cat=cur.cat;m.v=cur.v}
+  if(phase==='ask'){m.q=cur.q.q;m.can=!tried[p.id];m.passed=!!passed[p.id];m.key=[cur.q.a,cur.q.also]}
+  if(phase==='hold'||phase==='judge'||phase==='heard'||phase==='no'){m.mine=who===p;m.who=w;m.q=cur.q.q}
+  if(phase==='ref'){m.ref=ref()===p;m.who=w;m.h=bubble;m.a=cur.q.a;m.by=ref()?ref().name:''}
+  if(phase==='choice'){m.opts=opts;m.got=fans[p.id];m.v=cur.v/2}
+  if(phase==='show'){m.a=cur.q.a;m.note=note;m.said=said.map((s,i)=>({n:s.p.name,h:s.h,ok:s.ok,mine:s.p===p&&here().length>1,v:!!(votes[i]&&votes[i][p.id])}))}
+  if(phase==='bet'){m.cat=FINAL.name;m.max=most(p);m.got=bets[p.id]}
+  if(phase==='final'){m.q=FINAL.q;m.got=fans[p.id];m.b=bets[p.id]||0}
+  if(phase==='over'){const r=rank();m.place=r.indexOf(p)+1;m.win=r[0]?r[0].name:''}
+  tell(p.conn,m)}
+const rank=()=>P.slice().sort((a,b)=>b.score-a.score);
+/* ---------- The picture ---------- */
+let seen='';
+function draw(){
+  lead();document.body.className='tv at-'+phase;const big=(a,b,c)=>'<p class="cat">'+a+'</p><h2 class="q'+(b.length>70?' long':'')+'">'+esc(b)+'</h2>'+(c||'');let h='';
+  const tag=cur?esc(cur.cat)+' for '+cur.v:'',L=lead();
+  if(phase==='lobby')h='<h1>Spit<br>It Out</h1><p class="sub">'+(here().length?esc(L.name)+' starts the game.':'Scan the code with your phone to play.')+'</p>';
+  if(phase==='board'){const ch=chooser();h='<div id="grid">'+BOARD.map((c,i)=>'<div><b>'+esc(c.name)+'</b>'+c.qs.map((q,j)=>'<i class="'+(used[i+'-'+j]?'gone':'')+'">'+(used[i+'-'+j]?'':val(j))+'</i>').join('')+'</div>').join('')+'</div><p class="sub">'+(ch?esc(ch.name)+', pick one on your phone.':'Waiting for a phone.')+'</p>'}
+  if(phase==='ask')h=big(tag,cur.q.q,'<p class="sub">Hold the button on your phone and say it.</p>');
+  if(phase==='hold')h=big(tag,cur.q.q,'<p class="sub"><b style="color:'+who.c+'">'+esc(who.name)+'</b> is answering</p>');
+  if(phase==='judge')h=big(tag,cur.q.q,'<p class="sub">Hmm...</p>');
+  if(phase==='heard'||phase==='no'||phase==='ref')h=big(tag,cur.q.q,(bubble?'<div class="bub" style="border-color:'+who.c+'"><small>'+esc(who.name)+'</small>'+esc(bubble)+'</div>':'')+(phase==='no'?'<p class="stamp">Nope</p>':phase==='ref'?'<p class="sub">'+esc(note)+' '+(ref()?esc(ref().name)+' decides.':'')+'</p>':''));
+  if(phase==='choice')h=big(esc(cur.cat)+' for '+cur.v/2,cur.q.q,'<div class="opts">'+opts.map(o=>'<div>'+esc(o)+'</div>').join('')+'</div>');
+  if(phase==='show')h='<p class="cat">'+esc(cur.q.q)+'</p><h2 class="ans">'+esc(cur.q.a)+'</h2><p class="sub">'+esc(note)+'</p><div class="robs">'+said.filter(s=>!s.ok).map(s=>'<div class="bub sm" style="border-color:'+s.p.c+'"><small>'+esc(s.p.name)+' said</small>'+esc(s.h)+'</div>').join('')+'</div>'+(said.some(s=>!s.ok)?'<p class="tip">Got robbed? Vote to count it on your phones.</p>':'');
+  if(phase==='bet')h=big('Final question',FINAL.name,'<p class="sub">Bet on your phone. Keep it secret.</p>');
+  if(phase==='final')h=big('Final question: '+FINAL.name,FINAL.q,'<p class="sub">Type your answer on your phone.</p>');
+  if(phase==='mark')h='<p class="cat">The answer is</p><h2 class="ans">'+(step<0?'...':esc(FINAL.a))+'</h2>'+(step<0?'':said.slice(0,step+1).map(s=>'<div class="fin" style="border-color:'+s.p.c+'"><b>'+esc(s.p.name)+'</b><span>'+esc(s.h)+'</span><em>'+(s.ok?'+':'−')+s.b+'</em></div>').join(''));
+  if(phase==='over'){const r=rank();h='<p class="cat">Winner</p><h2 class="ans">'+(r[0]?esc(r.filter(p=>p.score===r[0].score).map(p=>p.name).join(' and ')):'')+'</h2>'+r.map((p,i)=>'<div class="fin" style="border-color:'+p.c+'"><b>'+(r.findIndex(q=>q.score===p.score)+1)+'. '+esc(p.name)+'</b><em>'+p.score+'</em></div>').join('')}
+  if(h!==seen){seen=h;$('main').innerHTML=h}
+  const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:{};
+  $('score').innerHTML=P.map(p=>'<div class="'+(p.on?'':'off')+(who===p?' up':'')+'" style="--c:'+p.c+'"><b>'+esc(p.name)+'</b>'+(phase==='lobby'?'':'<span>'+p.score+'</span>')+'<small>'+(!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':phase==='lobby'&&p===L?'leader':'')+'</small></div>').join('');
+  here().forEach(sync)}
+let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0;gape($('host'),m0)}
+  const b=due?Math.max(0,(due-Date.now())/span):0;if(b!==frame.b){frame.b=b;$('bar').style.transform='scaleX('+b+')'}}
+$('host').innerHTML=MOUTH;['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
+if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
+draw();room(0);frame();
+window.spit={get phase(){return phase},get P(){return P},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};
+}
+
+/* ---------- A phone: one big button ---------- */
+function startPhone(pre){
+document.body.className='phone';
+let id=get('sp_id');if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);put('sp_id',id)}
+let peer=null,conn=null,code='',want=false,joined=false,tries=0,heard=0,tm=0,st={t:''};
+$('nm').value=get('sp_name')||get('xf_name')||'';$('cd').value=pre||'';const err=t=>$('err').textContent=t,send=m=>tell(conn,m);
+/* ---------- Connection (same as Crossfire) ---------- */
+function net(){try{if(peer)peer.destroy()}catch(e){}if(!window.Peer){stop('The page didn\'t load fully. Refresh and try again.');return}const q=peer=new Peer(peerOpts());q.on('open',()=>{if(q===peer)dial()});q.on('error',e=>{if(q!==peer)return;if(e.type==='peer-unavailable'&&!joined&&tries>1){stop('No game with code '+code+'. Check the numbers on the TV.')}else again()})}
+function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',id:id,name:$('nm').value})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
+function stop(t){want=false;clearTimeout(tm);$('go').disabled=false;err(t)}
+function again(){clearTimeout(tm);if(joined)$('lost').hidden=false;else err('Still trying to reach the TV...');if(++tries>4&&!joined)return stop('Couldn\'t reach the TV. Check the code, and that this phone is online.');tm=setTimeout(()=>{if(!want)return;if(!peer||peer.destroyed||peer.disconnected||tries%3===0)net();else dial()},1200)}
+setInterval(()=>{if(want&&joined){send({t:'p'});if(Date.now()-heard>9000){heard=Date.now();again()}}},3000);
+const lockScreen=()=>{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(holding)letGo();return}if(!want)return;lockScreen();if(micOn&&(!stream||stream.getAudioTracks()[0].readyState==='ended'))openMic();else if(actx&&actx.state!=='running')actx.resume();if(!conn||!conn.open)again();else send({t:'p'})});
+/* joining is a tap, which is when iPhones are happy to ask for the microphone */
+$('join').onsubmit=e=>{e.preventDefault();code=$('cd').value.trim();if(!$('nm').value.trim()){err('Pop your name in first.');$('nm').focus();return}if(!/^\d{4}$/.test(code)){err('Type the 4 numbers from the TV.');return}put('sp_name',$('nm').value.trim());err('Joining...');$('go').disabled=true;want=true;tries=0;openMic();net();lockScreen()};
+/* ---------- Microphone: it only records while the button is held ---------- */
+let stream=null,actx=null,node=null,micOn=false,micNo=false,rec=null,level=0;
+function openMic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micNo=true;return Promise.resolve()}
+  try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
+  return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(s=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=s;if(node)node.disconnect();const src=actx.createMediaStreamSource(s);node=actx.createScriptProcessor(2048,1,1);node.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0);if(!rec){level=0;return}rec.push(new Float32Array(d));let m=0;for(let i=0;i<d.length;i+=4)m+=d[i]*d[i];level=Math.sqrt(m/(d.length/4))};src.connect(node);const z=actx.createGain();z.gain.value=0;node.connect(z);z.connect(actx.destination);actx.resume();micOn=true;micNo=false;render()}).catch(()=>{micOn=false;micNo=true;render()})}
+/* turns the recording into a small 16 kHz WAV. null if there was nothing to hear */
+function pack(r){let n=0;r.forEach(a=>n+=a.length);const all=new Float32Array(n);n=0;r.forEach(a=>{all.set(a,n);n+=a.length});const k=actx.sampleRate/16000,len=Math.min(Math.floor(n/k),8.5*16000);let peak=0;const v=new DataView(new ArrayBuffer(44+len*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  const o=new Float32Array(len);for(let i=0;i<len;i++){let s=0,c=0;for(let j=Math.floor(i*k);j<Math.floor((i+1)*k)&&j<n;j++){s+=all[j];c++}o[i]=c?s/c:0;peak=Math.max(peak,Math.abs(o[i]))}
+  if(len<16000*.3||peak<.012)return null;const g=Math.min(12,.85/peak);w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,o[i]*g))*32767,true);
+  const u=new Uint8Array(v.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+/* ---------- The button ---------- */
+let holding=false,granted=false,letgo=false,shot=null,maxT=0,test='';
+const talk=$('talk');
+function press(e){if(e){e.preventDefault();try{talk.setPointerCapture(e.pointerId)}catch(x){}}if(holding||talk.disabled)return;if(actx&&actx.state!=='running')actx.resume();
+  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can)return;
+  if(st.t==='ask'){shot={k:st.k,q:st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
+  holding=true;granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,8000)}
+function letGo(){if(!holding)return;holding=false;letgo=true;clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
+function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.className=''}
+/* let go, and the TV said it was my turn: send the recording to the AI, and its verdict to the TV */
+function finish(){const s=shot;send({t:'up'});letgo=granted=false;setTimeout(()=>{const a=rec&&pack(rec);rec=null;shot=null;if(!a)return send({t:'ans',k:s.k,quiet:1});ask({q:s.q,a:s.key[0],also:s.key[1],audio:a}).then(r=>send(Object.assign({t:'ans',k:s.k},r)))},220)}
+function check(){const a=rec&&pack(rec);rec=null;letgo=false;if(!a){test='Couldn\'t hear you. Hold it the whole time you talk.';return render()}test='Listening...';render();ask({audio:a}).then(r=>{test=r.fail?(r.fail==='day'?'The AI has used up today\'s free allowance. You can still play, someone will judge.':'Couldn\'t reach the AI. Check your internet and try again.'):r.heard?'I heard: “'+r.heard+'”':'Couldn\'t make that out. Try again, a bit closer.';render()})}
+talk.addEventListener('pointerdown',press);['pointerup','pointercancel'].forEach(e=>talk.addEventListener(e,letGo));talk.oncontextmenu=e=>e.preventDefault();talk.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+talk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});talk.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')letGo()});
+$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(Math.abs(lo-frame.o)>.008||frame.o==null){frame.o=lo;gape($('lips'),lo)}})();
+/* ---------- What the TV says ---------- */
+function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people are already playing.');return}joined=true;$('join').hidden=true;$('play').hidden=false;
+  const was=st.t,wk=st.k;st=m;document.documentElement.style.setProperty('--me',m.c);
+  if(m.t==='hold'&&m.mine){granted=true;if(letgo)finish()}else if((holding||letgo)&&shot&&!(m.t==='ask'&&m.k===shot.k))drop();
+  if(was!==m.t||wk!==m.k){bet=null;if(m.t==='ask'&&wk!==m.k&&navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}
+  render()}
+let bet=null,nT=0,nAt=0,sure=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;send({t:'crown'})}};
+$('who').addEventListener('pointerdown',name5);
+let shown='';
+function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
+  $('who').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
+  if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
+    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+btn(m.snd?'TV sound on':'TV sound off','snd'):'<p>'+esc(m.boss)+' starts the game.</p>')}
+  if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){h+=m.pick?'':'<p class="tip">You\'re the leader, so you can pick for them.</p>';f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100)+'</button>').join('')).join('')+'</div>'}}
+  if(m.t==='ask'){big=true;can=m.can;label=m.can?(micOn?'Hold to answer':'Tap to answer'):'You\'ve had a go';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
+  if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}
+  if(m.t==='hold'&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
+  if(m.t==='judge'||m.t==='heard')h=msg(m.mine?'Hmm...':esc(m.who)+' has answered','Look at the TV.');
+  if(m.t==='no')h=msg(m.mine?'Not that one':esc(m.who)+' got it wrong',m.mine?'':'Get ready to steal it.');
+  if(m.t==='ref')h=m.ref?msg('Was '+esc(m.who)+' right?','The AI is out, so you decide. The answer is <b>'+esc(m.a)+'</b>.'+(m.h?' They said “'+esc(m.h)+'”.':''))+'<div class="two">'+btn('Right','ref1','go')+btn('Wrong','ref0')+'</div>':msg(esc(m.by)+' is deciding');
+  if(m.t==='choice')h=msg(m.got!=null?'Locked in':'Take a pick','Right gets you '+m.v+'.')+'<div class="col">'+m.opts.map((o,i)=>'<button data-a="opt" data-v="'+i+'"'+(m.got!=null?' disabled':'')+(m.got===i?' class="me"':'')+'>'+esc(o)+'</button>').join('')+'</div>';
+  if(m.t==='show'){h=msg(esc(m.a),esc(m.note))+m.said.map((s,i)=>s.ok?'':'<div class="rob"><p>'+(s.mine?'You':esc(s.n))+' said “'+esc(s.h)+'”</p>'+(s.mine?'':btn(s.v?'Voted':'Count it','allow',s.v?'me':'').replace('data-a','data-v="'+i+'" data-a'))+'</div>').join('');if(m.lead)f=btn('Next','next','go')}
+  if(m.t==='bet'){if(bet==null)bet=Math.round(m.max/2/50)*50;h=m.got!=null?msg('You bet '+m.got,'Waiting for the others.'):msg('Final question','The category is <b>'+esc(m.cat)+'</b>. Get it right to win your bet. Get it wrong and you lose it.')+'<output id="bv">'+bet+'</output><input id="br" type="range" min="0" max="'+m.max+'" step="50" value="'+bet+'" aria-label="Your bet"><div class="two">'+btn('All in','allin')+btn('Bet','bet','go')+'</div>'}
+  if(m.t==='final')h=m.got?msg('Locked in','You bet '+m.b+'. Look at the TV.'):'<p class="cat">Your bet: '+m.b+'</p><h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Lock it in</button></form>';
+  if(m.t==='mark')h=msg('Look at the TV');
+  if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn('Back to the lobby','lobby')}
+  $('end').hidden=!m.lead||m.t==='lobby'||m.t==='over';
+  $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;if(!holding&&!letgo)$('tl').textContent=label;
+  const s=h+'|'+f;if(s!==shown){shown=s;$('say').innerHTML=h;$('foot').innerHTML=f;const r=$('br');if(r)r.oninput=()=>{bet=+r.value;$('bv').textContent=bet};const t=$('ty');if(t){t.onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;if(st.t==='final')return send({t:'fin',v:v});const q=shot;if(!q)return;t.hidden=true;send({t:'up'});ask({q:q.q,a:q.key[0],also:q.key[1],text:v}).then(r=>send(Object.assign({t:'ans',k:q.k,heard:v},r)))};$('tx').focus()}}}
+$('play').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset;
+  if(a==='crown'){if(+d.v===st.i)name5();else if(st.lead)send({t:'crown',v:+d.v})}
+  else if(a==='pick')send({t:'pick',c:+d.c,r:+d.r});else if(a==='opt'||a==='allow')send({t:a,k:st.k,v:+d.v});else if(a==='pass')send({t:'pass',k:st.k});
+  else if(a==='ref1'||a==='ref0')send({t:'ref',v:a==='ref1'});else if(a==='allin'){bet=st.max;$('br').value=bet;$('bv').textContent=bet}else if(a==='bet')send({t:'bet',v:bet});else send({t:a})});
+$('end').onclick=()=>{if(!sure){sure=1;$('end').textContent='Tap again to end it';setTimeout(()=>{sure=0;$('end').textContent='End game'},3000);return}sure=0;$('end').textContent='End game';send({t:'lobby'})};
+window.spit={get st(){return st},get mic(){return micOn},get test(){return test}};
+}
+if(TV)startTV();else startPhone(QS.get('join')||'');
+
+
+</script>
+</body>
+</html>

@@ -11,6 +11,8 @@ Free arcade party games for up to 10 players (co-op modes take everyone; most ot
 
 **Crossfire** (test page, not in the lobby yet): `/crossfire/`. Turn-based artillery for 1 to 6. Everyone aims in secret on their own phone, then every gun fires at once on the TV. Two kinds of battle: Classic (one tank each) and Squads (two or three tanks each on a wider map; all can roll, one fires). Parts are in `crossfire/src`, joined by `build.sh`.
 
+**Spit It Out** (test page, not in the lobby yet): `/spititout/`. Trivia you answer out loud, for 1 to 8. First to hold the button on their phone answers; the AI hears it and decides; others can steal. Parts are in `spititout/src`, joined by `build.sh`. Questions are in `bank.js` and the host's voice clips come from `voice.py` (Kokoro, free and offline). The AI part is `worker.js`, a Cloudflare Worker called `spit-it-out` with an AI binding `AI` and a rate limit binding `LIMIT`. Without it, a player is asked to judge instead.
+
 Modes:
 - **Party Cup**: Goal Guard, Ice Sumo and Tile Takeover back to back (or play any one on its own).
 - **Battle Arena**: floating-platform brawl. A = punch, B = character ability. Stats matter: speed, power, weight.
