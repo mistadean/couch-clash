@@ -2,11 +2,11 @@
 function startPhone(pre){
 document.body.className='phone';
 let id=get('sp_id');if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);put('sp_id',id)}
-let peer=null,conn=null,code='',want=false,joined=false,tries=0,heard=0,tm=0,st={t:''};
+fresher(()=>!joined);let asked=false,peer=null,conn=null,code='',want=false,joined=false,tries=0,heard=0,tm=0,st={t:''};
 $('nm').value=get('sp_name')||get('xf_name')||'';$('cd').value=pre||'';const err=t=>$('err').textContent=t,send=m=>tell(conn,m);
 /* ---------- Connection (same as Crossfire) ---------- */
 function net(){try{if(peer)peer.destroy()}catch(e){}if(!window.Peer){stop('The page didn\'t load fully. Refresh and try again.');return}const q=peer=new Peer(peerOpts());q.on('open',()=>{if(q===peer)dial()});q.on('error',e=>{if(q!==peer)return;if(e.type==='peer-unavailable'&&!joined&&tries>1){stop('No game with code '+code+'. Check the numbers on the TV.')}else again()})}
-function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',id:id,name:$('nm').value})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
+function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',ver:VER,id:id,name:$('nm').value})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
 function stop(t){want=false;clearTimeout(tm);$('go').disabled=false;err(t)}
 function again(){clearTimeout(tm);if(joined)$('lost').hidden=false;else err('Still trying to reach the TV...');if(++tries>4&&!joined)return stop('Couldn\'t reach the TV. Check the code, and that this phone is online.');tm=setTimeout(()=>{if(!want)return;if(!peer||peer.destroyed||peer.disconnected||tries%3===0)net();else dial()},1200)}
 setInterval(()=>{if(want&&joined){send({t:'p'});if(Date.now()-heard>9000){heard=Date.now();again()}}},3000);
@@ -40,7 +40,7 @@ talk.addEventListener('pointerdown',press);['pointerup','pointercancel'].forEach
 talk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});talk.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')letGo()});
 $('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);if(holding){const n='Say it: '+Math.max(1,Math.ceil((HOLD-Date.now()+downAt)/1000));if($('tl').textContent!==n)$('tl').textContent=n}const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(Math.abs(lo-frame.o)>.008||frame.o==null){frame.o=lo;gape($('lips'),lo)}})();
 /* ---------- What the TV says ---------- */
-function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people are already playing.');return}joined=true;$('join').hidden=true;$('play').hidden=false;
+function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people are already playing.');return}if(m.ver!==VER&&!asked){asked=true;fresher()}joined=true;$('join').hidden=true;$('play').hidden=false;
   const was=st.t,wk=st.k;st=m;document.documentElement.style.setProperty('--me',m.c);
   if(m.t==='hold'&&m.mine){granted=true;if(letgo)finish()}else if((holding||letgo)&&shot&&!(m.t==='ask'&&m.k===shot.k))drop();
   if(was!==m.t||wk!==m.k){bet=null;}

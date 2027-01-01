@@ -5,7 +5,20 @@ from kokoro_onnx import Kokoro
 here=os.path.dirname(os.path.abspath(__file__));m=sys.argv[1]
 js=open(here+'/bank.js').read()+';console.log(JSON.stringify([BOARDS,LINES]))'
 B,L=json.loads(subprocess.check_output(['node','-e',js]))
-say={f'b{n}q{c}{r}':q['q'] for n,b in enumerate(B) for c,k in enumerate(b['cats']) for r,q in enumerate(k['qs'])};say.update({f'b{n}final':b['final']['q'] for n,b in enumerate(B)});say.update(L)
+say=[q['q'] for b in B for c in b['cats'] for q in c['qs']]+[b['final']['q'] for b in B]+list(L.values())
+def name(t): # must match clipName in shared.js
+    d='0123456789abcdefghijklmnopqrstuvwxyz';h,g=5381,52711;u=t.encode('utf-16-le')
+    for i in range(0,len(u),2):
+        c=u[i]|u[i+1]<<8;h=((h*33&0xffffffff)^c)&0xffffffff;g=(g*31+c)&0xffffffff
+    def b36(n):
+        o=''
+        while n: n,r=divmod(n,36);o=d[r]+o
+        return o or '0'
+    return b36(h)+b36(g)
+keep={name(t)+'.mp3' for t in say}
+for f in os.listdir(here+'/../voice'):
+    if f not in keep: os.remove(here+'/../voice/'+f)
+say={name(t):t for t in say if not os.path.exists(f'{here}/../voice/{name(t)}.mp3')} # only new or reworded ones
 k=Kokoro(m+'/kokoro-v1.0.onnx',m+'/voices-v1.0.bin')
 for n,t in say.items():
     a,sr=k.create(t,voice='bm_george',speed=1.05,lang='en-gb');sf.write('/tmp/v.wav',a,sr)

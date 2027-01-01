@@ -12,12 +12,14 @@ let ac=null,an=null,clip={},now=null,bins=null;
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
   load(Object.keys(LINES).concat(boardClips()))}
   if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
-const boardClips=()=>{const n=['b'+N+'final'];BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>n.push('b'+N+'q'+i+j)));return n};
-function load(n){n.forEach(f=>{if(!clip[f])fetch('voice/'+f+'.mp3?v=3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{})})}
+const boardClips=()=>{const n=[FINAL.q];BOARD.forEach(c=>c.qs.forEach(q=>n.push(q.q)));return n};
+function load(n){n.forEach(f=>{if(!clip[f])fetch('voice/'+clipName(LINES[f]||f)+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{})})}
 function nextBoard(){boardClips().forEach(f=>delete clip[f]);N=(N+1)%BOARDS.length;BOARD=BOARDS[N].cats;FINAL=BOARDS[N].final;if(ac)load(boardClips())}
 function hush(){if(now){const n=now;now=null;n.onended=null;try{n.stop()}catch(e){}}}
 /* says a line and gives back roughly how long it takes, so the game keeps time even with no sound */
-function voice(f,text){hush();const b=clip[f],ms=b?b.duration*1000:900+(text||LINES[f]||'').length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
+function voice(f){hush();const b=clip[f],ms=b?b.duration*1000:900+(LINES[f]||f).length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
+/* only between games, never in the middle of one */
+const check=()=>fresher(()=>phase==='lobby'||phase==='over');setInterval(()=>{if(phase==='lobby'||phase==='over')check()},60000);check();
 const any=(f,n)=>f+Math.floor(Math.random()*n);
 function tone(a,b,t,v,type,d){if(!ac||!sound||ac.state!=='running')return;const n=ac.currentTime+(d||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+t);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+t+.02)}
 const sfx={buzz:()=>tone(520,780,.16,.16,'square'),yes:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.09)),no:()=>tone(190,80,.42,.2,'sawtooth'),go:()=>tone(880,1320,.13,.12,'triangle'),pop:()=>tone(700,900,.05,.06,'square'),win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.16,'triangle',i*.13))};
@@ -38,7 +40,7 @@ function gone(c){const p=P.find(q=>q.conn===c);if(p&&p.on){p.on=false;left(p)}}
 function left(p){if((phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
 setInterval(()=>{const n=Date.now();P.forEach(p=>{if(p.on&&n-p.heard>11000){p.on=false;left(p)}})},2000);
 function hear(c,d){
-  if(d.t==='hi'){const id=String(d.id||'').slice(0,40);if(!id)return;let p=P.find(q=>q.id===id);if(!p){if(here().length>=8)return tell(c,{t:'full'});p={id:id,score:0,c:COL[P.length%COL.length]};P.push(p);sfx.pop()}if(p.conn&&p.conn!==c){const o=p.conn;p.conn=null;try{o.close()}catch(e){}}p.conn=c;p.name=clean(d.name);p.on=true;p.heard=Date.now();return draw()}
+  if(d.t==='hi'){const id=String(d.id||'').slice(0,40);if(!id)return;let p=P.find(q=>q.id===id);if(!p){if(here().length>=8)return tell(c,{t:'full'});p={id:id,score:0,c:COL[P.length%COL.length]};P.push(p);sfx.pop()}if(p.conn&&p.conn!==c){const o=p.conn;p.conn=null;try{o.close()}catch(e){}}if(d.ver!==VER)check();p.conn=c;p.name=clean(d.name);p.on=true;p.heard=Date.now();return draw()}
   const p=P.find(q=>q.conn===c);if(!p)return;p.heard=Date.now();if(!p.on){p.on=true;draw()}
   if(d.t==='p')return tell(c,{t:'p'});
   if(d.t==='crown'){const q=d.v==null?p:p===lead()?here()[+d.v]:null;if(q){boss=q;draw()}return}
@@ -66,7 +68,7 @@ function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.
 /* 30 seconds to pick, then it is random. Nobody else can pick for you. If nobody touched a phone last question, it waits */
 function turn(){stop();if(acts)wait(30000,()=>{const f=[];BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(!used[i+'-'+j])f.push([i,j])}));const r=f[Math.floor(Math.random()*f.length)];if(r&&here().length)pick(r[0],r[1])},1)}
 function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return betting();phase='board';voice('pick');turn();draw()}
-function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';acts=0;phase='ask';listen(voice('b'+N+'q'+c+r,q.q),15000)}
+function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';acts=0;phase='ask';listen(voice(q.q),15000)}
 /* nobody can answer until the host has finished talking */
 function listen(ms,t){open=false;wait(ms+80,()=>{open=true;sfx.go();wait(t,help,1);draw()});draw()}
 const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]);
@@ -90,13 +92,13 @@ function allow(p,s){if(!s||s.ok||(s.p===p&&here().length>1))return;const i=said.
 const most=p=>Math.max(200,p.score);
 function betting(){phase='bet';bets={};fans={};k++;note='';const ms=voice('bet');wait(ms+30000,finalQ,1);draw()}
 function allIn(){const h=here();if(!h.length)return;if(phase==='bet'&&h.every(p=>bets[p.id]!=null))wait(500,finalQ);if(phase==='final'&&h.every(p=>fans[p.id]))wait(500,mark)}
-function finalQ(){phase='final';const ms=voice('b'+N+'final',FINAL.q);wait(ms+40000,mark,1);draw()}
+function finalQ(){phase='final';const ms=voice(FINAL.q);wait(ms+40000,mark,1);draw()}
 function mark(){if(phase==='mark')return;stop();phase='mark';step=-1;const row=here().slice().sort((a,b)=>a.score-b.score);draw();
   Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
 function over(){phase='over';sfx.win();voice('win');draw()}
 /* ---------- What each phone is told ---------- */
 function sync(p){
-  const l=lead()===p,m={t:phase,k:k,lead:l,snd:sound,me:p.name,c:p.c,s:p.score,boss:lead()?lead().name:''},w=who?who.name:'';
+  const l=lead()===p,m={ver:VER,t:phase,k:k,lead:l,snd:sound,me:p.name,c:p.c,s:p.score,boss:lead()?lead().name:''},w=who?who.name:'';
   if(phase==='lobby'){m.ppl=here().map(q=>q.name);m.i=here().indexOf(p)}
   if(phase==='board'){const ch=chooser();m.pick=ch===p;m.who=ch?ch.name:'';if(m.pick){m.cats=BOARD.map(c=>c.name);m.used=used;m.rows=BOARD[0].qs.length}}
   if(cur){m.cat=cur.cat;m.v=cur.v}

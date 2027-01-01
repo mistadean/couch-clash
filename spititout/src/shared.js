@@ -5,6 +5,12 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.get('ai')||'https://spit-it-out.dean-kozanitis.workers.dev';
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
+/* Every build has its own number. A page that finds a newer one reloads itself, so a TV and a phone never run different versions.
+   f says if now is a good time to reload. It tries each new number only once, in case the site is still updating */
+const VER='@VER@';
+function fresher(f){const u=new URL(location.href);u.search='';u.hash='';return fetch(u.href.replace(/[^/]*$/,'')+'version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===VER||QS.get('u')===v||(f&&!f()))return false;const q=new URLSearchParams(location.search);q.set('u',v);location.replace(location.pathname+'?'+q);return true}).catch(()=>false)}
+/* a clip is named after its words, so the host can never read a different question from the one on screen */
+function clipName(t){let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
 const PRE='ccspit-v1-',HOLD=5000;/* how long you get to say it */
 function peerOpts(){const o={debug:0};if(LOCAL&&QS.get('peerport')){o.host=location.hostname;o.port=+QS.get('peerport');o.path='/';o.secure=false}return o}
 const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
