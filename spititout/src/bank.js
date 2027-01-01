@@ -528,4 +528,238 @@ final:{name:"Painters",q:"The Spanish co-founder of Cubism.",a:"Pablo Picasso",a
  {q:"All the king's horses couldn't fix him.",a:"Humpty Dumpty",also:"",x:["Jack Sprat", "Old King Cole", "Little Boy Blue"]},
  {q:"The Venus de Milo is missing these.",a:"Arms",also:"her arms",x:["Legs", "Head", "Eyes"]}]}],
 final:{name:"Poets",q:"The bush poet on our ten dollar note.",a:"Banjo Paterson",also:"Paterson, Mary Gilmore"}}];
-const LINES={hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',allow:"Fine. We'll allow it.",bet:'Final question. Place your bets.',win:"And that's the game!"};
+/* Round two. Harder boards, worth double. No finals here: the final comes from the round one board */
+const HARD=[
+[{name:"Extinct and Loving It",qs:[
+ {q:"Its teeth were the size of bananas.",a:"Tyrannosaurus rex",also:"T. rex",x:["Velociraptor", "Stegosaurus", "Brontosaurus"]},
+ {q:"Woolly, tusked and still around when the pyramids went up.",a:"Mammoth",also:"woolly mammoth",x:["Woolly rhino", "Bison", "Sabre-tooth"]},
+ {q:"The last known one died in Hobart in 1936.",a:"Tasmanian tiger",also:"thylacine",x:["Tasmanian devil", "Tasmanian emu", "Giant wombat"]},
+ {q:"New Zealand's giant flightless bird, eaten into history.",a:"Moa",also:"",x:["Kakapo", "Dodo", "Kea"]}]},
+{name:"Element of Surprise",qs:[
+ {q:"It's Na on the periodic table.",a:"Sodium",also:"",x:["Nitrogen", "Nickel", "Neon"]},
+ {q:"Bananas are full of it, and its symbol is K.",a:"Potassium",also:"",x:["Krypton", "Calcium", "Phosphorus"]},
+ {q:"It's Pb, and it used to be in paint and petrol.",a:"Lead",also:"",x:["Platinum", "Tin", "Zinc"]},
+ {q:"Marie Curie named it after her homeland.",a:"Polonium",also:"",x:["Francium", "Germanium", "Radium"]}]},
+{name:"Borrowed Words",qs:[
+ {q:"German for a garden full of children.",a:"Kindergarten",also:"",x:["Biergarten", "Wunderkind", "Doppelganger"]},
+ {q:"Finland's gift to sweaty people everywhere.",a:"Sauna",also:"",x:["Spa", "Fjord", "Hygge"]},
+ {q:"Swahili for journey. Bring binoculars.",a:"Safari",also:"",x:["Bongo", "Jumbo", "Serengeti"]},
+ {q:"Enjoying someone else's bad day, in German.",a:"Schadenfreude",also:"",x:["Zeitgeist", "Angst", "Wanderlust"]}]},
+{name:"Paint Job",qs:[
+ {q:"He painted melting clocks.",a:"Salvador Dalí",also:"Dali",x:["Pablo Picasso", "René Magritte", "Joan Miró"]},
+ {q:"Soup cans made him famous.",a:"Andy Warhol",also:"Warhol",x:["Roy Lichtenstein", "Keith Haring", "Banksy"]},
+ {q:"He painted his own water lilies for about 30 years.",a:"Claude Monet",also:"Monet",x:["Édouard Manet", "Renoir", "Degas"]},
+ {q:"He dripped Blue Poles, and Canberra paid a fortune for it.",a:"Jackson Pollock",also:"Pollock",x:["Mark Rothko", "Sidney Nolan", "Brett Whiteley"]}]}],
+[{name:"Lost Empires",qs:[
+ {q:"Genghis Khan's family business.",a:"Mongol Empire",also:"Mongol, Mongols",x:["Ming Dynasty", "Persian Empire", "Russian Empire"]},
+ {q:"They built Machu Picchu.",a:"The Incas",also:"Inca",x:["The Aztecs", "The Maya", "The Olmecs"]},
+ {q:"Sultans ran it for six centuries, until 1922.",a:"Ottoman Empire",also:"Ottoman, Ottomans",x:["Persian Empire", "Byzantine Empire", "Mughal Empire"]},
+ {q:"Its capital was Tenochtitlan.",a:"Aztec Empire",also:"Aztec, Aztecs",x:["Maya", "Inca Empire", "Toltec"]}]},
+{name:"Body Language",qs:[
+ {q:"Doctors call it the trachea.",a:"Windpipe",also:"",x:["Gullet", "Tonsils", "Voice box"]},
+ {q:"It makes your insulin.",a:"Pancreas",also:"",x:["Liver", "Spleen", "Thyroid"]},
+ {q:"The joint where the humerus meets the ulna.",a:"Elbow",also:"",x:["Shoulder", "Wrist", "Knee"]},
+ {q:"This throat bone isn't joined to any other bone.",a:"Hyoid",also:"",x:["Larynx", "Atlas", "Mandible"]}]},
+{name:"Second Fiddle",qs:[
+ {q:"The second person on the Moon.",a:"Buzz Aldrin",also:"Aldrin",x:["Michael Collins", "John Glenn", "Pete Conrad"]},
+ {q:"The second-largest country on Earth.",a:"Canada",also:"",x:["China", "United States", "Brazil"]},
+ {q:"The second-highest mountain.",a:"K2",also:"",x:["Kangchenjunga", "Lhotse", "Makalu"]},
+ {q:"The second book of the Bible.",a:"Exodus",also:"",x:["Leviticus", "Numbers", "Psalms"]}]},
+{name:"Name That Novel",qs:[
+ {q:"Jay throws huge parties and hopes Daisy turns up.",a:"The Great Gatsby",also:"Gatsby",x:["The Sun Also Rises", "On the Road", "Brideshead Revisited"]},
+ {q:"Scout's dad defends an innocent man.",a:"To Kill a Mockingbird",also:"",x:["Of Mice and Men", "The Colour Purple", "Beloved"]},
+ {q:"Holden Caulfield thinks you're a phony.",a:"The Catcher in the Rye",also:"Catcher in the Rye",x:["The Outsiders", "Rebecca", "Franny and Zooey"]},
+ {q:"Books are banned, and firemen start the fires.",a:"Fahrenheit 451",also:"",x:["Brave New World", "The Handmaid's Tale", "Nineteen Eighty-Four"]}]}],
+[{name:"Strait Talk",qs:[
+ {q:"Choppy water between Victoria and Tasmania.",a:"Bass Strait",also:"",x:["Cook Strait", "Torres Strait", "Sunda Strait"]},
+ {q:"It opened in 1869 and saved a trip around Africa.",a:"Suez Canal",also:"Suez",x:["Panama Canal", "Corinth Canal", "Kiel Canal"]},
+ {q:"It separates Queensland from Papua New Guinea.",a:"Torres Strait",also:"",x:["Bass Strait", "Cook Strait", "Strait of Malacca"]},
+ {q:"This strait runs right through Istanbul.",a:"Bosphorus",also:"Bosporus",x:["Dardanelles", "Hormuz", "Gibraltar"]}]},
+{name:"Heads of State",qs:[
+ {q:"He crowned himself Emperor of the French.",a:"Napoleon",also:"Napoleon Bonaparte",x:["Louis the Sixteenth", "Charlemagne", "Robespierre"]},
+ {q:"Russia's last tsar.",a:"Nicholas the Second",also:"Tsar Nicholas",x:["Ivan the Terrible", "Peter the Great", "Alexander the Third"]},
+ {q:"He supposedly wanted to make his horse a consul.",a:"Caligula",also:"",x:["Nero", "Claudius", "Commodus"]},
+ {q:"England's nine-day queen.",a:"Lady Jane Grey",also:"Jane Grey",x:["Anne Boleyn", "Mary Tudor", "Jane Seymour"]}]},
+{name:"Note to Self",qs:[
+ {q:"Singing with no instruments to hide behind.",a:"A cappella",also:"",x:["Falsetto", "Legato", "Karaoke"]},
+ {q:"The highest female singing voice.",a:"Soprano",also:"",x:["Alto", "Mezzo-soprano", "Contralto"]},
+ {q:"In music, gradually getting louder.",a:"Crescendo",also:"",x:["Allegro", "Fortissimo", "Diminuendo"]},
+ {q:"In music, short, sharp, separate notes.",a:"Staccato",also:"",x:["Legato", "Vibrato", "Largo"]}]},
+{name:"Liquid Assets",qs:[
+ {q:"Juniper berries give it its flavour.",a:"Gin",also:"",x:["Vodka", "Rum", "Tequila"]},
+ {q:"Japan's rice wine.",a:"Sake",also:"",x:["Soju", "Umeshu", "Mirin"]},
+ {q:"Honey, water, yeast and a Viking.",a:"Mead",also:"",x:["Cider", "Ale", "Aquavit"]},
+ {q:"Tequila's smoky cousin.",a:"Mezcal",also:"",x:["Pisco", "Cachaça", "Grappa"]}]}],
+[{name:"Myth Management",qs:[
+ {q:"Thor's dad.",a:"Odin",also:"",x:["Loki", "Balder", "Freyr"]},
+ {q:"She opened the one thing she was told not to.",a:"Pandora",also:"",x:["Persephone", "Hera", "Circe"]},
+ {q:"His trip home from Troy took ten years.",a:"Odysseus",also:"Ulysses",x:["Jason", "Theseus", "Agamemnon"]},
+ {q:"Three heads, one job: guard the underworld.",a:"Cerberus",also:"",x:["Hydra", "Chimera", "Minotaur"]}]},
+{name:"Look Up",qs:[
+ {q:"The galaxy you're sitting in.",a:"Milky Way",also:"",x:["Andromeda", "Whirlpool", "Sombrero"]},
+ {q:"Halley's is due back in 2061.",a:"Comet",also:"Halley's Comet",x:["Asteroid", "Eclipse", "Satellite"]},
+ {q:"Not even light can leave.",a:"Black hole",also:"",x:["Supernova", "Neutron star", "Red giant"]},
+ {q:"The biggest moon in the solar system.",a:"Ganymede",also:"",x:["Europa", "Titan", "Io"]}]},
+{name:"Partners in Crime",qs:[
+ {q:"San Francisco's island prison.",a:"Alcatraz",also:"",x:["Rikers Island", "San Quentin", "Sing Sing"]},
+ {q:"They finally got Al Capone for this.",a:"Tax evasion",also:"tax, taxes",x:["Bootlegging", "Murder", "Gambling"]},
+ {q:"In 1911, a thief walked out of the Louvre with her.",a:"Mona Lisa",also:"",x:["Venus de Milo", "Whistler's Mother", "The Birth of Venus"]},
+ {q:"Agatha Christie's fussy Belgian.",a:"Hercule Poirot",also:"Poirot",x:["Tintin", "Maigret", "Inspector Clouseau"]}]},
+{name:"Small Talk",qs:[
+ {q:"The smallest continent.",a:"Australia",also:"Oceania",x:["Europe", "Antarctica", "South America"]},
+ {q:"The smallest US state.",a:"Rhode Island",also:"",x:["Delaware", "Connecticut", "Vermont"]},
+ {q:"The smallest prime number.",a:"Two",also:"2",x:["One", "Three", "Zero"]},
+ {q:"The smallest bird in the world is a kind of this.",a:"Hummingbird",also:"bee hummingbird",x:["Wren", "Finch", "Sparrow"]}]}],
+[{name:"Grand Designs",qs:[
+ {q:"Athena's temple, high above Athens.",a:"The Parthenon",also:"Parthenon",x:["The Pantheon", "Temple of Zeus", "The Colosseum"]},
+ {q:"Barcelona's favourite architect.",a:"Gaudí",also:"Antoni Gaudi",x:["Picasso", "Miró", "Calatrava"]},
+ {q:"An ancient Roman temple with a hole in its roof.",a:"The Pantheon",also:"Pantheon",x:["The Parthenon", "The Colosseum", "Circus Maximus"]},
+ {q:"The Dane who designed the Sydney Opera House.",a:"Jørn Utzon",also:"Utzon, Jorn Utzon",x:["Harry Seidler", "Arne Jacobsen", "Walter Burley Griffin"]}]},
+{name:"Animal Instincts",qs:[
+ {q:"Equine means like one of these.",a:"Horse",also:"horses",x:["Eel", "Donkey", "Goat"]},
+ {q:"Bovine means like one of these.",a:"Cow",also:"cows, cattle",x:["Sheep", "Pig", "Boar"]},
+ {q:"Porcine means like one of these.",a:"Pig",also:"pigs",x:["Porcupine", "Goat", "Deer"]},
+ {q:"Vulpine means like one of these.",a:"Fox",also:"foxes",x:["Wolf", "Vulture", "Weasel"]}]},
+{name:"Year We Go Again",qs:[
+ {q:"The year humans first walked on the Moon.",a:"1969",also:"",x:["1965", "1971", "1959"]},
+ {q:"The year the Titanic sank.",a:"1912",also:"",x:["1905", "1914", "1920"]},
+ {q:"The year of Australian Federation.",a:"1901",also:"",x:["1788", "1888", "1915"]},
+ {q:"The year the French Revolution kicked off.",a:"1789",also:"",x:["1776", "1815", "1804"]}]},
+{name:"Lights, Camera, Accent",qs:[
+ {q:"The American behind Pulp Fiction and Kill Bill.",a:"Quentin Tarantino",also:"Tarantino",x:["Martin Scorsese", "Spike Lee", "David Lynch"]},
+ {q:"The Kiwi behind The Lord of the Rings films.",a:"Peter Jackson",also:"",x:["Taika Waititi", "Jane Campion", "Sam Neill"]},
+ {q:"The Aussie behind Moulin Rouge and Elvis.",a:"Baz Luhrmann",also:"",x:["Peter Weir", "Hugh Jackman", "Phillip Noyce"]},
+ {q:"The Aussie behind Mad Max, and also Happy Feet.",a:"George Miller",also:"",x:["Peter Weir", "Mel Gibson", "Bruce Beresford"]}]}],
+[{name:"Rock Stars",qs:[
+ {q:"A volcanic rock so light it floats.",a:"Pumice",also:"",x:["Basalt", "Granite", "Slate"]},
+ {q:"Stalactites hang down. These grow up.",a:"Stalagmites",also:"stalagmite",x:["Columns", "Geysers", "Fossils"]},
+ {q:"Marble starts life as this rock.",a:"Limestone",also:"",x:["Sandstone", "Granite", "Shale"]},
+ {q:"Black volcanic glass, sharp enough for surgery.",a:"Obsidian",also:"",x:["Onyx", "Jet", "Flint"]}]},
+{name:"World on a Plate",qs:[
+ {q:"Korea's fiery fermented cabbage.",a:"Kimchi",also:"",x:["Bulgogi", "Bibimbap", "Sauerkraut"]},
+ {q:"Spain's saffron rice, from Valencia.",a:"Paella",also:"",x:["Risotto", "Pilaf", "Jambalaya"]},
+ {q:"Scotland's reason to be vegetarian.",a:"Haggis",also:"",x:["Shortbread", "Porridge", "Pasty"]},
+ {q:"Peru's raw fish, cooked by lime juice.",a:"Ceviche",also:"",x:["Sashimi", "Poke", "Gravlax"]}]},
+{name:"Peace Offerings",qs:[
+ {q:"He won the Nobel in his first year as US president.",a:"Barack Obama",also:"Obama",x:["Jimmy Carter", "Bill Clinton", "Joe Biden"]},
+ {q:"She won the Nobel at just 17.",a:"Malala Yousafzai",also:"Malala",x:["Greta Thunberg", "Anne Frank", "Aung San Suu Kyi"]},
+ {q:"He marched for salt and never won the Nobel.",a:"Mahatma Gandhi",also:"Gandhi",x:["Nelson Mandela", "Nehru", "Desmond Tutu"]},
+ {q:"This Polish union leader won, then became president.",a:"Lech Wałęsa",also:"Lech Walesa, Walesa",x:["Václav Havel", "Gorbachev", "Karol Wojtyla"]}]},
+{name:"Ends in Stan",qs:[
+ {q:"Its capital is Kabul.",a:"Afghanistan",also:"",x:["Pakistan", "Tajikistan", "Uzbekistan"]},
+ {q:"Borat says he's from here.",a:"Kazakhstan",also:"",x:["Uzbekistan", "Kyrgyzstan", "Turkmenistan"]},
+ {q:"Islamabad is its capital.",a:"Pakistan",also:"",x:["Afghanistan", "Kazakhstan", "Turkmenistan"]},
+ {q:"The old Silk Road city of Samarkand is here.",a:"Uzbekistan",also:"",x:["Tajikistan", "Kyrgyzstan", "Pakistan"]}]}],
+[{name:"Fighting Words",qs:[
+ {q:"Gallipoli is in this modern country.",a:"Turkey",also:"Türkiye",x:["Greece", "Egypt", "Cyprus"]},
+ {q:"The D-Day beaches are in this part of France.",a:"Normandy",also:"",x:["Brittany", "Provence", "Burgundy"]},
+ {q:"In 1066, William won this battle.",a:"Hastings",also:"Battle of Hastings",x:["Agincourt", "Bosworth", "Stamford Bridge"]},
+ {q:"It lasted 116 years, then got rounded down.",a:"Hundred Years' War",also:"The Hundred Years War",x:["Thirty Years' War", "Crimean War", "War of the Roses"]}]},
+{name:"Deep Thinkers",qs:[
+ {q:"He thought, therefore he was.",a:"Descartes",also:"Rene Descartes",x:["Kant", "Hume", "Plato"]},
+ {q:"Athens put him on trial for asking too many questions.",a:"Socrates",also:"",x:["Plato", "Diogenes", "Homer"]},
+ {q:"He tutored Alexander the Great.",a:"Aristotle",also:"",x:["Plato", "Socrates", "Epicurus"]},
+ {q:"God is dead, said this man with a huge moustache.",a:"Nietzsche",also:"Friedrich Nietzsche",x:["Karl Marx", "Freud", "Sartre"]}]},
+{name:"Tree's Company",qs:[
+ {q:"Acorns have big plans to become this.",a:"Oak",also:"oak tree",x:["Elm", "Ash", "Maple"]},
+ {q:"Koalas eat almost nothing else.",a:"Eucalyptus",also:"gum leaves, gum tree",x:["Wattle", "Banksia", "Bamboo"]},
+ {q:"Aspirin's story starts with this tree's bark.",a:"Willow",also:"",x:["Birch", "Pine", "Cedar"]},
+ {q:"The golden one is Australia's national flower.",a:"Wattle",also:"golden wattle",x:["Waratah", "Bottlebrush", "Banksia"]}]},
+{name:"Company Gossip",qs:[
+ {q:"Three stripes, and a family feud with Puma.",a:"Adidas",also:"",x:["Nike", "Reebok", "Fila"]},
+ {q:"Its first logo showed Newton under a tree.",a:"Apple",also:"",x:["Microsoft", "IBM", "Penguin"]},
+ {q:"Its name is a misspelling of a one with 100 zeros.",a:"Google",also:"googol",x:["Yahoo", "Oracle", "Intel"]},
+ {q:"It went from Finnish paper mill to unbreakable phones.",a:"Nokia",also:"",x:["Ericsson", "Motorola", "Siemens"]}]}],
+[{name:"Just Deserts",qs:[
+ {q:"The driest continent, despite all that ice.",a:"Antarctica",also:"",x:["Australia", "Africa", "Asia"]},
+ {q:"China and Mongolia share this one.",a:"Gobi",also:"Gobi Desert",x:["Thar", "Kalahari", "Karakum"]},
+ {q:"Las Vegas was built in this one.",a:"Mojave",also:"Mojave Desert",x:["Sonoran", "Painted Desert", "Sahara"]},
+ {q:"Chile's desert, where some spots almost never see rain.",a:"Atacama",also:"Atacama Desert",x:["Patagonia", "Negev", "Namib"]}]},
+{name:"Face the Music",qs:[
+ {q:"Bob Marley's gift to the world.",a:"Reggae",also:"",x:["Ska", "Calypso", "Salsa"]},
+ {q:"New Orleans gave us this kind of music.",a:"Jazz",also:"",x:["Country", "Disco", "Soul"]},
+ {q:"Louis Armstrong's main instrument.",a:"Trumpet",also:"cornet",x:["Saxophone", "Trombone", "Clarinet"]},
+ {q:"Tchaikovsky's Christmas ballet.",a:"The Nutcracker",also:"Nutcracker",x:["Swan Lake", "Giselle", "Coppélia"]}]},
+{name:"Measure Twice",qs:[
+ {q:"Ships and planes clock their speed in these.",a:"Knots",also:"knot",x:["Furlongs", "Leagues", "Anchors"]},
+ {q:"Horses are measured in these.",a:"Hands",also:"hand",x:["Feet", "Hooves", "Paces"]},
+ {q:"Diamonds are weighed in these.",a:"Carats",also:"carat",x:["Grams", "Ounces", "Grains"]},
+ {q:"Sailors once measured water depth in these.",a:"Fathoms",also:"fathom",x:["Knots", "Furlongs", "Cubits"]}]},
+{name:"Group Chat",qs:[
+ {q:"It's a pride of these.",a:"Lions",also:"lion",x:["Tigers", "Bears", "Wolves"]},
+ {q:"It's a pod of these.",a:"Whales",also:"dolphins, orcas",x:["Sharks", "Penguins", "Crabs"]},
+ {q:"It's a tower of these.",a:"Giraffes",also:"giraffe",x:["Elephants", "Camels", "Flamingos"]},
+ {q:"It's a crash of these.",a:"Rhinos",also:"rhinoceroses, rhino",x:["Hippos", "Buffalo", "Moose"]}]}],
+[{name:"Star Signs",qs:[
+ {q:"The zodiac's twins.",a:"Gemini",also:"",x:["Pisces", "Libra", "Taurus"]},
+ {q:"The zodiac's scales.",a:"Libra",also:"",x:["Virgo", "Gemini", "Aries"]},
+ {q:"The zodiac's water carrier.",a:"Aquarius",also:"",x:["Pisces", "Cancer", "Scorpio"]},
+ {q:"The zodiac's goat with a fish tail.",a:"Capricorn",also:"",x:["Aries", "Taurus", "Sagittarius"]}]},
+{name:"Laying Down the Law",qs:[
+ {q:"Anything that can go wrong, will.",a:"Murphy's Law",also:"Murphy",x:["Moore's Law", "Newton's Law", "Parkinson's Law"]},
+ {q:"E equals mc squared.",a:"Einstein",also:"Albert Einstein, relativity",x:["Newton", "Hawking", "Bohr"]},
+ {q:"A squared plus B squared, and so on.",a:"Pythagoras",also:"Pythagoras' theorem, Pythagorean theorem",x:["Euclid", "Fermat", "Archimedes"]},
+ {q:"He put a cat in a box, but only in theory.",a:"Schrödinger",also:"Schrodinger",x:["Pavlov", "Heisenberg", "Planck"]}]},
+{name:"Stage Left",qs:[
+ {q:"He haunts a Paris theatre in half a mask.",a:"The Phantom of the Opera",also:"Phantom",x:["Sweeney Todd", "The Beast", "Quasimodo"]},
+ {q:"The Von Trapps sing their way out of Austria.",a:"The Sound of Music",also:"Sound of Music",x:["Mary Poppins", "Cabaret", "Oklahoma"]},
+ {q:"A loaf of bread ruins Jean Valjean's life.",a:"Les Misérables",also:"Les Mis",x:["Oliver", "Evita", "Miss Saigon"]},
+ {q:"T. S. Eliot's poems, now with leotards and whiskers.",a:"Cats",also:"",x:["Wicked", "Hairspray", "Starlight Express"]}]},
+{name:"Fruit and Nut Case",qs:[
+ {q:"Dry a plum and you get this.",a:"Prune",also:"prunes",x:["Raisin", "Date", "Sultana"]},
+ {q:"Dry a grape and you get one of these.",a:"Raisin",also:"sultana, currant",x:["Prune", "Date", "Fig"]},
+ {q:"It used to be called the Chinese gooseberry.",a:"Kiwifruit",also:"kiwi",x:["Lychee", "Starfruit", "Guava"]},
+ {q:"This Aussie native nut took over Hawaii.",a:"Macadamia",also:"",x:["Cashew", "Pecan", "Pistachio"]}]}],
+[{name:"Mind Your Language",qs:[
+ {q:"Brazil's main language.",a:"Portuguese",also:"",x:["Spanish", "Brazilian", "Italian"]},
+ {q:"Egypt's official language.",a:"Arabic",also:"",x:["Egyptian", "French", "Persian"]},
+ {q:"It went from ancient texts to Israel's everyday language.",a:"Hebrew",also:"",x:["Yiddish", "Latin", "Greek"]},
+ {q:"Jesus probably chatted in this.",a:"Aramaic",also:"",x:["Latin", "Persian", "Coptic"]}]},
+{name:"Bad Company",qs:[
+ {q:"He's Luke's father.",a:"Darth Vader",also:"Anakin Skywalker, Vader",x:["Obi-Wan Kenobi", "Palpatine", "Han Solo"]},
+ {q:"She saw Dalmatians and thought coat.",a:"Cruella de Vil",also:"Cruella",x:["Ursula", "Maleficent", "The Evil Queen"]},
+ {q:"Voldemort's real name.",a:"Tom Riddle",also:"Tom, Tom Marvolo Riddle",x:["Severus Snape", "Lucius Malfoy", "Sirius Black"]},
+ {q:"He likes fava beans and a nice chianti.",a:"Hannibal Lecter",also:"Hannibal",x:["Norman Bates", "Tony Soprano", "Patrick Bateman"]}]},
+{name:"Flag Day",qs:[
+ {q:"It's the red circle on Japan's flag.",a:"The Sun",also:"sun",x:["The Moon", "A cherry", "Mars"]},
+ {q:"There's a red dragon on this one.",a:"Wales",also:"",x:["Bhutan", "China", "Vietnam"]},
+ {q:"There's a cedar tree on this one.",a:"Lebanon",also:"",x:["Israel", "Syria", "Jordan"]},
+ {q:"There's a rifle on this African country's flag.",a:"Mozambique",also:"",x:["Angola", "Kenya", "Zimbabwe"]}]},
+{name:"Doctor's Orders",qs:[
+ {q:"Alexander Fleming found it in a mouldy dish.",a:"Penicillin",also:"",x:["Insulin", "Aspirin", "Morphine"]},
+ {q:"Type 1 diabetics need to take this hormone.",a:"Insulin",also:"",x:["Adrenaline", "Cortisol", "Melatonin"]},
+ {q:"Doctors still talk about this ancient Greek's oath.",a:"Hippocrates",also:"Hippocratic",x:["Galen", "Euclid", "Herodotus"]},
+ {q:"Vitamin C's chemical name.",a:"Ascorbic acid",also:"",x:["Citric acid", "Folic acid", "Lactic acid"]}]}]];
+/* Picture clues, drawn by pics.mjs. One of these takes the last column of round one, a new one each game, until they run out */
+const PICS=[
+{name:"Shape Up",qs:[
+ {img:"italy.png",q:"A country that never takes its boots off.",a:"Italy",also:"",x:["Croatia", "Portugal", "Cuba"]},
+ {img:"india.png",q:"Over a billion people fit in here.",a:"India",also:"",x:["Pakistan", "Saudi Arabia", "Brazil"]},
+ {img:"chile.png",q:"A country that skipped width entirely.",a:"Chile",also:"",x:["Argentina", "Peru", "Panama"]},
+ {img:"norway.png",q:"More fjords than straight lines.",a:"Norway",also:"",x:["Sweden", "Finland", "Scotland"]}]},
+{name:"Wave If You Know It",qs:[
+ {img:"f_jm.jpg",q:"Fast sprinters, slow beaches.",a:"Jamaica",also:"",x:["Barbados", "Ghana", "Trinidad and Tobago"]},
+ {img:"f_gr.jpg",q:"Home of feta, and arguments about feta.",a:"Greece",also:"",x:["Uruguay", "Cyprus", "Israel"]},
+ {img:"f_kr.jpg",q:"K-pop waves this one.",a:"South Korea",also:"Korea",x:["Japan", "Taiwan", "North Korea"]},
+ {img:"f_ke.jpg",q:"Marathon winners and safaris.",a:"Kenya",also:"",x:["Uganda", "Malawi", "Tanzania"]}]},
+{name:"State of Play",qs:[
+ {img:"texas.png",q:"Everything is bigger in this US state.",a:"Texas",also:"",x:["Oklahoma", "Alaska", "Nevada"]},
+ {img:"florida.png",q:"Alligators, retirees and Mickey Mouse.",a:"Florida",also:"",x:["Georgia", "Alabama", "Michigan"]},
+ {img:"california.png",q:"Movie stars and earthquakes.",a:"California",also:"",x:["Nevada", "Oregon", "Arizona"]},
+ {img:"louisiana.png",q:"Jazz, gumbo and Mardi Gras.",a:"Louisiana",also:"",x:["Mississippi", "Arkansas", "Missouri"]}]},
+{name:"Too Close to Call",qs:[
+ {img:"z_ca.jpg",q:"We zoomed in on a flag. Sorry about that.",a:"Canada",also:"",x:["Denmark", "Peru", "Lebanon"]},
+ {img:"z_mx.jpg",q:"Lunch time on this country's flag.",a:"Mexico",also:"",x:["Guatemala", "Egypt", "Ecuador"]},
+ {img:"z_al.jpg",q:"Two heads are better than one in this country.",a:"Albania",also:"",x:["Serbia", "Montenegro", "Austria"]},
+ {img:"z_bt.jpg",q:"The Land of the Thunder Dragon.",a:"Bhutan",also:"",x:["Nepal", "Wales", "Tibet"]}]},
+{name:"Shape Up Again",qs:[
+ {img:"uk.png",q:"Put the kettle on.",a:"United Kingdom",also:"UK, Britain, Great Britain, England",x:["Ireland", "Japan", "New Zealand"]},
+ {img:"greece.png",q:"It broke into six thousand islands.",a:"Greece",also:"",x:["Croatia", "Turkey", "Indonesia"]},
+ {img:"madagascar.png",q:"Lemurs run the place.",a:"Madagascar",also:"",x:["Sri Lanka", "Cuba", "Taiwan"]},
+ {img:"vietnam.png",q:"It is S-shaped, and the soup is excellent.",a:"Vietnam",also:"",x:["Thailand", "Laos", "Malaysia"]}]},
+{name:"Flag of Convenience",qs:[
+ {img:"f_br.jpg",q:"Five World Cups and one enormous party.",a:"Brazil",also:"",x:["Portugal", "Bolivia", "Colombia"]},
+ {img:"f_ar.jpg",q:"Messi wears these colours.",a:"Argentina",also:"",x:["Uruguay", "Honduras", "Nicaragua"]},
+ {img:"f_za.jpg",q:"Springboks live here. Some play rugby.",a:"South Africa",also:"",x:["Zimbabwe", "Mozambique", "Ghana"]},
+ {img:"f_lk.jpg",q:"A lion with a sword guards the tea.",a:"Sri Lanka",also:"",x:["Bhutan", "India", "Maldives"]}]}];
+const LINES={contest:"Hold everything! We have a contest.",grant:"Contest granted!",deny:"Contest denied!",vote:"Single, or double? Vote now.",loud:"Loudmouth! Nobody can steal this one. So, how sure are you?",round:"Round two! Harder clues, and double the points.",hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',bet:'Final question. Place your bets.',win:"And that's the game!"};

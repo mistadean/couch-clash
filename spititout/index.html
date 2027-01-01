@@ -83,6 +83,21 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 #pts{color:#ffc53a}
 #talk{background:#1a22b0;background:linear-gradient(#2f3ae6,#161c96);border:3px solid #6a74ff;box-shadow:0 8px 0 #05061f}#talk.down{background:#d92a17;border-color:#ffc53a;box-shadow:none;transform:translateY(6px)}
 .grid button{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);color:#ffc53a;font-size:20px}.grid button:disabled{background:#0c0e45}
+/* rounds, Loudmouths, pictures and the host */
+.loud{font-size:13vh;line-height:1;color:#ffc53a;text-shadow:0 .7vh 0 rgba(5,6,31,.8);animation:loud .7s ease-out}
+@keyframes loud{0%{transform:scale(.1) rotate(-25deg)}60%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+.at-dare #main,.at-round #main{background:#8c1a12;background:radial-gradient(ellipse at 50% 50%,#e2402f,#7c120c);border:.7vh solid #ffc53a;border-radius:1.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.45)}.at-round #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96)}
+.at-vote #main,.at-voted #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #ffc53a;border-radius:1.4vh}.at-vote .loud{font-size:9vh}#foot>div>button{width:100%;margin-top:8px}
+.at-dare .cat{color:#fff}
+.pic{height:33vh;max-width:100%;border-radius:1vh;margin-bottom:2vh;flex:none}.at-choice .pic,.at-show .pic{height:19vh;margin-bottom:1.4vh}.at-heard .pic,.at-no .pic,.at-ref .pic{height:24vh;margin-bottom:1.4vh}
+#side{height:77vh}#host,.at-lobby #host{width:100%;left:0;bottom:0;text-align:center}#host canvas{display:inline-block;width:auto;height:48vh;vertical-align:bottom}.at-lobby #host canvas{height:20vh}
+@media (prefers-reduced-motion:reduce){.loud{animation:none}}
+/* contests */
+#cont{margin-left:auto;min-height:36px;padding:6px 11px;font-size:13px;border-radius:18px;background:#d92a17;color:#fff}#cont+#end{margin-left:4px;padding:8px}#cont[hidden]+#end{margin-left:auto}
+#sheet{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;background:rgba(5,6,31,.8);display:flex;align-items:flex-end}#sheet>div{width:100%;background:#171a72;border-top:4px solid #d92a17;border-radius:20px 20px 0 0;padding:20px 18px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#sheet p{margin:8px 0}#sheet button{width:100%;margin-top:9px}
+.facts{display:flex;margin:12px 0 4px}.facts div{flex:1;background:#fff;color:#14123a;border-radius:12px;padding:9px 11px;font-weight:700;overflow-wrap:break-word}.facts div+div{margin-left:8px}.facts small{display:block;font-weight:500;font-size:13px}
+.rule button{min-height:110px;color:#fff;font-size:20px;border:4px solid transparent}.deny{background:#d92a17}.grant{background:#14803f}.rule button.on{border-color:#ffc53a}.tally{text-align:center;font-weight:700;font-size:20px}
+.at-contest #main,.at-ruled #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #d92a17;border-radius:1.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.45)}.at-contest .loud{font-size:9vh;color:#ff7a66}.at-ruled .loud{font-size:8.6vh}.tv .facts{width:100%;margin:1vh 0 0}.tv .facts div{font-size:3.8vh;padding:1.2vh 2vh;border-radius:1.2vh}.tv .facts small{font-size:2.3vh}.at-contest .sub{margin-top:2vh}
 </style>
 </head>
 <body>
@@ -92,7 +107,8 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 <div class="t" id="side"><div id="jcard"><canvas id="jqr" aria-label="QR code to join"></canvas><div id="jcode"></div><div id="jurl"></div></div><div id="host"></div></div>
 <div class="t" id="score"></div>
 <form class="p" id="join"><h1>Spit<br>It Out</h1><p>Trivia you answer out loud. Your phone will ask to use the microphone. It only records while you hold the button.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go" id="go">Join</button><p id="err" role="alert"></p></form>
-<div class="p" id="play" hidden><div id="top"><span id="who"></span><span id="pts"></span><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
+<div class="p" id="play" hidden><div id="top"><span id="who"></span><span id="pts"></span><button id="cont" hidden>Contest</button><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
+<div class="p" id="sheet" role="dialog" aria-label="Contest" hidden></div>
 <div class="p" id="lost" hidden>Lost the TV. Reconnecting...</div>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
@@ -627,7 +643,241 @@ final:{name:"Painters",q:"The Spanish co-founder of Cubism.",a:"Pablo Picasso",a
  {q:"All the king's horses couldn't fix him.",a:"Humpty Dumpty",also:"",x:["Jack Sprat", "Old King Cole", "Little Boy Blue"]},
  {q:"The Venus de Milo is missing these.",a:"Arms",also:"her arms",x:["Legs", "Head", "Eyes"]}]}],
 final:{name:"Poets",q:"The bush poet on our ten dollar note.",a:"Banjo Paterson",also:"Paterson, Mary Gilmore"}}];
-const LINES={hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',allow:"Fine. We'll allow it.",bet:'Final question. Place your bets.',win:"And that's the game!"};
+/* Round two. Harder boards, worth double. No finals here: the final comes from the round one board */
+const HARD=[
+[{name:"Extinct and Loving It",qs:[
+ {q:"Its teeth were the size of bananas.",a:"Tyrannosaurus rex",also:"T. rex",x:["Velociraptor", "Stegosaurus", "Brontosaurus"]},
+ {q:"Woolly, tusked and still around when the pyramids went up.",a:"Mammoth",also:"woolly mammoth",x:["Woolly rhino", "Bison", "Sabre-tooth"]},
+ {q:"The last known one died in Hobart in 1936.",a:"Tasmanian tiger",also:"thylacine",x:["Tasmanian devil", "Tasmanian emu", "Giant wombat"]},
+ {q:"New Zealand's giant flightless bird, eaten into history.",a:"Moa",also:"",x:["Kakapo", "Dodo", "Kea"]}]},
+{name:"Element of Surprise",qs:[
+ {q:"It's Na on the periodic table.",a:"Sodium",also:"",x:["Nitrogen", "Nickel", "Neon"]},
+ {q:"Bananas are full of it, and its symbol is K.",a:"Potassium",also:"",x:["Krypton", "Calcium", "Phosphorus"]},
+ {q:"It's Pb, and it used to be in paint and petrol.",a:"Lead",also:"",x:["Platinum", "Tin", "Zinc"]},
+ {q:"Marie Curie named it after her homeland.",a:"Polonium",also:"",x:["Francium", "Germanium", "Radium"]}]},
+{name:"Borrowed Words",qs:[
+ {q:"German for a garden full of children.",a:"Kindergarten",also:"",x:["Biergarten", "Wunderkind", "Doppelganger"]},
+ {q:"Finland's gift to sweaty people everywhere.",a:"Sauna",also:"",x:["Spa", "Fjord", "Hygge"]},
+ {q:"Swahili for journey. Bring binoculars.",a:"Safari",also:"",x:["Bongo", "Jumbo", "Serengeti"]},
+ {q:"Enjoying someone else's bad day, in German.",a:"Schadenfreude",also:"",x:["Zeitgeist", "Angst", "Wanderlust"]}]},
+{name:"Paint Job",qs:[
+ {q:"He painted melting clocks.",a:"Salvador Dalí",also:"Dali",x:["Pablo Picasso", "René Magritte", "Joan Miró"]},
+ {q:"Soup cans made him famous.",a:"Andy Warhol",also:"Warhol",x:["Roy Lichtenstein", "Keith Haring", "Banksy"]},
+ {q:"He painted his own water lilies for about 30 years.",a:"Claude Monet",also:"Monet",x:["Édouard Manet", "Renoir", "Degas"]},
+ {q:"He dripped Blue Poles, and Canberra paid a fortune for it.",a:"Jackson Pollock",also:"Pollock",x:["Mark Rothko", "Sidney Nolan", "Brett Whiteley"]}]}],
+[{name:"Lost Empires",qs:[
+ {q:"Genghis Khan's family business.",a:"Mongol Empire",also:"Mongol, Mongols",x:["Ming Dynasty", "Persian Empire", "Russian Empire"]},
+ {q:"They built Machu Picchu.",a:"The Incas",also:"Inca",x:["The Aztecs", "The Maya", "The Olmecs"]},
+ {q:"Sultans ran it for six centuries, until 1922.",a:"Ottoman Empire",also:"Ottoman, Ottomans",x:["Persian Empire", "Byzantine Empire", "Mughal Empire"]},
+ {q:"Its capital was Tenochtitlan.",a:"Aztec Empire",also:"Aztec, Aztecs",x:["Maya", "Inca Empire", "Toltec"]}]},
+{name:"Body Language",qs:[
+ {q:"Doctors call it the trachea.",a:"Windpipe",also:"",x:["Gullet", "Tonsils", "Voice box"]},
+ {q:"It makes your insulin.",a:"Pancreas",also:"",x:["Liver", "Spleen", "Thyroid"]},
+ {q:"The joint where the humerus meets the ulna.",a:"Elbow",also:"",x:["Shoulder", "Wrist", "Knee"]},
+ {q:"This throat bone isn't joined to any other bone.",a:"Hyoid",also:"",x:["Larynx", "Atlas", "Mandible"]}]},
+{name:"Second Fiddle",qs:[
+ {q:"The second person on the Moon.",a:"Buzz Aldrin",also:"Aldrin",x:["Michael Collins", "John Glenn", "Pete Conrad"]},
+ {q:"The second-largest country on Earth.",a:"Canada",also:"",x:["China", "United States", "Brazil"]},
+ {q:"The second-highest mountain.",a:"K2",also:"",x:["Kangchenjunga", "Lhotse", "Makalu"]},
+ {q:"The second book of the Bible.",a:"Exodus",also:"",x:["Leviticus", "Numbers", "Psalms"]}]},
+{name:"Name That Novel",qs:[
+ {q:"Jay throws huge parties and hopes Daisy turns up.",a:"The Great Gatsby",also:"Gatsby",x:["The Sun Also Rises", "On the Road", "Brideshead Revisited"]},
+ {q:"Scout's dad defends an innocent man.",a:"To Kill a Mockingbird",also:"",x:["Of Mice and Men", "The Colour Purple", "Beloved"]},
+ {q:"Holden Caulfield thinks you're a phony.",a:"The Catcher in the Rye",also:"Catcher in the Rye",x:["The Outsiders", "Rebecca", "Franny and Zooey"]},
+ {q:"Books are banned, and firemen start the fires.",a:"Fahrenheit 451",also:"",x:["Brave New World", "The Handmaid's Tale", "Nineteen Eighty-Four"]}]}],
+[{name:"Strait Talk",qs:[
+ {q:"Choppy water between Victoria and Tasmania.",a:"Bass Strait",also:"",x:["Cook Strait", "Torres Strait", "Sunda Strait"]},
+ {q:"It opened in 1869 and saved a trip around Africa.",a:"Suez Canal",also:"Suez",x:["Panama Canal", "Corinth Canal", "Kiel Canal"]},
+ {q:"It separates Queensland from Papua New Guinea.",a:"Torres Strait",also:"",x:["Bass Strait", "Cook Strait", "Strait of Malacca"]},
+ {q:"This strait runs right through Istanbul.",a:"Bosphorus",also:"Bosporus",x:["Dardanelles", "Hormuz", "Gibraltar"]}]},
+{name:"Heads of State",qs:[
+ {q:"He crowned himself Emperor of the French.",a:"Napoleon",also:"Napoleon Bonaparte",x:["Louis the Sixteenth", "Charlemagne", "Robespierre"]},
+ {q:"Russia's last tsar.",a:"Nicholas the Second",also:"Tsar Nicholas",x:["Ivan the Terrible", "Peter the Great", "Alexander the Third"]},
+ {q:"He supposedly wanted to make his horse a consul.",a:"Caligula",also:"",x:["Nero", "Claudius", "Commodus"]},
+ {q:"England's nine-day queen.",a:"Lady Jane Grey",also:"Jane Grey",x:["Anne Boleyn", "Mary Tudor", "Jane Seymour"]}]},
+{name:"Note to Self",qs:[
+ {q:"Singing with no instruments to hide behind.",a:"A cappella",also:"",x:["Falsetto", "Legato", "Karaoke"]},
+ {q:"The highest female singing voice.",a:"Soprano",also:"",x:["Alto", "Mezzo-soprano", "Contralto"]},
+ {q:"In music, gradually getting louder.",a:"Crescendo",also:"",x:["Allegro", "Fortissimo", "Diminuendo"]},
+ {q:"In music, short, sharp, separate notes.",a:"Staccato",also:"",x:["Legato", "Vibrato", "Largo"]}]},
+{name:"Liquid Assets",qs:[
+ {q:"Juniper berries give it its flavour.",a:"Gin",also:"",x:["Vodka", "Rum", "Tequila"]},
+ {q:"Japan's rice wine.",a:"Sake",also:"",x:["Soju", "Umeshu", "Mirin"]},
+ {q:"Honey, water, yeast and a Viking.",a:"Mead",also:"",x:["Cider", "Ale", "Aquavit"]},
+ {q:"Tequila's smoky cousin.",a:"Mezcal",also:"",x:["Pisco", "Cachaça", "Grappa"]}]}],
+[{name:"Myth Management",qs:[
+ {q:"Thor's dad.",a:"Odin",also:"",x:["Loki", "Balder", "Freyr"]},
+ {q:"She opened the one thing she was told not to.",a:"Pandora",also:"",x:["Persephone", "Hera", "Circe"]},
+ {q:"His trip home from Troy took ten years.",a:"Odysseus",also:"Ulysses",x:["Jason", "Theseus", "Agamemnon"]},
+ {q:"Three heads, one job: guard the underworld.",a:"Cerberus",also:"",x:["Hydra", "Chimera", "Minotaur"]}]},
+{name:"Look Up",qs:[
+ {q:"The galaxy you're sitting in.",a:"Milky Way",also:"",x:["Andromeda", "Whirlpool", "Sombrero"]},
+ {q:"Halley's is due back in 2061.",a:"Comet",also:"Halley's Comet",x:["Asteroid", "Eclipse", "Satellite"]},
+ {q:"Not even light can leave.",a:"Black hole",also:"",x:["Supernova", "Neutron star", "Red giant"]},
+ {q:"The biggest moon in the solar system.",a:"Ganymede",also:"",x:["Europa", "Titan", "Io"]}]},
+{name:"Partners in Crime",qs:[
+ {q:"San Francisco's island prison.",a:"Alcatraz",also:"",x:["Rikers Island", "San Quentin", "Sing Sing"]},
+ {q:"They finally got Al Capone for this.",a:"Tax evasion",also:"tax, taxes",x:["Bootlegging", "Murder", "Gambling"]},
+ {q:"In 1911, a thief walked out of the Louvre with her.",a:"Mona Lisa",also:"",x:["Venus de Milo", "Whistler's Mother", "The Birth of Venus"]},
+ {q:"Agatha Christie's fussy Belgian.",a:"Hercule Poirot",also:"Poirot",x:["Tintin", "Maigret", "Inspector Clouseau"]}]},
+{name:"Small Talk",qs:[
+ {q:"The smallest continent.",a:"Australia",also:"Oceania",x:["Europe", "Antarctica", "South America"]},
+ {q:"The smallest US state.",a:"Rhode Island",also:"",x:["Delaware", "Connecticut", "Vermont"]},
+ {q:"The smallest prime number.",a:"Two",also:"2",x:["One", "Three", "Zero"]},
+ {q:"The smallest bird in the world is a kind of this.",a:"Hummingbird",also:"bee hummingbird",x:["Wren", "Finch", "Sparrow"]}]}],
+[{name:"Grand Designs",qs:[
+ {q:"Athena's temple, high above Athens.",a:"The Parthenon",also:"Parthenon",x:["The Pantheon", "Temple of Zeus", "The Colosseum"]},
+ {q:"Barcelona's favourite architect.",a:"Gaudí",also:"Antoni Gaudi",x:["Picasso", "Miró", "Calatrava"]},
+ {q:"An ancient Roman temple with a hole in its roof.",a:"The Pantheon",also:"Pantheon",x:["The Parthenon", "The Colosseum", "Circus Maximus"]},
+ {q:"The Dane who designed the Sydney Opera House.",a:"Jørn Utzon",also:"Utzon, Jorn Utzon",x:["Harry Seidler", "Arne Jacobsen", "Walter Burley Griffin"]}]},
+{name:"Animal Instincts",qs:[
+ {q:"Equine means like one of these.",a:"Horse",also:"horses",x:["Eel", "Donkey", "Goat"]},
+ {q:"Bovine means like one of these.",a:"Cow",also:"cows, cattle",x:["Sheep", "Pig", "Boar"]},
+ {q:"Porcine means like one of these.",a:"Pig",also:"pigs",x:["Porcupine", "Goat", "Deer"]},
+ {q:"Vulpine means like one of these.",a:"Fox",also:"foxes",x:["Wolf", "Vulture", "Weasel"]}]},
+{name:"Year We Go Again",qs:[
+ {q:"The year humans first walked on the Moon.",a:"1969",also:"",x:["1965", "1971", "1959"]},
+ {q:"The year the Titanic sank.",a:"1912",also:"",x:["1905", "1914", "1920"]},
+ {q:"The year of Australian Federation.",a:"1901",also:"",x:["1788", "1888", "1915"]},
+ {q:"The year the French Revolution kicked off.",a:"1789",also:"",x:["1776", "1815", "1804"]}]},
+{name:"Lights, Camera, Accent",qs:[
+ {q:"The American behind Pulp Fiction and Kill Bill.",a:"Quentin Tarantino",also:"Tarantino",x:["Martin Scorsese", "Spike Lee", "David Lynch"]},
+ {q:"The Kiwi behind The Lord of the Rings films.",a:"Peter Jackson",also:"",x:["Taika Waititi", "Jane Campion", "Sam Neill"]},
+ {q:"The Aussie behind Moulin Rouge and Elvis.",a:"Baz Luhrmann",also:"",x:["Peter Weir", "Hugh Jackman", "Phillip Noyce"]},
+ {q:"The Aussie behind Mad Max, and also Happy Feet.",a:"George Miller",also:"",x:["Peter Weir", "Mel Gibson", "Bruce Beresford"]}]}],
+[{name:"Rock Stars",qs:[
+ {q:"A volcanic rock so light it floats.",a:"Pumice",also:"",x:["Basalt", "Granite", "Slate"]},
+ {q:"Stalactites hang down. These grow up.",a:"Stalagmites",also:"stalagmite",x:["Columns", "Geysers", "Fossils"]},
+ {q:"Marble starts life as this rock.",a:"Limestone",also:"",x:["Sandstone", "Granite", "Shale"]},
+ {q:"Black volcanic glass, sharp enough for surgery.",a:"Obsidian",also:"",x:["Onyx", "Jet", "Flint"]}]},
+{name:"World on a Plate",qs:[
+ {q:"Korea's fiery fermented cabbage.",a:"Kimchi",also:"",x:["Bulgogi", "Bibimbap", "Sauerkraut"]},
+ {q:"Spain's saffron rice, from Valencia.",a:"Paella",also:"",x:["Risotto", "Pilaf", "Jambalaya"]},
+ {q:"Scotland's reason to be vegetarian.",a:"Haggis",also:"",x:["Shortbread", "Porridge", "Pasty"]},
+ {q:"Peru's raw fish, cooked by lime juice.",a:"Ceviche",also:"",x:["Sashimi", "Poke", "Gravlax"]}]},
+{name:"Peace Offerings",qs:[
+ {q:"He won the Nobel in his first year as US president.",a:"Barack Obama",also:"Obama",x:["Jimmy Carter", "Bill Clinton", "Joe Biden"]},
+ {q:"She won the Nobel at just 17.",a:"Malala Yousafzai",also:"Malala",x:["Greta Thunberg", "Anne Frank", "Aung San Suu Kyi"]},
+ {q:"He marched for salt and never won the Nobel.",a:"Mahatma Gandhi",also:"Gandhi",x:["Nelson Mandela", "Nehru", "Desmond Tutu"]},
+ {q:"This Polish union leader won, then became president.",a:"Lech Wałęsa",also:"Lech Walesa, Walesa",x:["Václav Havel", "Gorbachev", "Karol Wojtyla"]}]},
+{name:"Ends in Stan",qs:[
+ {q:"Its capital is Kabul.",a:"Afghanistan",also:"",x:["Pakistan", "Tajikistan", "Uzbekistan"]},
+ {q:"Borat says he's from here.",a:"Kazakhstan",also:"",x:["Uzbekistan", "Kyrgyzstan", "Turkmenistan"]},
+ {q:"Islamabad is its capital.",a:"Pakistan",also:"",x:["Afghanistan", "Kazakhstan", "Turkmenistan"]},
+ {q:"The old Silk Road city of Samarkand is here.",a:"Uzbekistan",also:"",x:["Tajikistan", "Kyrgyzstan", "Pakistan"]}]}],
+[{name:"Fighting Words",qs:[
+ {q:"Gallipoli is in this modern country.",a:"Turkey",also:"Türkiye",x:["Greece", "Egypt", "Cyprus"]},
+ {q:"The D-Day beaches are in this part of France.",a:"Normandy",also:"",x:["Brittany", "Provence", "Burgundy"]},
+ {q:"In 1066, William won this battle.",a:"Hastings",also:"Battle of Hastings",x:["Agincourt", "Bosworth", "Stamford Bridge"]},
+ {q:"It lasted 116 years, then got rounded down.",a:"Hundred Years' War",also:"The Hundred Years War",x:["Thirty Years' War", "Crimean War", "War of the Roses"]}]},
+{name:"Deep Thinkers",qs:[
+ {q:"He thought, therefore he was.",a:"Descartes",also:"Rene Descartes",x:["Kant", "Hume", "Plato"]},
+ {q:"Athens put him on trial for asking too many questions.",a:"Socrates",also:"",x:["Plato", "Diogenes", "Homer"]},
+ {q:"He tutored Alexander the Great.",a:"Aristotle",also:"",x:["Plato", "Socrates", "Epicurus"]},
+ {q:"God is dead, said this man with a huge moustache.",a:"Nietzsche",also:"Friedrich Nietzsche",x:["Karl Marx", "Freud", "Sartre"]}]},
+{name:"Tree's Company",qs:[
+ {q:"Acorns have big plans to become this.",a:"Oak",also:"oak tree",x:["Elm", "Ash", "Maple"]},
+ {q:"Koalas eat almost nothing else.",a:"Eucalyptus",also:"gum leaves, gum tree",x:["Wattle", "Banksia", "Bamboo"]},
+ {q:"Aspirin's story starts with this tree's bark.",a:"Willow",also:"",x:["Birch", "Pine", "Cedar"]},
+ {q:"The golden one is Australia's national flower.",a:"Wattle",also:"golden wattle",x:["Waratah", "Bottlebrush", "Banksia"]}]},
+{name:"Company Gossip",qs:[
+ {q:"Three stripes, and a family feud with Puma.",a:"Adidas",also:"",x:["Nike", "Reebok", "Fila"]},
+ {q:"Its first logo showed Newton under a tree.",a:"Apple",also:"",x:["Microsoft", "IBM", "Penguin"]},
+ {q:"Its name is a misspelling of a one with 100 zeros.",a:"Google",also:"googol",x:["Yahoo", "Oracle", "Intel"]},
+ {q:"It went from Finnish paper mill to unbreakable phones.",a:"Nokia",also:"",x:["Ericsson", "Motorola", "Siemens"]}]}],
+[{name:"Just Deserts",qs:[
+ {q:"The driest continent, despite all that ice.",a:"Antarctica",also:"",x:["Australia", "Africa", "Asia"]},
+ {q:"China and Mongolia share this one.",a:"Gobi",also:"Gobi Desert",x:["Thar", "Kalahari", "Karakum"]},
+ {q:"Las Vegas was built in this one.",a:"Mojave",also:"Mojave Desert",x:["Sonoran", "Painted Desert", "Sahara"]},
+ {q:"Chile's desert, where some spots almost never see rain.",a:"Atacama",also:"Atacama Desert",x:["Patagonia", "Negev", "Namib"]}]},
+{name:"Face the Music",qs:[
+ {q:"Bob Marley's gift to the world.",a:"Reggae",also:"",x:["Ska", "Calypso", "Salsa"]},
+ {q:"New Orleans gave us this kind of music.",a:"Jazz",also:"",x:["Country", "Disco", "Soul"]},
+ {q:"Louis Armstrong's main instrument.",a:"Trumpet",also:"cornet",x:["Saxophone", "Trombone", "Clarinet"]},
+ {q:"Tchaikovsky's Christmas ballet.",a:"The Nutcracker",also:"Nutcracker",x:["Swan Lake", "Giselle", "Coppélia"]}]},
+{name:"Measure Twice",qs:[
+ {q:"Ships and planes clock their speed in these.",a:"Knots",also:"knot",x:["Furlongs", "Leagues", "Anchors"]},
+ {q:"Horses are measured in these.",a:"Hands",also:"hand",x:["Feet", "Hooves", "Paces"]},
+ {q:"Diamonds are weighed in these.",a:"Carats",also:"carat",x:["Grams", "Ounces", "Grains"]},
+ {q:"Sailors once measured water depth in these.",a:"Fathoms",also:"fathom",x:["Knots", "Furlongs", "Cubits"]}]},
+{name:"Group Chat",qs:[
+ {q:"It's a pride of these.",a:"Lions",also:"lion",x:["Tigers", "Bears", "Wolves"]},
+ {q:"It's a pod of these.",a:"Whales",also:"dolphins, orcas",x:["Sharks", "Penguins", "Crabs"]},
+ {q:"It's a tower of these.",a:"Giraffes",also:"giraffe",x:["Elephants", "Camels", "Flamingos"]},
+ {q:"It's a crash of these.",a:"Rhinos",also:"rhinoceroses, rhino",x:["Hippos", "Buffalo", "Moose"]}]}],
+[{name:"Star Signs",qs:[
+ {q:"The zodiac's twins.",a:"Gemini",also:"",x:["Pisces", "Libra", "Taurus"]},
+ {q:"The zodiac's scales.",a:"Libra",also:"",x:["Virgo", "Gemini", "Aries"]},
+ {q:"The zodiac's water carrier.",a:"Aquarius",also:"",x:["Pisces", "Cancer", "Scorpio"]},
+ {q:"The zodiac's goat with a fish tail.",a:"Capricorn",also:"",x:["Aries", "Taurus", "Sagittarius"]}]},
+{name:"Laying Down the Law",qs:[
+ {q:"Anything that can go wrong, will.",a:"Murphy's Law",also:"Murphy",x:["Moore's Law", "Newton's Law", "Parkinson's Law"]},
+ {q:"E equals mc squared.",a:"Einstein",also:"Albert Einstein, relativity",x:["Newton", "Hawking", "Bohr"]},
+ {q:"A squared plus B squared, and so on.",a:"Pythagoras",also:"Pythagoras' theorem, Pythagorean theorem",x:["Euclid", "Fermat", "Archimedes"]},
+ {q:"He put a cat in a box, but only in theory.",a:"Schrödinger",also:"Schrodinger",x:["Pavlov", "Heisenberg", "Planck"]}]},
+{name:"Stage Left",qs:[
+ {q:"He haunts a Paris theatre in half a mask.",a:"The Phantom of the Opera",also:"Phantom",x:["Sweeney Todd", "The Beast", "Quasimodo"]},
+ {q:"The Von Trapps sing their way out of Austria.",a:"The Sound of Music",also:"Sound of Music",x:["Mary Poppins", "Cabaret", "Oklahoma"]},
+ {q:"A loaf of bread ruins Jean Valjean's life.",a:"Les Misérables",also:"Les Mis",x:["Oliver", "Evita", "Miss Saigon"]},
+ {q:"T. S. Eliot's poems, now with leotards and whiskers.",a:"Cats",also:"",x:["Wicked", "Hairspray", "Starlight Express"]}]},
+{name:"Fruit and Nut Case",qs:[
+ {q:"Dry a plum and you get this.",a:"Prune",also:"prunes",x:["Raisin", "Date", "Sultana"]},
+ {q:"Dry a grape and you get one of these.",a:"Raisin",also:"sultana, currant",x:["Prune", "Date", "Fig"]},
+ {q:"It used to be called the Chinese gooseberry.",a:"Kiwifruit",also:"kiwi",x:["Lychee", "Starfruit", "Guava"]},
+ {q:"This Aussie native nut took over Hawaii.",a:"Macadamia",also:"",x:["Cashew", "Pecan", "Pistachio"]}]}],
+[{name:"Mind Your Language",qs:[
+ {q:"Brazil's main language.",a:"Portuguese",also:"",x:["Spanish", "Brazilian", "Italian"]},
+ {q:"Egypt's official language.",a:"Arabic",also:"",x:["Egyptian", "French", "Persian"]},
+ {q:"It went from ancient texts to Israel's everyday language.",a:"Hebrew",also:"",x:["Yiddish", "Latin", "Greek"]},
+ {q:"Jesus probably chatted in this.",a:"Aramaic",also:"",x:["Latin", "Persian", "Coptic"]}]},
+{name:"Bad Company",qs:[
+ {q:"He's Luke's father.",a:"Darth Vader",also:"Anakin Skywalker, Vader",x:["Obi-Wan Kenobi", "Palpatine", "Han Solo"]},
+ {q:"She saw Dalmatians and thought coat.",a:"Cruella de Vil",also:"Cruella",x:["Ursula", "Maleficent", "The Evil Queen"]},
+ {q:"Voldemort's real name.",a:"Tom Riddle",also:"Tom, Tom Marvolo Riddle",x:["Severus Snape", "Lucius Malfoy", "Sirius Black"]},
+ {q:"He likes fava beans and a nice chianti.",a:"Hannibal Lecter",also:"Hannibal",x:["Norman Bates", "Tony Soprano", "Patrick Bateman"]}]},
+{name:"Flag Day",qs:[
+ {q:"It's the red circle on Japan's flag.",a:"The Sun",also:"sun",x:["The Moon", "A cherry", "Mars"]},
+ {q:"There's a red dragon on this one.",a:"Wales",also:"",x:["Bhutan", "China", "Vietnam"]},
+ {q:"There's a cedar tree on this one.",a:"Lebanon",also:"",x:["Israel", "Syria", "Jordan"]},
+ {q:"There's a rifle on this African country's flag.",a:"Mozambique",also:"",x:["Angola", "Kenya", "Zimbabwe"]}]},
+{name:"Doctor's Orders",qs:[
+ {q:"Alexander Fleming found it in a mouldy dish.",a:"Penicillin",also:"",x:["Insulin", "Aspirin", "Morphine"]},
+ {q:"Type 1 diabetics need to take this hormone.",a:"Insulin",also:"",x:["Adrenaline", "Cortisol", "Melatonin"]},
+ {q:"Doctors still talk about this ancient Greek's oath.",a:"Hippocrates",also:"Hippocratic",x:["Galen", "Euclid", "Herodotus"]},
+ {q:"Vitamin C's chemical name.",a:"Ascorbic acid",also:"",x:["Citric acid", "Folic acid", "Lactic acid"]}]}]];
+/* Picture clues, drawn by pics.mjs. One of these takes the last column of round one, a new one each game, until they run out */
+const PICS=[
+{name:"Shape Up",qs:[
+ {img:"italy.png",q:"A country that never takes its boots off.",a:"Italy",also:"",x:["Croatia", "Portugal", "Cuba"]},
+ {img:"india.png",q:"Over a billion people fit in here.",a:"India",also:"",x:["Pakistan", "Saudi Arabia", "Brazil"]},
+ {img:"chile.png",q:"A country that skipped width entirely.",a:"Chile",also:"",x:["Argentina", "Peru", "Panama"]},
+ {img:"norway.png",q:"More fjords than straight lines.",a:"Norway",also:"",x:["Sweden", "Finland", "Scotland"]}]},
+{name:"Wave If You Know It",qs:[
+ {img:"f_jm.jpg",q:"Fast sprinters, slow beaches.",a:"Jamaica",also:"",x:["Barbados", "Ghana", "Trinidad and Tobago"]},
+ {img:"f_gr.jpg",q:"Home of feta, and arguments about feta.",a:"Greece",also:"",x:["Uruguay", "Cyprus", "Israel"]},
+ {img:"f_kr.jpg",q:"K-pop waves this one.",a:"South Korea",also:"Korea",x:["Japan", "Taiwan", "North Korea"]},
+ {img:"f_ke.jpg",q:"Marathon winners and safaris.",a:"Kenya",also:"",x:["Uganda", "Malawi", "Tanzania"]}]},
+{name:"State of Play",qs:[
+ {img:"texas.png",q:"Everything is bigger in this US state.",a:"Texas",also:"",x:["Oklahoma", "Alaska", "Nevada"]},
+ {img:"florida.png",q:"Alligators, retirees and Mickey Mouse.",a:"Florida",also:"",x:["Georgia", "Alabama", "Michigan"]},
+ {img:"california.png",q:"Movie stars and earthquakes.",a:"California",also:"",x:["Nevada", "Oregon", "Arizona"]},
+ {img:"louisiana.png",q:"Jazz, gumbo and Mardi Gras.",a:"Louisiana",also:"",x:["Mississippi", "Arkansas", "Missouri"]}]},
+{name:"Too Close to Call",qs:[
+ {img:"z_ca.jpg",q:"We zoomed in on a flag. Sorry about that.",a:"Canada",also:"",x:["Denmark", "Peru", "Lebanon"]},
+ {img:"z_mx.jpg",q:"Lunch time on this country's flag.",a:"Mexico",also:"",x:["Guatemala", "Egypt", "Ecuador"]},
+ {img:"z_al.jpg",q:"Two heads are better than one in this country.",a:"Albania",also:"",x:["Serbia", "Montenegro", "Austria"]},
+ {img:"z_bt.jpg",q:"The Land of the Thunder Dragon.",a:"Bhutan",also:"",x:["Nepal", "Wales", "Tibet"]}]},
+{name:"Shape Up Again",qs:[
+ {img:"uk.png",q:"Put the kettle on.",a:"United Kingdom",also:"UK, Britain, Great Britain, England",x:["Ireland", "Japan", "New Zealand"]},
+ {img:"greece.png",q:"It broke into six thousand islands.",a:"Greece",also:"",x:["Croatia", "Turkey", "Indonesia"]},
+ {img:"madagascar.png",q:"Lemurs run the place.",a:"Madagascar",also:"",x:["Sri Lanka", "Cuba", "Taiwan"]},
+ {img:"vietnam.png",q:"It is S-shaped, and the soup is excellent.",a:"Vietnam",also:"",x:["Thailand", "Laos", "Malaysia"]}]},
+{name:"Flag of Convenience",qs:[
+ {img:"f_br.jpg",q:"Five World Cups and one enormous party.",a:"Brazil",also:"",x:["Portugal", "Bolivia", "Colombia"]},
+ {img:"f_ar.jpg",q:"Messi wears these colours.",a:"Argentina",also:"",x:["Uruguay", "Honduras", "Nicaragua"]},
+ {img:"f_za.jpg",q:"Springboks live here. Some play rugby.",a:"South Africa",also:"",x:["Zimbabwe", "Mozambique", "Ghana"]},
+ {img:"f_lk.jpg",q:"A lion with a sword guards the tea.",a:"Sri Lanka",also:"",x:["Bhutan", "India", "Maldives"]}]}];
+const LINES={contest:"Hold everything! We have a contest.",grant:"Contest granted!",deny:"Contest denied!",vote:"Single, or double? Vote now.",loud:"Loudmouth! Nobody can steal this one. So, how sure are you?",round:"Round two! Harder clues, and double the points.",hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',bet:'Final question. Place your bets.',win:"And that's the game!"};
 
 /* Shared by the TV and the phones */
 const QS=new URLSearchParams(location.search),TV=!(QS.get('join')||QS.has('pad'))&&(QS.has('tv')||Math.min(screen.width,screen.height)>500);
@@ -638,10 +888,12 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.ge
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
 /* Every build has its own number. A page that finds a newer one reloads itself, so a TV and a phone never run different versions.
    f says if now is a good time to reload. It tries each new number only once, in case the site is still updating */
-const VER='540a3b5d';
+const VER='55d2bd11';
 function fresher(f){const u=new URL(location.href);u.search='';u.hash='';return fetch(u.href.replace(/[^/]*$/,'')+'version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===VER||QS.get('u')===v||(f&&!f()))return false;const q=new URLSearchParams(location.search);q.set('u',v);location.replace(location.pathname+'?'+q);return true}).catch(()=>false)}
 /* a clip is named after its words, so the host can never read a different question from the one on screen */
 function clipName(t){let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
+/* why someone is contesting: first list if the answer was marked wrong, second if it was marked right */
+const WHY=[['It was the right answer','The AI misheard','More than one answer fits','The clue or answer is wrong'],['That was not the right answer','The AI misheard','They ran out of time','The clue or answer is wrong']];
 const PRE='ccspit-v1-',HOLD=5000;/* how long you get to say it */
 function peerOpts(){const o={debug:0};if(LOCAL&&QS.get('peerport')){o.host=location.hostname;o.port=+QS.get('peerport');o.path='/';o.secure=false}return o}
 const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
@@ -650,7 +902,8 @@ function ask(o){return new Promise(done=>{let over=false;const end=v=>{if(!over)
   fetch(AI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).then(r=>end(r.why?{fail:r.why,heard:r.heard}:r)).catch(()=>end({fail:'net'}))})}
 /* The host is a mouth. o = how far it is open, 0 to 1. Plain canvas lines only: the Samsung TV browser draws the SVG version as a box */
 const MOUTH='<canvas width="400" height="330" aria-hidden="true"></canvas>';
-function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d'),X0=48,X1=352,N=40;g.clearRect(0,0,400,330);
+function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,400,330);lips(g,o,lip)}
+function lips(g,o,lip){const X0=48,X1=352,N=40;
   const curve=(a,b,z,t)=>a*(1-t)*(1-t)+2*b*t*(1-t)+z*t*t,top=x=>x<200?curve(110,82,92,(x-X0)/152):curve(92,82,110,(x-200)/152),low=x=>curve(110,122+o*285,110,(x-X0)/304);
   const fill=(col,hi,lo)=>{g.fillStyle=col;g.beginPath();for(let i=0;i<=N;i++){const x=X0+(X1-X0)*i/N;if(i)g.lineTo(x,hi(x));else g.moveTo(x,hi(x))}for(let i=N;i>=0;i--){const x=X0+(X1-X0)*i/N;g.lineTo(x,Math.max(hi(x),lo(x)))}g.closePath();g.fill()};
   g.fillStyle=lip||'#ff4a36';g.beginPath();g.moveTo(8,112);g.quadraticCurveTo(110,12,168,40);g.quadraticCurveTo(200,54,232,40);g.quadraticCurveTo(290,12,392,112);g.quadraticCurveTo(200,210+o*300,8,112);g.closePath();g.fill();
@@ -658,6 +911,31 @@ function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!
   const cy=170+o*95,tongue=x=>{const d=1-Math.pow((x-200)/105,2);return d>0?cy-62*Math.sqrt(d):999};
   fill('#ff8d86',x=>Math.min(low(x),Math.max(top(x),tongue(x))),low);
   fill('#ffffff',top,x=>Math.min(low(x),108+13*(1-Math.pow((x-200)/150,2))))}
+/* The hosts. Both original. Him: copper quiff, plum velvet suit, gold bow tie. Her: big dark curls, emerald suit, gold hoops. Same skinny microphone. m = mood, t = time in ms */
+function guy(c,o,m,t,her){const SK=her?'#a9694a':'#eab08a',SH=her?'#85492f':'#c98a62',EA=her?'#98593d':'#d99a70',S1=her?'#0d7a5f':'#7c2160',S2=her?'#0a5f4a':'#5e1548',S3=her?'#06382c':'#3d0c2f';if(!c)return;const g=c.getContext('2d'),E=(x,y,a,b,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,0,0,7);g.fill()},P=(f,d)=>{g.fillStyle=f;g.beginPath();d();g.closePath();g.fill()};
+  if(m==='loud')o=Math.max(o,.55+.3*Math.sin(t/90));if(m==='yes')o=Math.max(o,.28);o=Math.min(1,o);const s=t/1000;
+  g.clearRect(0,0,480,600);
+  P(S1,()=>{g.moveTo(22,600);g.bezierCurveTo(30,480,90,455,180,432);g.lineTo(300,432);g.bezierCurveTo(390,455,450,480,458,600)});
+  P(S2,()=>{g.moveTo(22,600);g.bezierCurveTo(30,500,60,475,96,459);g.lineTo(116,600)});P(S2,()=>{g.moveTo(458,600);g.bezierCurveTo(450,500,420,475,384,459);g.lineTo(364,600)});
+  P('#fdfbff',()=>{g.moveTo(186,432);g.lineTo(294,432);g.lineTo(240,590)});
+  P(S3,()=>{g.moveTo(182,428);g.lineTo(128,470);g.lineTo(160,492);g.lineTo(142,506);g.lineTo(240,600);g.lineTo(196,462)});P(S3,()=>{g.moveTo(298,428);g.lineTo(352,470);g.lineTo(320,492);g.lineTo(338,506);g.lineTo(240,600);g.lineTo(284,462)});
+  E(240,520,5,5,'#14123a');E(240,548,5,5,'#14123a');
+  P(SH,()=>{g.moveTo(204,380);g.lineTo(276,380);g.lineTo(282,440);g.lineTo(240,458);g.lineTo(198,440)});
+  if(her){g.strokeStyle='#ffc53a';g.lineWidth=6;g.beginPath();g.moveTo(196,436);g.quadraticCurveTo(240,500,284,436);g.stroke();E(240,474,10,12,'#ffc53a')}else{P('#ffc53a',()=>{g.moveTo(240,452);g.lineTo(188,428);g.lineTo(188,484);g.lineTo(240,460);g.lineTo(292,484);g.lineTo(292,428)});E(240,456,12,13,'#e09a12')}
+  g.save();const shake=m==='no'?Math.sin(t/95)*7:0,bob=Math.sin(s*1.7)*3-o*9-(m==='yes'?Math.abs(Math.sin(t/170))*12:0);g.translate(240+shake,400+bob);g.rotate((m==='think'?.07:0)+Math.sin(s*1.1)*.018+(m==='loud'?Math.sin(t/70)*.03:0));g.translate(-240,-400);
+  const chin=(her?408:418)+o*26;if(her)[[120,128,60],[190,86,60],[276,82,62],[356,124,60],[92,200,58],[388,196,58],[84,286,54],[396,282,54],[102,362,48],[378,360,48],[240,110,100]].forEach((q,i)=>E(q[0],q[1]+Math.sin(s*1.6+i)*2,q[2],q[2],i%2?'#2b1620':'#351c28'));E(122,272,20,31,EA);E(358,272,20,31,EA);E(122,272,10,18,SH);E(358,272,10,18,SH);
+  P(SK,()=>{g.moveTo(124,230);g.bezierCurveTo(120,110,360,110,356,230);g.bezierCurveTo(360,320,338,chin,240,chin);g.bezierCurveTo(142,chin,120,320,124,230)});
+  E(168,318,25,15,'rgba(224,92,74,.28)');E(312,318,25,15,'rgba(224,92,74,.28)');
+  if(her){[122,358].forEach(x=>{g.strokeStyle='#ffc53a';g.lineWidth=6;g.beginPath();g.ellipse(x,326,17,23,0,0,7);g.stroke()});[[142,166,40],[196,132,46],[254,126,46],[310,142,44],[346,178,34]].forEach((q,i)=>{E(q[0],q[1],q[2],q[2]*.8,i%2?'#351c28':'#42242f');E(q[0]-8,q[1]-12,q[2]*.4,q[2]*.2,'#5d3643')})}else{P('#b4481c',()=>{g.moveTo(116,252);g.bezierCurveTo(92,130,140,34,262,40);g.bezierCurveTo(372,30,400,150,364,252);g.bezierCurveTo(354,214,350,190,330,172);g.bezierCurveTo(262,196,190,186,152,170);g.bezierCurveTo(134,196,128,216,116,252)});
+  P('#dd6a2c',()=>{g.moveTo(146,160);g.bezierCurveTo(150,84,230,56,322,78);g.bezierCurveTo(254,80,186,104,172,168)});P('#dd6a2c',()=>{g.moveTo(226,178);g.bezierCurveTo(236,128,290,104,350,126);g.bezierCurveTo(304,130,270,148,262,180)})}
+  const wink=(t%4300)<130||(t%4300>260&&t%4300<350&&m!=='loud'),eh=wink?2:m==='loud'?27:m==='yes'?16:21,lx=m==='think'?6:Math.sin(s*.6)*4,ly=m==='think'?-8:0;
+  [192,288].forEach((x,i)=>{E(x,258,25,eh,'#fff');if(!wink){E(x+lx,258+ly,11,Math.min(12,eh),her?'#5a3416':'#2c6d5f');E(x+lx,258+ly,6,6,'#12101f');E(x+lx+4,254+ly,3,3,'#fff')}
+    const up=m==='loud'?-24:m==='yes'?-13:m==='think'&&i?-20:m==='no'?2:-o*9,tilt=(m==='no'?-11:m==='loud'?0:6)*(i?1:-1);if(her&&!wink){g.strokeStyle='#1c0d14';g.lineWidth=6;g.beginPath();g.moveTo(x+(i?-24:24),258-eh*.5);g.quadraticCurveTo(x,258-eh*1.45,x+(i?27:-27),258-eh*.6);g.lineTo(x+(i?37:-37),258-eh*1.05);g.stroke()}g.strokeStyle=her?'#2b1620':'#8f3512';g.lineWidth=her?8:13;g.lineCap='round';g.beginPath();g.moveTo(x-27,222+up-tilt*(i?-1:1)*(i?-1:1)*-.5);g.quadraticCurveTo(x,208+up,x+27,222+up+tilt*.5);g.stroke()});
+  g.strokeStyle=SH;g.lineWidth=7;g.beginPath();g.moveTo(244,262);g.quadraticCurveTo(262,304,246,311);g.quadraticCurveTo(236,314,228,307);g.stroke();
+  g.save();g.translate(240-200*.38,300);g.scale(.38,.34);lips(g,o,her?'#e0245e':'#e2402f');g.restore();g.restore();
+  g.strokeStyle='#c9cde8';g.lineWidth=7;g.beginPath();g.moveTo(388,590);g.lineTo(326,468);g.stroke();E(322,460,15,17,'#14123a');E(318,455,5,6,'#5b66ff');
+  E(374,566,31,24,SK);g.strokeStyle=SH;g.lineWidth=4;[0,1,2].forEach(i=>{g.beginPath();g.moveTo(352+i*11,552-i*3);g.lineTo(362+i*11,574-i*3);g.stroke()});
+  P('#05061f',()=>{g.rect(0,574,480,26)});P('#ffc53a',()=>{g.rect(0,570,480,6)})}
 
 /* ---------- The TV: runs the game ---------- */
 function startTV(){
@@ -666,24 +944,28 @@ const P=[];/* people: {id,name,conn,on,heard,score,c} in joining order */
 let code='',peer=null,phase='lobby',sound=true,boss=null,picker=null,used={},cur=null,k=0,tried={},passed={},quiet={},said=[],who=null,bubble='',opts=[],votes={},bets={},fans={},note='',T=0,due=0,span=0,step=0,open=false,acts=1,late=false;
 const here=()=>P.filter(p=>p.on),lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=here()[0]||null;return boss},clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 /* which board is next. Carries on from last time, so nobody gets the same questions twice until they have all been played */
-let N=+(get('sp_up')||5)%BOARDS.length,BOARD=BOARDS[N].cats,FINAL=BOARDS[N].final,fresh=true;
-const total=16,val=r=>(r+1)*100;
+let her=false;/* which host is on. They swap over the board like a chessboard, so each clue needs only one recording */
+let N=+(get('sp_up')||5)%BOARDS.length,G=+(get('sp_g')||0),round=1,rounds=2,ballot={},log=[],logN=0,claim=null,back='',dd={},star=null,BOARD,FINAL,fresh=true;
+/* round one comes from BOARDS, with a picture category while they last. Round two comes from HARD. Loudmouths hide off the cheapest row: one in round one, two in round two, never in the same column */
+function setBoard(r){round=r;used={};dd={};BOARD=r===1?BOARDS[N].cats.slice():HARD[G%HARD.length];if(r===1&&G<PICS.length)BOARD[3]=PICS[G];FINAL=BOARDS[N].final;const c=[0,1,2,3].sort(()=>Math.random()-.5);for(let i=0;i<r;i++)dd[c[i]+'-'+(1+Math.floor(Math.random()*3))]=1}
+setBoard(1);
+const total=16,val=r=>(r+1)*100*round;
 /* ---------- Sound: the host's clips, and a few beeps ---------- */
 let ac=null,an=null,clip={},now=null,bins=null;
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
-  load(Object.keys(LINES).concat(boardClips()))}
+  const L=Object.keys(LINES);load(L.concat(L.map(f=>'her:'+f),boardClips()))}
   if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
-const boardClips=()=>{const n=[FINAL.q];BOARD.forEach(c=>c.qs.forEach(q=>n.push(q.q)));return n};
-function load(n){n.forEach(f=>{if(!clip[f])fetch('voice/'+clipName(LINES[f]||f)+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{})})}
-function nextBoard(){boardClips().forEach(f=>delete clip[f]);N=(N+1)%BOARDS.length;BOARD=BOARDS[N].cats;FINAL=BOARDS[N].final;if(ac)load(boardClips())}
+const boardClips=()=>{const n=['her:'+FINAL.q],f=b=>b.forEach((c,i)=>c.qs.forEach((q,r)=>{n.push(((i+r)%2?'her:':'')+q.q);if(q.img)new Image().src='pics/'+q.img}));f(BOARD);if(rounds>1)f(HARD[G%HARD.length]);return n};
+function load(n){n.forEach(f=>{if(!clip[f])fetch('voice/'+(f.slice(0,4)==='her:'?'f'+clipName(LINES[f.slice(4)]||f.slice(4)):clipName(LINES[f]||f))+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{})})}
+function nextBoard(){Object.keys(clip).forEach(f=>{if(!LINES[f.replace('her:','')])delete clip[f]});N=(N+1)%BOARDS.length;G++}
 function hush(){if(now){const n=now;now=null;n.onended=null;try{n.stop()}catch(e){}}}
 /* says a line and gives back roughly how long it takes, so the game keeps time even with no sound */
-function voice(f){hush();const b=clip[f],ms=b?b.duration*1000:900+(LINES[f]||f).length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
+function voice(f){hush();const b=clip[(her?'her:':'')+f],ms=b?b.duration*1000:900+(LINES[f]||f).length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
 /* only between games, never in the middle of one */
 const check=()=>fresher(()=>phase==='lobby'||phase==='over');setInterval(()=>{if(phase==='lobby'||phase==='over')check()},60000);check();
 const any=(f,n)=>f+Math.floor(Math.random()*n);
 function tone(a,b,t,v,type,d){if(!ac||!sound||ac.state!=='running')return;const n=ac.currentTime+(d||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+t);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+t+.02)}
-const sfx={buzz:()=>tone(520,780,.16,.16,'square'),yes:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.09)),no:()=>tone(190,80,.42,.2,'sawtooth'),tick:n=>tone(n%2?620:780,n%2?560:700,.05,.07,'triangle'),go:()=>tone(880,1320,.13,.12,'triangle'),pop:()=>tone(700,900,.05,.06,'square'),win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.16,'triangle',i*.13))};
+const sfx={gavel:()=>[0,.22].forEach(d=>{tone(190,70,.16,.42,'square',d);tone(95,50,.2,.4,'sine',d)}),buzz:()=>tone(520,780,.16,.16,'square'),yes:()=>[523,659,784].forEach((f,i)=>tone(f,f,.22,.16,'triangle',i*.09)),no:()=>tone(190,80,.42,.2,'sawtooth'),tick:n=>tone(n%2?620:780,n%2?560:700,.05,.07,'triangle'),loud:()=>{[0,1,2,3,4,5,6,7,8,9].forEach(i=>{tone(i%2?1180:590,i%2?880:1480,.1,.13,'sawtooth',i*.085);tone(i%2?295:440,i%2?440:295,.1,.1,'square',i*.085)});[392,523,659,784,1047,1568].forEach((f,i)=>tone(f,f*1.01,.75,.11,'triangle',.9+i*.035));tone(65,49,.9,.3,'sine',.9)},go:()=>tone(880,1320,.13,.12,'triangle'),pop:()=>tone(700,900,.05,.06,'square'),win:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,f,.35,.16,'triangle',i*.13))};
 /* ---------- Connection ---------- */
 function room(n){
   const old=get('sp_room');code=old&&/^\d{4}$/.test(old)&&n<4?old:('000'+Math.floor(Math.random()*1e4)).slice(-4);
@@ -698,7 +980,7 @@ const status=t=>{$('net').textContent=t;$('net').hidden=!t};
 function joinCard(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('jqr'),x=c.getContext('2d');c.width=c.height=(n+6)*8;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#14123a';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+3)*8,(i+3)*8,8,8);$('jcode').textContent=code;$('jurl').textContent=LOCAL?location.host:'is.gd/spititout'}
 function gone(c){const p=P.find(q=>q.conn===c);if(p&&p.on){p.on=false;left(p)}}
 /* somebody's phone dropped off: don't leave everyone waiting for it */
-function left(p){if((phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
+function left(p){if((phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='contest'){if(here().length&&voters().every(q=>claim.votes[q.id]!=null))wait(300,rule)}else if(phase==='vote'){if(here().length&&here().every(q=>ballot[q.id]))wait(300,count)}else if(phase==='dare'){if(p===star){note=p.name+' dropped out';show()}}else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
 setInterval(()=>{const n=Date.now();P.forEach(p=>{if(p.on&&n-p.heard>11000){p.on=false;left(p)}})},2000);
 function hear(c,d){
   if(d.t==='hi'){const id=String(d.id||'').slice(0,40);if(!id)return;let p=P.find(q=>q.id===id);if(!p){if(here().length>=8)return tell(c,{t:'full'});p={id:id,score:0,c:COL[P.length%COL.length]};P.push(p);sfx.pop()}if(p.conn&&p.conn!==c){const o=p.conn;p.conn=null;try{o.close()}catch(e){}}if(d.ver!==VER)check();p.conn=c;p.name=clean(d.name);p.on=true;p.heard=Date.now();return draw()}
@@ -706,12 +988,15 @@ function hear(c,d){
   if(d.t==='p')return tell(c,{t:'p'});
   if(d.t==='crown'){const q=d.v==null?p:p===lead()?here()[+d.v]:null;if(q){boss=q;draw()}return}
   if(d.t==='pick'&&phase==='board'&&p===chooser())return pick(+d.c,+d.r);
-  if(d.t==='buzz'&&phase==='ask'&&open&&d.k===k&&!tried[p.id]){acts++;hush();sfx.buzz();who=p;phase='hold';delete passed[p.id];if(d.typed)wait(15000,slow,1);else wait(HOLD+300,()=>{phase='judge';wait(13000,reopen);draw()},1);return draw()}
+  if(d.t==='buzz'&&phase==='ask'&&open&&d.k===k&&!tried[p.id]&&(!cur.dd||p===star)){acts++;hush();sfx.buzz();who=p;phase='hold';delete passed[p.id];if(d.typed)wait(15000,slow,1);else wait(HOLD+300,()=>{phase='judge';wait(13000,reopen);draw()},1);return draw()}
   if(d.t==='up'&&phase==='hold'&&who===p){phase='judge';wait(13000,reopen);return draw()}
   if(d.t==='ans'&&(phase==='hold'||phase==='judge')&&who===p&&d.k===k)return answered(d);
-  if(d.t==='pass'&&phase==='ask'&&d.k===k){acts++;passed[p.id]=1;dry();return draw()}
+  if(d.t==='contest')return contest(p,d);
+  if(d.t==='ruling'&&phase==='contest'&&voters().indexOf(p)>=0){claim.votes[p.id]=d.v?1:0;sfx.pop();if(voters().every(q=>claim.votes[q.id]!=null))wait(900,rule);return draw()}
+  if(d.t==='vote'&&phase==='vote'){ballot[p.id]=+d.v===1?1:2;sfx.pop();if(here().every(q=>ballot[q.id]))wait(700,count);return draw()}
+  if(d.t==='dare'&&phase==='dare'&&p===star&&d.k===k){acts++;cur.v=Math.max(50,Math.min(most(p),Math.round(+d.v)||50));sfx.pop();return dared()}
+  if(d.t==='pass'&&phase==='ask'&&d.k===k&&!cur.dd){acts++;passed[p.id]=1;dry();return draw()}
   if(d.t==='opt'&&phase==='choice'&&d.k===k&&fans[p.id]==null){acts++;fans[p.id]=+d.v;sfx.pop();enough();return draw()}
-  if(d.t==='allow'&&phase==='show')return allow(p,said[+d.v]);
   if(d.t==='ref'&&phase==='ref'&&p===ref())return verdict(!!d.v);
   if(d.t==='bet'&&phase==='bet'&&bets[p.id]==null){bets[p.id]=Math.max(0,Math.min(most(p),Math.round(+d.v)||0));sfx.pop();allIn();return draw()}
   if(d.t==='fin'&&phase==='final'&&!fans[p.id]){fans[p.id]=String(d.v||'').slice(0,60)||'Nothing';sfx.pop();allIn();return draw()}
@@ -725,49 +1010,69 @@ function hear(c,d){
 const stop=()=>{clearTimeout(T);due=0};
 function wait(ms,f,bar){clearTimeout(T);due=bar?Date.now()+ms:0;span=ms;T=setTimeout(()=>{due=0;f()},ms)}
 const chooser=()=>picker&&picker.on?picker:lead();
-function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});used={};const h=here();if(!h.length)return;if(!fresh)nextBoard();fresh=false;put('sp_up',(N+1)%BOARDS.length);picker=h[Math.floor(Math.random()*h.length)];phase='board';voice('hello');turn();draw()}
+function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});const h=here();if(!h.length)return;if(!fresh)nextBoard();fresh=false;rounds=2;ballot={};log=[];claim=null;setBoard(1);if(ac)load(boardClips());phase='vote';her=Math.random()<.5;wait(voice('vote')+15000,count,1);draw()}
+/* single or double? Most votes wins. A tie is a coin toss */
+function count(){if(phase!=='vote')return;const v=here().map(p=>ballot[p.id]).filter(Boolean),one=v.filter(x=>x===1).length,two=v.length-one,tie=one===two;rounds=tie?1+Math.floor(Math.random()*2):one>two?1:2;note=(tie?v.length?'It\'s a tie, so we tossed a coin: ':'Nobody voted, so we tossed a coin: ':'')+(rounds>1?'Double it is':'Single it is');phase='voted';sfx.yes();wait(2600,begin);draw()}
+function begin(){const h=here();if(!h.length){phase='lobby';return draw()}put('sp_up',(N+1)%BOARDS.length);put('sp_g',G+1);note='';picker=h[Math.floor(Math.random()*h.length)];phase='board';voice('hello');turn();draw()}
 /* 30 seconds to pick, then it is random. Nobody else can pick for you. If nobody touched a phone last question, it waits */
 function turn(){stop();if(acts)wait(30000,()=>{const f=[];BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(!used[i+'-'+j])f.push([i,j])}));const r=f[Math.floor(Math.random()*f.length)];if(r&&here().length)pick(r[0],r[1])},1)}
-function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return betting();phase='board';voice('pick');turn();draw()}
-function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';acts=0;phase='ask';listen(voice(q.q),7000)}
+/* double points, and whoever is coming last picks first */
+function roundTwo(){setBoard(2);if(ac)load(boardClips());picker=here().sort((a,b)=>a.score-b.score)[0]||null;phase='round';sfx.win();acts=1;wait(voice('round')+2500,board);draw()}
+function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return round<rounds?roundTwo():betting();phase='board';if(claim)return trial();voice('pick');turn();draw()}
+function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;her=(c+r)%2===1;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';acts=0;star=null;if(dd[c+'-'+r]){star=chooser();cur.dd=1;cur.v=Math.max(most(star)>>1,50);phase='dare';sfx.loud();const n=k;setTimeout(()=>{if(k===n&&phase==='dare')voice('loud')},1500);wait(24000,dared,1);return draw()}phase='ask';listen(voice(q.q),7000)}
+/* the Loudmouth: bet first, then answer alone */
+function dared(){phase='ask';listen(voice(cur.q.q),9000)}
 /* nobody can answer until the host has finished talking */
 function listen(ms,t){open=false;wait(ms+80,()=>{open=true;sfx.go();wait(t,help,1);draw()});draw()}
-const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]);
+const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]&&(!cur.dd||p===star));
 function dry(){if(phase==='ask'&&here().length&&!could().length)help()}
 /* back to an open question after a wrong answer, a dropped phone or a mumble */
-function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&w){quiet[w.id]=(quiet[w.id]||0)+1;if(quiet[w.id]>1)tried[w.id]=1;line='what'}if(!here().filter(p=>!tried[p.id]&&!passed[p.id]).length)return help();phase='ask';listen(voice(line),5000)}
+function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&w){quiet[w.id]=(quiet[w.id]||0)+1;if(quiet[w.id]>1)tried[w.id]=1;line='what'}if(!could().length)return help();phase='ask';listen(voice(line),5000)}
 /* held the button and said nothing, or ran out of time typing: that counts as wrong */
 function slow(){bubble='';late=true;verdict(false)}
 function answered(d){const h=String(d.heard||'').slice(0,90);if(d.slow)return slow();if(d.quiet||(!h&&!d.fail))return reopen();bubble=h;if(d.fail){phase='ref';note=d.fail==='day'?'The AI has used up today\'s free allowance.':'The AI didn\'t answer.';stop();return draw()}phase='heard';const ok=!!d.ok;wait(1300,()=>verdict(ok));draw()}
+const record=(p,h,ok,v,q,a)=>{log.push({id:++logN,p:p,h:h,ok:ok,v:v,q:q,a:a,k:k});log=log.slice(-4)};
 /* only if the AI is down: someone else in the room decides */
 const ref=()=>{const o=here().filter(p=>p!==who);return lead()!==who||!o.length?lead():o[0]};
-function verdict(ok){const p=who;if(!p)return;if(!late)said.push({p:p,h:bubble||'(not heard)',ok:ok});if(ok){p.score+=cur.v;picker=p;sfx.yes();const l=any('yes',3);note=p.name+' gets '+cur.v;return show(l)}
-  tried[p.id]=1;p.score-=cur.v;sfx.no();const more=here().filter(q=>!tried[q.id]&&!passed[q.id]).length;phase='no';const ms=voice(any('no',3));wait(Math.max(1300,ms),()=>{who=null;late=false;if(more)reopen('else0');else help()});draw()}
-function help(){if(phase==='choice')return;stop();who=null;bubble='';if(!here().length){note='No phones connected';return show()}phase='choice';fans={};opts=cur.q.x.concat(cur.q.a).map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]);const ms=voice('help');wait(ms+8000,tally,1);draw()}
+function verdict(ok){const p=who;if(!p)return;record(p,late?'':bubble,ok,cur.v,cur.q.q,cur.q.a);if(!late)said.push({p:p,h:bubble||'(not heard)',ok:ok});if(ok){p.score+=cur.v;picker=p;sfx.yes();const l=any('yes',3);note=p.name+' gets '+cur.v;return show(l)}
+  tried[p.id]=1;p.score-=cur.v;sfx.no();const more=could().length;phase='no';const ms=voice(any('no',3));wait(Math.max(1300,ms),()=>{who=null;late=false;if(cur.dd){note=p.name+' loses '+cur.v;show()}else if(more)reopen('else0');else help()});draw()}
+function help(){if(phase==='choice')return;if(cur.dd){if(star&&star.on&&!tried[star.id]){who=star;return slow()}note='Nobody got it';return show()}stop();who=null;bubble='';if(!here().length){note='No phones connected';return show()}phase='choice';fans={};opts=cur.q.x.concat(cur.q.a).map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]);const ms=voice('help');wait(ms+8000,tally,1);draw()}
 function enough(){if(phase==='choice'&&here().every(p=>fans[p.id]!=null))wait(500,tally)}
 function tally(){const ok=P.filter(p=>fans[p.id]!=null&&opts[fans[p.id]]===cur.q.a);ok.forEach(p=>{p.score+=cur.v/2;p.half=k});note=ok.length?ok.map(p=>p.name).join(', ')+(ok.length>1?' get ':' gets ')+cur.v/2:'Nobody got it';(ok.length?sfx.yes:sfx.no)();show()}
-function show(l){phase='show';votes={};who=null;bubble='';if(l)voice(l);wait(said.some(s=>!s.ok)?7000:3500,next,1);draw()}
+function show(l){phase='show';votes={};who=null;bubble='';if(l)voice(l);wait(claim?2400:said.length?5500:3500,claim?trial:next,1);draw()}
 function next(){if(phase==='show')board()}
-function allow(p,s){if(!s||s.ok||(s.p===p&&here().length>1))return;const i=said.indexOf(s);votes[i]=votes[i]||{};votes[i][p.id]=1;const need=Math.max(1,Math.ceil(here().filter(q=>q!==s.p).length/2));if(Object.keys(votes[i]).length>=need){s.ok=true;s.p.score+=cur.v*2-(s.p.half===k?cur.v/2:0)/* their lost points back, plus the win */;picker=s.p;note=s.p.name+' gets '+cur.v;voice('allow');wait(4500,next,1)}draw()}
+/* ---------- Contests ----------
+   Anyone can question a ruling, once each. If a clue is still live it waits until that clue is finished, so the answer is not given away. Everyone except the person contesting votes. A tie means the ruling stands */
+function contest(p,d){const e=log.filter(x=>x.id===+d.id)[0];if(!e||e.done||claim||['lobby','vote','voted'].indexOf(phase)>=0)return;e.done=true;claim={e:e,by:p,why:WHY[e.ok?1:0][+d.v]||WHY[e.ok?1:0][0],votes:{}};if(phase==='show'||phase==='board'||phase==='over')return trial();draw()}
+const voters=()=>{const v=here().filter(p=>p!==claim.by);return v.length?v:here()};
+function trial(){back=phase;phase='contest';note='';who=null;bubble='';sfx.gavel();wait(voice('contest')+40000,rule,1);draw()}
+function rule(){if(phase!=='contest')return;let y=0,n=0;voters().forEach(p=>{const v=claim.votes[p.id];if(v===1)y++;if(v===0)n++});const e=claim.e,won=y>n,half=e.p.half===e.k&&!e.ok?e.v/2:0;if(won){e.p.score+=e.ok?-2*e.v:2*e.v-half;if(!e.ok&&back!=='over')picker=e.p;e.ok=!e.ok}
+  claim.won=won;note=won?e.p.name+(e.ok?' gets ':' loses ')+e.v:y===n&&y?'It\'s a tie, so the ruling stands':'The ruling stands';phase='ruled';sfx.gavel();(won?sfx.yes:sfx.no)();voice(won?'grant':'deny');wait(3600,()=>{const b=back;claim=null;note='';if(b==='over'){phase='over';stop();draw()}else board()});draw()}
 /* ---------- The final ---------- */
-const most=p=>Math.max(200,p.score);
-function betting(){phase='bet';bets={};fans={};k++;note='';const ms=voice('bet');wait(ms+30000,finalQ,1);draw()}
+const most=p=>Math.max(400*round,p.score);
+function betting(){phase='bet';her=true;bets={};fans={};k++;note='';const ms=voice('bet');wait(ms+30000,finalQ,1);draw()}
 function allIn(){const h=here();if(!h.length)return;if(phase==='bet'&&h.every(p=>bets[p.id]!=null))wait(500,finalQ);if(phase==='final'&&h.every(p=>fans[p.id]))wait(500,mark)}
 function finalQ(){phase='final';const ms=voice(FINAL.q);wait(ms+40000,mark,1);draw()}
 function mark(){if(phase==='mark')return;stop();phase='mark';step=-1;const row=here().slice().sort((a,b)=>a.score-b.score);draw();
-  Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.name+': '+FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
-function over(){phase='over';sfx.win();voice('win');draw()}
+  Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.name+': '+FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;record(s.p,s.h,s.ok,b,FINAL.q,FINAL.a);(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
+function over(){if(claim){phase='over';wait(1500,trial);return draw()}phase='over';sfx.win();voice('win');draw()}
 /* ---------- What each phone is told ---------- */
 function sync(p){
   const l=lead()===p,m={ver:VER,t:phase,k:k,lead:l,snd:sound,me:p.name,c:p.c,s:p.score,boss:lead()?lead().name:''},w=who?who.name:'';
   if(phase==='lobby'){m.ppl=here().map(q=>q.name);m.i=here().indexOf(p)}
-  if(phase==='board'){const ch=chooser();m.pick=ch===p;m.who=ch?ch.name:'';if(m.pick){m.cats=BOARD.map(c=>c.name);m.used=used;m.rows=BOARD[0].qs.length}}
+  if(phase==='board'){const ch=chooser();m.pick=ch===p;m.who=ch?ch.name:'';if(m.pick){m.cats=BOARD.map(c=>c.name);m.used=used;m.rows=BOARD[0].qs.length;m.mul=round}}
   if(cur){m.cat=cur.cat;m.v=cur.v}
-  if(phase==='ask'){m.q=cur.q.q;m.open=open;m.can=!tried[p.id];m.passed=!!passed[p.id];m.key=[cur.q.a,cur.q.also]}
+  if(phase==='ask'){m.q=cur.q.q;m.open=open;m.can=!tried[p.id]&&(!cur.dd||p===star);m.dd=cur.dd;m.star=star?star.name:'';m.img=!!cur.q.img;m.passed=!!passed[p.id];m.key=[cur.q.a,cur.q.also]}
   if(phase==='hold'||phase==='judge'||phase==='heard'||phase==='no'){m.mine=who===p;m.who=w;m.q=cur.q.q;m.late=late}
+  if(['lobby','vote','voted','contest','ruled'].indexOf(phase)<0){m.log=log.filter(e=>!e.done).map(e=>({id:e.id,n:e.p===p?'You':e.p.name,h:e.h,ok:e.ok})).reverse();m.wait=!!claim}
+  if(phase==='contest'){const e=claim.e;m.by=claim.by.name;m.why=claim.why;m.n=e.p.name;m.h=e.h;m.ok=e.ok;m.cq=e.q;m.a=e.a;m.can=voters().indexOf(p)>=0;m.got=claim.votes[p.id];m.in=voters().filter(q=>claim.votes[q.id]!=null).length;m.of=voters().length}
+  if(phase==='ruled'){m.won=claim.won;m.note=note}
+  if(phase==='vote')m.got=ballot[p.id];
+  if(phase==='voted')m.note=note;
+  if(phase==='dare'){m.mine=p===star;m.star=star.name;m.max=most(p)}
   if(phase==='ref'){m.ref=ref()===p;m.who=w;m.h=bubble;m.a=cur.q.a;m.by=ref()?ref().name:''}
   if(phase==='choice'){m.opts=opts;m.got=fans[p.id];m.v=cur.v/2}
-  if(phase==='show'){m.a=cur.q.a;m.note=note;m.said=said.map((s,i)=>({n:s.p.name,h:s.h,ok:s.ok,mine:s.p===p&&here().length>1,v:!!(votes[i]&&votes[i][p.id])}))}
+  if(phase==='show'){m.a=cur.q.a;m.note=note;}
   if(phase==='bet'){m.cat=FINAL.name;m.max=most(p);m.got=bets[p.id]}
   if(phase==='final'){m.q=FINAL.q;m.got=fans[p.id];m.b=bets[p.id]||0}
   if(phase==='over'){const r=rank();m.place=r.indexOf(p)+1;m.win=r[0]?r[0].name:''}
@@ -776,32 +1081,38 @@ const rank=()=>P.slice().sort((a,b)=>b.score-a.score);
 /* ---------- The picture ---------- */
 let seen='';
 function draw(){
-  lead();document.body.className='tv at-'+phase;const big=(a,b,c)=>'<p class="cat">'+a+'</p><h2 class="q'+(b.length>70?' long':'')+'">'+esc(b)+'</h2>'+(c||'');let h='';
+  lead();document.body.className='tv at-'+phase;const pic=cur&&cur.q.img&&phase!=='dare'?'<img class="pic" src="pics/'+cur.q.img+'" alt="">':'',big=(a,b,c)=>(cur&&cur.q.q===b?pic:'')+'<p class="cat">'+a+'</p><h2 class="q'+(b.length>70?' long':'')+'">'+esc(b)+'</h2>'+(c||'');let h='';
   const tag=cur?esc(cur.cat)+' for '+cur.v:'',L=lead();
   if(phase==='lobby')h='<h1>Spit<br>It Out</h1><p class="sub">'+(here().length?esc(L.name)+' starts the game. Wrong answers lose points.':'Scan the code with your phone to play.')+'</p>';
   if(phase==='board'){const ch=chooser();h='<div id="grid">'+BOARD.map((c,i)=>'<div><b>'+esc(c.name)+'</b>'+c.qs.map((q,j)=>'<i class="'+(used[i+'-'+j]?'gone':'')+'">'+(used[i+'-'+j]?'':val(j))+'</i>').join('')+'</div>').join('')+'</div><p class="sub">'+(ch?esc(ch.name)+', pick one on your phone.':'Waiting for a phone.')+'</p>'}
-  if(phase==='ask')h=big(tag,cur.q.q,'<p class="sub">'+(open?'Go! Hold the button and say it.':'Listen...')+'</p>');
+  if(phase==='contest'){const e=claim.e;h='<h2 class="loud">Contest!</h2><p class="cat" style="margin-top:2vh">'+esc(e.q)+'</p><div class="facts"><div><small>'+esc(e.p.name)+' said</small>'+esc(e.h||'Nothing')+'</div><div><small>The answer</small>'+esc(e.a)+'</div><div><small>Marked</small>'+(e.ok?'Right':'Wrong')+'</div></div><p class="sub"><b class="who" style="background:'+claim.by.c+'">'+esc(claim.by.name)+'</b> says: '+esc(claim.why)+'</p><p class="sub">'+voters().filter(q=>claim.votes[q.id]!=null).length+'/'+voters().length+' voted</p>'}
+  if(phase==='ruled')h='<h2 class="loud" style="color:'+(claim.won?'#5fe08a':'#ff7a66')+'">Contest '+(claim.won?'granted':'denied')+'</h2><p class="sub">'+esc(note)+'</p>';
+  if(phase==='vote'){const n=x=>here().filter(p=>ballot[p.id]===x).length;h='<h2 class="loud">Single or double?</h2><div class="opts"><div><b>Single: '+n(1)+'</b><br>One round and a final</div><div><b>Double: '+n(2)+'</b><br>Two rounds and a final</div></div><p class="sub">Vote on your phone. Most votes wins.</p>'}
+  if(phase==='voted')h='<h2 class="loud">'+(rounds>1?'Double':'Single')+'!</h2><p class="sub">'+esc(note)+'</p>';
+  if(phase==='round')h='<h2 class="loud">Round two</h2><p class="sub">Harder clues. Double points. '+(chooser()?esc(chooser().name)+' is coming last, so picks first.':'')+'</p>';
+  if(phase==='dare')h='<h2 class="loud">Loudmouth!</h2><p class="cat" style="margin-top:3vh">'+esc(cur.cat)+'</p><p class="sub"><b class="who" style="background:'+star.c+'">'+esc(star.name)+'</b> is betting. Nobody can steal it.</p>';
+  if(phase==='ask')h=big(tag,cur.q.q,'<p class="sub">'+(!open?'Listen...':cur.dd?'Go, '+esc(star.name)+'! Only you can answer.':'Go! Hold the button and say it.')+'</p>');
   if(phase==='hold')h=big(tag,cur.q.q,'<p class="sub"><b class="who" style="background:'+who.c+'">'+esc(who.name)+'</b> is answering</p>');
   if(phase==='judge')h=big(tag,cur.q.q,'<p class="sub">Hmm...</p>');
   if(phase==='heard'||phase==='no'||phase==='ref')h=big(tag,cur.q.q,(bubble?'<div class="bub" style="border-color:'+who.c+'"><small>'+esc(who.name)+'</small>'+esc(bubble)+'</div>':'')+(phase==='no'?'<p class="stamp">'+(late?'Too slow':'Nope')+' −'+cur.v+'</p>':phase==='ref'?'<p class="sub">'+esc(note)+' '+(ref()?esc(ref().name)+' decides.':'')+'</p>':''));
   if(phase==='choice')h=big(esc(cur.cat)+' for '+cur.v/2,cur.q.q,'<div class="opts">'+opts.map(o=>'<div>'+esc(o)+'</div>').join('')+'</div>');
-  if(phase==='show')h='<p class="cat">'+esc(cur.q.q)+'</p><h2 class="ans">'+esc(cur.q.a)+'</h2><p class="sub">'+esc(note)+'</p><div class="robs">'+said.filter(s=>!s.ok).map(s=>'<div class="bub sm" style="border-color:'+s.p.c+'"><small>'+esc(s.p.name)+' said</small>'+esc(s.h)+'</div>').join('')+'</div>'+(said.some(s=>!s.ok)?'<p class="tip">Got robbed? Vote to count it on your phones.</p>':'');
+  if(phase==='show')h=pic+'<p class="cat">'+esc(cur.q.q)+'</p><h2 class="ans">'+esc(cur.q.a)+'</h2><p class="sub">'+esc(note)+'</p><div class="robs">'+said.filter(s=>!s.ok).map(s=>'<div class="bub sm" style="border-color:'+s.p.c+'"><small>'+esc(s.p.name)+' said</small>'+esc(s.h)+'</div>').join('')+'</div>'+'';
   if(phase==='bet')h=big('Final question',FINAL.name,'<p class="sub">Bet on your phone. Keep it secret.</p>');
   if(phase==='final')h=big('Final question: '+FINAL.name,FINAL.q,'<p class="sub">Type your answer on your phone.</p>');
   if(phase==='mark')h='<p class="cat">The answer is</p><h2 class="ans">'+(step<0?'...':esc(FINAL.a))+'</h2>'+(step<0?'':said.slice(0,step+1).map(s=>'<div class="fin" style="border-color:'+s.p.c+'"><b>'+esc(s.p.name)+'</b><span>'+esc(s.h)+'</span><em>'+(s.ok?'+':'−')+s.b+'</em></div>').join(''));
   if(phase==='over'){const r=rank();h='<p class="cat">Winner</p><h2 class="ans">'+(r[0]?esc(r.filter(p=>p.score===r[0].score).map(p=>p.name).join(' and ')):'')+'</h2>'+r.map((p,i)=>'<div class="fin" style="border-color:'+p.c+'"><b>'+(r.findIndex(q=>q.score===p.score)+1)+'. '+esc(p.name)+'</b><em>'+p.score+'</em></div>').join('')}
   if(h!==seen){seen=h;$('main').innerHTML=h}
-  const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:{};
+  const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:phase==='vote'?ballot:phase==='contest'?claim.votes:{};
   $('score').innerHTML=P.map(p=>'<div class="'+(p.on?'':'off')+(who===p?' up':'')+'" style="--c:'+p.c+'"><b>'+esc(p.name)+'</b>'+(phase==='lobby'?'':'<span'+(p.score<0?' class="neg"':'')+'>'+p.score+'</span>')+'<small>'+(!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':phase==='lobby'&&p===L?'leader':'')+'</small></div>').join('');
   here().forEach(sync)}
 /* a clock while everyone thinks, twice as fast in the last three seconds */
 let tk=0;setInterval(()=>{const l=due-Date.now();if(due&&l>0&&((phase==='ask'&&open)||phase==='choice')&&(++tk%2||l<3000)&&!now)sfx.tick(tk>>(l<3000?0:1))},500);
-let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0;gape($('host'),m0)}
+let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0}const nw=Date.now();if(nw-(frame.at||0)>30){frame.at=nw;if(phase==='lobby')her=Math.floor(nw/7000)%2===1;guy($('host').firstChild,m0,{show:/ get | gets |allow/.test(note)?'yes':'no',no:'no',judge:'think',ref:'think',choice:'think',dare:'loud',voted:'yes',contest:'think',ruled:claim&&claim.won?'yes':'no',round:'yes',over:'yes'}[phase]||'',nw,her)}
   const b=due?Math.max(0,(due-Date.now())/span):0;if(b!==frame.b){frame.b=b;$('bar').style.transform='scaleX('+b+')'}}
-$('host').innerHTML=MOUTH;['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
+$('host').innerHTML='<canvas width="480" height="600" aria-hidden="true"></canvas>';['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
 if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
 draw();room(0);frame();
-window.spit={get phase(){return phase},get P(){return P},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get N(){return N},get open(){return open},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};
+window.spit={get phase(){return phase},get P(){return P},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get N(){return N},get open(){return open},get dd(){return dd},get round(){return round},set dd(v){dd=v},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};
 }
 
 /* ---------- A phone: one big button ---------- */
@@ -852,33 +1163,45 @@ function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people
   if(was!==m.t||wk!==m.k){bet=null;}
   if(m.t==='ask'&&m.open&&m.can&&!wasOpen&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}wasOpen=m.t==='ask'&&m.open;
   render()}
+/* the contest sheet: which ruling, then why. It sits over the game, so nothing underneath is lost */
+let sheet=false,pickd=null;const closeSheet=()=>{sheet=false;pickd=null;$('sheet').hidden=true};
+function openSheet(){const L=(st.log||[]);if(!L.length)return closeSheet();sheet=true;if(L.length===1)pickd=L[0];const e=pickd;$('sheet').innerHTML='<div><h2>Contest</h2>'+(e?'<p>'+esc(e.n)+' said “'+esc(e.h||'nothing')+'”. Marked '+(e.ok?'right':'wrong')+'.</p><p><b>Why are you contesting?</b></p>'+WHY[e.ok?1:0].map((w,i)=>'<button data-w="'+i+'">'+w+'</button>').join(''):'<p><b>Which answer?</b></p>'+L.map(x=>'<button data-e="'+x.id+'">'+esc(x.n)+': “'+esc(x.h||'nothing')+'” ('+(x.ok?'right':'wrong')+')</button>').join(''))+'<button data-x="1" class="go">Never mind</button></div>';$('sheet').hidden=false}
+$('cont').onclick=()=>{pickd=null;openSheet()};
+$('sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return closeSheet();if(b.dataset.e){pickd=(st.log||[]).filter(x=>x.id===+b.dataset.e)[0];return openSheet()}send({t:'contest',id:pickd.id,v:+b.dataset.w});closeSheet()};
 let wasOpen=false,bet=null,nT=0,nAt=0,sure=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;send({t:'crown'})}};
 $('who').addEventListener('pointerdown',name5);
 let shown='';
 function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
   $('who').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
   if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
-    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+btn(m.snd?'TV sound on':'TV sound off','snd'):'<p>'+esc(m.boss)+' starts the game.</p>')}
-  if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100)+'</button>').join('')).join('')+'</div>'}}
-  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?'You\'ve had a go':!m.open?'Listen first':micOn?'Hold to answer':'Tap to answer';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
+    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+'<div>'+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game.</p>')}
+  if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100*(m.mul||1))+'</button>').join('')).join('')+'</div>'}}
+  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?'Listen first':micOn?'Hold to answer':'Tap to answer';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
   if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}
   if(m.t==='hold'&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
   if(m.t==='judge'||m.t==='heard')h=msg(m.mine?'Hmm...':esc(m.who)+' has answered','Look at the TV.');
   if(m.t==='no')h=msg(m.mine?(m.late?'Too slow':'Not that one'):esc(m.who)+(m.late?' was too slow':' got it wrong'),m.mine?'You lose '+m.v+'.':'Get ready to steal it.');
   if(m.t==='ref')h=m.ref?msg('Was '+esc(m.who)+' right?','The AI is out, so you decide. The answer is <b>'+esc(m.a)+'</b>.'+(m.h?' They said “'+esc(m.h)+'”.':''))+'<div class="two">'+btn('Right','ref1','go')+btn('Wrong','ref0')+'</div>':msg(esc(m.by)+' is deciding');
   if(m.t==='choice')h=msg(m.got!=null?'Locked in':'Take a pick','Right gets you '+m.v+'.')+'<div class="col">'+m.opts.map((o,i)=>'<button data-a="opt" data-v="'+i+'"'+(m.got!=null?' disabled':'')+(m.got===i?' class="me"':'')+'>'+esc(o)+'</button>').join('')+'</div>';
-  if(m.t==='show'){h=msg(esc(m.a),esc(m.note))+m.said.map((s,i)=>s.ok?'':'<div class="rob"><p>'+(s.mine?'You':esc(s.n))+' said “'+esc(s.h)+'”</p>'+(s.mine?'':btn(s.v?'Voted':'Count it','allow',s.v?'me':'').replace('data-a','data-v="'+i+'" data-a'))+'</div>').join('');if(m.lead)f=btn('Next','next','go')}
+  if(m.t==='show'){h=msg(esc(m.a),esc(m.note));if(m.lead)f=btn('Next','next','go')}
+  if(m.t==='contest'){h='<p class="cat">'+esc(m.by)+' is contesting</p><h3>'+esc(m.cq)+'</h3><div class="facts"><div><small>'+esc(m.n)+' said</small>'+esc(m.h||'Nothing')+'</div><div><small>The answer</small>'+esc(m.a)+'</div><div><small>Marked</small>'+(m.ok?'Right':'Wrong')+'</div></div><p>Reason: <b>'+esc(m.why)+'</b></p>'+(m.can?'<div class="two rule"><button data-a="deny" class="deny'+(m.got===0?' on':'')+'">Contest denied</button><button data-a="grant" class="grant'+(m.got===1?' on':'')+'">Contest granted</button></div>':'')+'<p class="tally">'+m.in+'/'+m.of+' voted</p>'}
+  if(m.t==='ruled')h=msg('Contest '+(m.won?'granted':'denied'),esc(m.note));
+  if(m.t==='vote')h=msg('Single or double?','Most votes wins.')+'<div class="col">'+[[1,'Single: one round'],[2,'Double: two rounds']].map(o=>'<button data-a="vote" data-v="'+o[0]+'"'+(m.got===o[0]?' class="me"':'')+'>'+o[1]+'</button>').join('')+'</div>';
+  if(m.t==='voted')h=msg(esc(m.note));
+  if(m.t==='round')h=msg('Round two','Harder clues, double points.');
+  if(m.t==='dare'){if(m.mine){if(bet==null)bet=Math.max(50,Math.round(m.max/2/50)*50);h=msg('Loudmouth!','<b>'+esc(m.cat)+'</b>. Only you can answer. Get it right to win your bet, or lose the lot.')+'<output id="bv">'+bet+'</output><input id="br" type="range" min="50" max="'+m.max+'" step="50" value="'+bet+'" aria-label="Your bet"><div class="two">'+btn('All in','allin')+btn('Bet','dare','go')+'</div>'}else h=msg(esc(m.star)+' found a Loudmouth','They bet, and only they can answer.')}
   if(m.t==='bet'){if(bet==null)bet=Math.round(m.max/2/50)*50;h=m.got!=null?msg('You bet '+m.got,'Waiting for the others.'):msg('Final question','The category is <b>'+esc(m.cat)+'</b>. Get it right to win your bet. Get it wrong and you lose it.')+'<output id="bv">'+bet+'</output><input id="br" type="range" min="0" max="'+m.max+'" step="50" value="'+bet+'" aria-label="Your bet"><div class="two">'+btn('All in','allin')+btn('Bet','bet','go')+'</div>'}
   if(m.t==='final')h=m.got?msg('Locked in','You bet '+m.b+'. Look at the TV.'):'<p class="cat">Your bet: '+m.b+'</p><h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Lock it in</button></form>';
   if(m.t==='mark')h=msg('Look at the TV');
   if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn('Back to the lobby','lobby')}
+  const L=m.log||[];$('cont').hidden=!L.length&&!m.wait;$('cont').disabled=!!m.wait;$('cont').textContent=m.wait?'Contest next':'Contest';if(sheet&&(!L.length||m.wait))closeSheet();
   $('end').hidden=!m.lead||m.t==='lobby'||m.t==='over';
   $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;if(!holding&&!letgo)$('tl').textContent=label;
   const s=h+'|'+f;if(s!==shown){shown=s;$('say').innerHTML=h;$('foot').innerHTML=f;const r=$('br');if(r)r.oninput=()=>{bet=+r.value;$('bv').textContent=bet};const t=$('ty');if(t){t.onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;if(st.t==='final')return send({t:'fin',v:v});const q=shot;if(!q)return;t.hidden=true;send({t:'up'});ask({q:q.q,a:q.key[0],also:q.key[1],text:v}).then(r=>send(Object.assign({t:'ans',k:q.k,heard:v},r)))};$('tx').focus()}}}
 $('play').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset;
   if(a==='crown'){if(+d.v===st.i)name5();else if(st.lead)send({t:'crown',v:+d.v})}
-  else if(a==='pick')send({t:'pick',c:+d.c,r:+d.r});else if(a==='opt'||a==='allow')send({t:a,k:st.k,v:+d.v});else if(a==='pass')send({t:'pass',k:st.k});
-  else if(a==='ref1'||a==='ref0')send({t:'ref',v:a==='ref1'});else if(a==='allin'){bet=st.max;$('br').value=bet;$('bv').textContent=bet}else if(a==='bet')send({t:'bet',v:bet});else send({t:a})});
+  else if(a==='pick')send({t:'pick',c:+d.c,r:+d.r});else if(a==='opt'||a==='vote')send({t:a,k:st.k,v:+d.v});else if(a==='deny'||a==='grant')send({t:'ruling',v:a==='grant'?1:0});else if(a==='pass')send({t:'pass',k:st.k});
+  else if(a==='ref1'||a==='ref0')send({t:'ref',v:a==='ref1'});else if(a==='allin'){bet=st.max;$('br').value=bet;$('bv').textContent=bet}else if(a==='bet')send({t:'bet',v:bet});else if(a==='dare')send({t:'dare',k:st.k,v:bet});else send({t:a})});
 $('end').onclick=()=>{if(!sure){sure=1;$('end').textContent='Tap again to end it';setTimeout(()=>{sure=0;$('end').textContent='End game'},3000);return}sure=0;$('end').textContent='End game';send({t:'lobby'})};
 window.spit={get st(){return st},get mic(){return micOn},get test(){return test}};
 }

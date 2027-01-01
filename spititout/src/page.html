@@ -83,6 +83,21 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 #pts{color:#ffc53a}
 #talk{background:#1a22b0;background:linear-gradient(#2f3ae6,#161c96);border:3px solid #6a74ff;box-shadow:0 8px 0 #05061f}#talk.down{background:#d92a17;border-color:#ffc53a;box-shadow:none;transform:translateY(6px)}
 .grid button{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);color:#ffc53a;font-size:20px}.grid button:disabled{background:#0c0e45}
+/* rounds, Loudmouths, pictures and the host */
+.loud{font-size:13vh;line-height:1;color:#ffc53a;text-shadow:0 .7vh 0 rgba(5,6,31,.8);animation:loud .7s ease-out}
+@keyframes loud{0%{transform:scale(.1) rotate(-25deg)}60%{transform:scale(1.15) rotate(4deg)}100%{transform:none}}
+.at-dare #main,.at-round #main{background:#8c1a12;background:radial-gradient(ellipse at 50% 50%,#e2402f,#7c120c);border:.7vh solid #ffc53a;border-radius:1.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.45)}.at-round #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96)}
+.at-vote #main,.at-voted #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #ffc53a;border-radius:1.4vh}.at-vote .loud{font-size:9vh}#foot>div>button{width:100%;margin-top:8px}
+.at-dare .cat{color:#fff}
+.pic{height:33vh;max-width:100%;border-radius:1vh;margin-bottom:2vh;flex:none}.at-choice .pic,.at-show .pic{height:19vh;margin-bottom:1.4vh}.at-heard .pic,.at-no .pic,.at-ref .pic{height:24vh;margin-bottom:1.4vh}
+#side{height:77vh}#host,.at-lobby #host{width:100%;left:0;bottom:0;text-align:center}#host canvas{display:inline-block;width:auto;height:48vh;vertical-align:bottom}.at-lobby #host canvas{height:20vh}
+@media (prefers-reduced-motion:reduce){.loud{animation:none}}
+/* contests */
+#cont{margin-left:auto;min-height:36px;padding:6px 11px;font-size:13px;border-radius:18px;background:#d92a17;color:#fff}#cont+#end{margin-left:4px;padding:8px}#cont[hidden]+#end{margin-left:auto}
+#sheet{position:fixed;top:0;left:0;right:0;bottom:0;z-index:5;background:rgba(5,6,31,.8);display:flex;align-items:flex-end}#sheet>div{width:100%;background:#171a72;border-top:4px solid #d92a17;border-radius:20px 20px 0 0;padding:20px 18px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}#sheet p{margin:8px 0}#sheet button{width:100%;margin-top:9px}
+.facts{display:flex;margin:12px 0 4px}.facts div{flex:1;background:#fff;color:#14123a;border-radius:12px;padding:9px 11px;font-weight:700;overflow-wrap:break-word}.facts div+div{margin-left:8px}.facts small{display:block;font-weight:500;font-size:13px}
+.rule button{min-height:110px;color:#fff;font-size:20px;border:4px solid transparent}.deny{background:#d92a17}.grant{background:#14803f}.rule button.on{border-color:#ffc53a}.tally{text-align:center;font-weight:700;font-size:20px}
+.at-contest #main,.at-ruled #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #d92a17;border-radius:1.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.45)}.at-contest .loud{font-size:9vh;color:#ff7a66}.at-ruled .loud{font-size:8.6vh}.tv .facts{width:100%;margin:1vh 0 0}.tv .facts div{font-size:3.8vh;padding:1.2vh 2vh;border-radius:1.2vh}.tv .facts small{font-size:2.3vh}.at-contest .sub{margin-top:2vh}
 </style>
 </head>
 <body>
@@ -92,7 +107,8 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 <div class="t" id="side"><div id="jcard"><canvas id="jqr" aria-label="QR code to join"></canvas><div id="jcode"></div><div id="jurl"></div></div><div id="host"></div></div>
 <div class="t" id="score"></div>
 <form class="p" id="join"><h1>Spit<br>It Out</h1><p>Trivia you answer out loud. Your phone will ask to use the microphone. It only records while you hold the button.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go" id="go">Join</button><p id="err" role="alert"></p></form>
-<div class="p" id="play" hidden><div id="top"><span id="who"></span><span id="pts"></span><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
+<div class="p" id="play" hidden><div id="top"><span id="who"></span><span id="pts"></span><button id="cont" hidden>Contest</button><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
+<div class="p" id="sheet" role="dialog" aria-label="Contest" hidden></div>
 <div class="p" id="lost" hidden>Lost the TV. Reconnecting...</div>
 <script src="peerjs.min.js"></script>
 <script src="qrcode.js"></script>
