@@ -4,12 +4,17 @@ document.body.className='tv';
 const P=[];/* people: {id,name,conn,on,heard,score,c} in joining order */
 let code='',peer=null,phase='lobby',sound=true,boss=null,picker=null,used={},cur=null,k=0,tried={},passed={},quiet={},said=[],who=null,bubble='',opts=[],votes={},bets={},fans={},note='',T=0,due=0,span=0,step=0;
 const here=()=>P.filter(p=>p.on),lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=here()[0]||null;return boss},clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
-const total=BOARD.length*BOARD[0].qs.length,val=r=>(r+1)*100;
+/* which board is next. Carries on from last time, so nobody gets the same questions twice until they have all been played */
+let N=(+get('sp_next')||0)%BOARDS.length,BOARD=BOARDS[N].cats,FINAL=BOARDS[N].final,fresh=true;
+const total=16,val=r=>(r+1)*100;
 /* ---------- Sound: the host's clips, and a few beeps ---------- */
 let ac=null,an=null,clip={},now=null,bins=null;
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
-  const n=Object.keys(LINES).concat(['final']);BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>n.push('q'+i+j)));n.forEach(f=>fetch('voice/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{}))}
+  load(Object.keys(LINES).concat(boardClips()))}
   if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
+const boardClips=()=>{const n=['b'+N+'final'];BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>n.push('b'+N+'q'+i+j)));return n};
+function load(n){n.forEach(f=>{if(!clip[f])fetch('voice/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b,d=>{clip[f]=d},()=>{})).catch(()=>{})})}
+function nextBoard(){boardClips().forEach(f=>delete clip[f]);N=(N+1)%BOARDS.length;BOARD=BOARDS[N].cats;FINAL=BOARDS[N].final;if(ac)load(boardClips())}
 function hush(){if(now){const n=now;now=null;n.onended=null;try{n.stop()}catch(e){}}}
 /* says a line and gives back roughly how long it takes, so the game keeps time even with no sound */
 function voice(f,text){hush();const b=clip[f],ms=b?b.duration*1000:900+(text||LINES[f]||'').length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
@@ -27,7 +32,7 @@ function room(n){
   peer.on('connection',c=>{c.on('data',d=>{if(d&&typeof d==='object')hear(c,d)});c.on('close',()=>gone(c));c.on('error',()=>gone(c))});
 }
 const status=t=>{$('net').textContent=t;$('net').hidden=!t};
-function joinCard(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('jqr'),x=c.getContext('2d');c.width=c.height=(n+6)*8;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#21102e';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+3)*8,(i+3)*8,8,8);$('jcode').textContent=code;$('jurl').textContent=(location.host+location.pathname).replace(/index\.html$/,'')}
+function joinCard(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('jqr'),x=c.getContext('2d');c.width=c.height=(n+6)*8;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#21102e';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+3)*8,(i+3)*8,8,8);$('jcode').textContent=code;$('jurl').textContent=LOCAL?location.host:'is.gd/spititout'}
 function gone(c){const p=P.find(q=>q.conn===c);if(p&&p.on){p.on=false;left(p)}}
 /* somebody's phone dropped off: don't leave everyone waiting for it */
 function left(p){if((phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
@@ -57,9 +62,9 @@ function hear(c,d){
 const stop=()=>{clearTimeout(T);due=0};
 function wait(ms,f,bar){clearTimeout(T);due=bar?Date.now()+ms:0;span=ms;T=setTimeout(()=>{due=0;f()},ms)}
 const chooser=()=>picker&&picker.on?picker:lead();
-function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});used={};const h=here();if(!h.length)return;picker=h[Math.floor(Math.random()*h.length)];phase='board';stop();voice('hello');draw()}
+function start(){P.slice().forEach(p=>{if(!p.on)P.splice(P.indexOf(p),1);else p.score=0});used={};const h=here();if(!h.length)return;if(!fresh)nextBoard();fresh=false;put('sp_next',(N+1)%BOARDS.length);picker=h[Math.floor(Math.random()*h.length)];phase='board';stop();voice('hello');draw()}
 function board(){stop();cur=null;who=null;if(Object.keys(used).length>=total)return betting();phase='board';voice('pick');draw()}
-function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';phase='ask';const ms=voice('q'+c+r,q.q);wait(ms,()=>{wait(14000,help,1);draw()});draw()}
+function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;used[c+'-'+r]=1;k++;cur={q:q,v:val(r),cat:BOARD[c].name};tried={};passed={};quiet={};said=[];who=null;note='';phase='ask';const ms=voice('b'+N+'q'+c+r,q.q);wait(ms,()=>{wait(14000,help,1);draw()});draw()}
 const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]);
 function dry(){if(phase==='ask'&&here().length&&!could().length)help()}
 /* back to an open question after a wrong answer, a dropped phone or a mumble */
@@ -79,7 +84,7 @@ function allow(p,s){if(!s||s.ok||(s.p===p&&here().length>1))return;const i=said.
 const most=p=>Math.max(200,p.score);
 function betting(){phase='bet';bets={};fans={};k++;note='';const ms=voice('bet');wait(ms+30000,finalQ,1);draw()}
 function allIn(){const h=here();if(!h.length)return;if(phase==='bet'&&h.every(p=>bets[p.id]!=null))wait(500,finalQ);if(phase==='final'&&h.every(p=>fans[p.id]))wait(500,mark)}
-function finalQ(){phase='final';const ms=voice('final',FINAL.q);wait(ms+40000,mark,1);draw()}
+function finalQ(){phase='final';const ms=voice('b'+N+'final',FINAL.q);wait(ms+40000,mark,1);draw()}
 function mark(){if(phase==='mark')return;stop();phase='mark';step=-1;const row=here().slice().sort((a,b)=>a.score-b.score);draw();
   Promise.all(row.map(p=>fans[p.id]&&fans[p.id]!=='Nothing'?ask({q:FINAL.q,a:FINAL.a,also:FINAL.also,text:fans[p.id]}).then(r=>({p:p,h:fans[p.id],ok:r.fail?fans[p.id].toLowerCase().indexOf(FINAL.a.toLowerCase())>=0:!!r.ok})):{p:p,h:'No answer',ok:false})).then(a=>{if(phase!=='mark')return;said=a;const one=()=>{if(++step>=said.length){return wait(3200,over)}const s=said[step],b=bets[s.p.id]||0;s.b=b;s.p.score+=s.ok?b:-b;(s.ok?sfx.yes:sfx.no)();draw();wait(2600,one)};wait(700,one)})}
 function over(){phase='over';sfx.win();voice('win');draw()}
@@ -125,5 +130,5 @@ let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.ge
 $('host').innerHTML=MOUTH;['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
 if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
 draw();room(0);frame();
-window.spit={get phase(){return phase},get P(){return P},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};
+window.spit={get phase(){return phase},get P(){return P},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get N(){return N},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};
 }

@@ -25,13 +25,13 @@ function pack(r){let n=0;r.forEach(a=>n+=a.length);const all=new Float32Array(n)
   if(len<16000*.3||peak<.012)return null;const g=Math.min(12,.85/peak);w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,o[i]*g))*32767,true);
   const u=new Uint8Array(v.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 /* ---------- The button ---------- */
-let holding=false,granted=false,letgo=false,shot=null,maxT=0,test='';
+let holding=false,granted=false,letgo=false,shot=null,maxT=0,downAt=0,test='';
 const talk=$('talk');
 function press(e){if(e){e.preventDefault();try{talk.setPointerCapture(e.pointerId)}catch(x){}}if(holding||talk.disabled)return;if(actx&&actx.state!=='running')actx.resume();
   if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can)return;
   if(st.t==='ask'){shot={k:st.k,q:st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
-  holding=true;granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,8000)}
-function letGo(){if(!holding)return;holding=false;letgo=true;clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
+  holding=true;downAt=Date.now();granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,8000)}
+function letGo(){if(!holding)return;holding=false;letgo=true;if(Date.now()-downAt<300)rec=null;/* a bump, not an answer */clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
 function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.className=''}
 /* let go, and the TV said it was my turn: send the recording to the AI, and its verdict to the TV */
 function finish(){const s=shot;send({t:'up'});letgo=granted=false;setTimeout(()=>{const a=rec&&pack(rec);rec=null;shot=null;if(!a)return send({t:'ans',k:s.k,quiet:1});ask({q:s.q,a:s.key[0],also:s.key[1],audio:a}).then(r=>send(Object.assign({t:'ans',k:s.k},r)))},220)}
