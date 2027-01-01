@@ -732,34 +732,59 @@ const HARD=[
  {q:"Vitamin C's chemical name.",a:"Ascorbic acid",also:"",x:["Citric acid", "Folic acid", "Lactic acid"]}]}]];
 /* Picture clues, drawn by pics.mjs. One of these takes the last column of round one, a new one each game, until they run out */
 const PICS=[
-{name:"Shape Up",qs:[
- {img:"italy.png",q:"A country that never takes its boots off.",a:"Italy",also:"",x:["Croatia", "Portugal", "Cuba"]},
- {img:"india.png",q:"Over a billion people fit in here.",a:"India",also:"",x:["Pakistan", "Saudi Arabia", "Brazil"]},
- {img:"chile.png",q:"A country that skipped width entirely.",a:"Chile",also:"",x:["Argentina", "Peru", "Panama"]},
- {img:"norway.png",q:"More fjords than straight lines.",a:"Norway",also:"",x:["Sweden", "Finland", "Scotland"]}]},
-{name:"Wave If You Know It",qs:[
- {img:"f_jm.jpg",q:"Fast sprinters, slow beaches.",a:"Jamaica",also:"",x:["Barbados", "Ghana", "Trinidad and Tobago"]},
- {img:"f_gr.jpg",q:"Home of feta, and arguments about feta.",a:"Greece",also:"",x:["Uruguay", "Cyprus", "Israel"]},
- {img:"f_kr.jpg",q:"K-pop waves this one.",a:"South Korea",also:"Korea",x:["Japan", "Taiwan", "North Korea"]},
- {img:"f_ke.jpg",q:"Marathon winners and safaris.",a:"Kenya",also:"",x:["Uganda", "Malawi", "Tanzania"]}]},
-{name:"State of Play",qs:[
- {img:"texas.png",q:"Everything is bigger in this US state.",a:"Texas",also:"",x:["Oklahoma", "Alaska", "Nevada"]},
- {img:"florida.png",q:"Alligators, retirees and Mickey Mouse.",a:"Florida",also:"",x:["Georgia", "Alabama", "Michigan"]},
- {img:"california.png",q:"Movie stars and earthquakes.",a:"California",also:"",x:["Nevada", "Oregon", "Arizona"]},
- {img:"louisiana.png",q:"Jazz, gumbo and Mardi Gras.",a:"Louisiana",also:"",x:["Mississippi", "Arkansas", "Missouri"]}]},
-{name:"Too Close to Call",qs:[
- {img:"z_ca.jpg",q:"We zoomed in on a flag. Sorry about that.",a:"Canada",also:"",x:["Denmark", "Peru", "Lebanon"]},
- {img:"z_mx.jpg",q:"Lunch time on this country's flag.",a:"Mexico",also:"",x:["Guatemala", "Egypt", "Ecuador"]},
- {img:"z_al.jpg",q:"Two heads are better than one in this country.",a:"Albania",also:"",x:["Serbia", "Montenegro", "Austria"]},
- {img:"z_bt.jpg",q:"The Land of the Thunder Dragon.",a:"Bhutan",also:"",x:["Nepal", "Wales", "Tibet"]}]},
+{name:"Wish You Were Here",qs:[
+ {img:"p_colosseum.jpg",q:"Home crowd, away lions.",a:"The Colosseum",also:"Colosseum, Coliseum, Colosseum in Rome",x:["The Pantheon", "The Acropolis", "Pompeii"]},
+ {img:"p_stonehenge.jpg",q:"Flat pack, and they lost the instructions.",a:"Stonehenge",also:"",x:["Avebury", "Hadrian's Wall", "The Giant's Causeway"]},
+ {img:"p_moai.jpg",q:"Small island, big heads.",a:"Easter Island",also:"Rapa Nui, the Moai, Easter Island heads",x:["Tahiti", "Fiji", "The Galapagos Islands"]},
+ {img:"p_machu.jpg",q:"The Incas paid extra for the view.",a:"Machu Picchu",also:"",x:["Chichen Itza", "Cusco", "Tikal"]}]},
+{name:"Zoo's Who",qs:[
+ {img:"p_puffin.jpg",q:"A seabird dressed as a clown.",a:"Puffin",also:"Atlantic puffin",x:["Toucan", "Penguin", "Razorbill"]},
+ {img:"p_redpanda.jpg",q:"Also called a firefox. It is not a fox.",a:"Red panda",also:"",x:["Raccoon", "Tanuki", "Red fox"]},
+ {img:"p_capybara.jpg",q:"The biggest rodent alive, and the calmest.",a:"Capybara",also:"",x:["Beaver", "Wombat", "Giant guinea pig"]},
+ {img:"p_axolotl.jpg",q:"Lose a leg? It just grows another.",a:"Axolotl",also:"Mexican walking fish",x:["Newt", "Mudskipper", "Gecko"]}]},
+{name:"Built to Show Off",qs:[
+ {img:"p_goldengate.jpg",q:"It is orange, whatever the name says.",a:"Golden Gate Bridge",also:"The Golden Gate",x:["Brooklyn Bridge", "Bay Bridge", "Forth Bridge"]},
+ {img:"p_taj.jpg",q:"The world's grandest love letter.",a:"Taj Mahal",also:"",x:["Blue Mosque", "Red Fort", "Golden Temple"]},
+ {img:"p_rushmore.jpg",q:"Four presidents with very stony faces.",a:"Mount Rushmore",also:"",x:["Stone Mountain", "Crazy Horse Memorial", "Half Dome"]},
+ {img:"p_neusch.jpg",q:"The German castle Disney borrowed from.",a:"Neuschwanstein Castle",also:"Neuschwanstein",x:["Heidelberg Castle", "Hohenzollern Castle", "Eltz Castle"]}]},
+{name:"Easel Does It",qs:[
+ {img:"p_scream.jpg",q:"Monday morning, as a painting.",a:"The Scream",also:"Munch, Edvard Munch",x:["The Shout", "Despair", "Nightmare"]},
+ {img:"p_starry.jpg",q:"The view from an asylum window.",a:"The Starry Night",also:"Starry Night, Van Gogh, Vincent van Gogh",x:["Cafe Terrace at Night", "Impression, Sunrise", "Wheatfield with Crows"]},
+ {img:"p_pearl.jpg",q:"Turn around, love. Nice jewellery.",a:"Girl with a Pearl Earring",also:"Vermeer, Johannes Vermeer, The Girl with the Pearl Earring",x:["Mona Lisa", "The Milkmaid", "Lady with an Ermine"]},
+ {img:"p_wave.jpg",q:"Surf's up in old Japan.",a:"The Great Wave",also:"The Great Wave off Kanagawa, Hokusai",x:["Red Fuji", "The Rising Tide", "Sea at Satta"]}]},
+{name:"Been There, Snapped That",qs:[
+ {img:"p_pisa.jpg",q:"Somebody rushed the foundations.",a:"Leaning Tower of Pisa",also:"Tower of Pisa, Pisa",x:["Big Ben", "Tower of Babel", "Giotto's Tower"]},
+ {img:"p_santorini.jpg",q:"Greek island, one tin of paint.",a:"Santorini",also:"Oia, Thira",x:["Mykonos", "Crete", "Corfu"]},
+ {img:"p_petra.jpg",q:"Indiana Jones found the Grail behind this door.",a:"Petra",also:"The Treasury, Al Khazneh, Petra in Jordan",x:["Luxor", "Palmyra", "Abu Simbel"]},
+ {img:"p_angkor.jpg",q:"The temple on Cambodia's flag.",a:"Angkor Wat",also:"Angkor",x:["Borobudur", "Bagan", "Wat Arun"]}]},
+{name:"Flag of Convenience",qs:[
+ {img:"f_br.jpg",q:"Five World Cups and one enormous party.",a:"Brazil",also:"",x:["Portugal", "Bolivia", "Colombia"]},
+ {img:"f_ar.jpg",q:"Messi wears these colours.",a:"Argentina",also:"",x:["Uruguay", "Honduras", "Nicaragua"]},
+ {img:"f_za.jpg",q:"Springboks live here. Some play rugby.",a:"South Africa",also:"",x:["Zimbabwe", "Mozambique", "Ghana"]},
+ {img:"f_lk.jpg",q:"A lion with a sword guards the tea.",a:"Sri Lanka",also:"",x:["Bhutan", "India", "Maldives"]}]},
 {name:"Shape Up Again",qs:[
  {img:"uk.png",q:"Put the kettle on.",a:"United Kingdom",also:"UK, Britain, Great Britain, England",x:["Ireland", "Japan", "New Zealand"]},
  {img:"greece.png",q:"It broke into six thousand islands.",a:"Greece",also:"",x:["Croatia", "Turkey", "Indonesia"]},
  {img:"madagascar.png",q:"Lemurs run the place.",a:"Madagascar",also:"",x:["Sri Lanka", "Cuba", "Taiwan"]},
  {img:"vietnam.png",q:"It is S-shaped, and the soup is excellent.",a:"Vietnam",also:"",x:["Thailand", "Laos", "Malaysia"]}]},
-{name:"Flag of Convenience",qs:[
- {img:"f_br.jpg",q:"Five World Cups and one enormous party.",a:"Brazil",also:"",x:["Portugal", "Bolivia", "Colombia"]},
- {img:"f_ar.jpg",q:"Messi wears these colours.",a:"Argentina",also:"",x:["Uruguay", "Honduras", "Nicaragua"]},
- {img:"f_za.jpg",q:"Springboks live here. Some play rugby.",a:"South Africa",also:"",x:["Zimbabwe", "Mozambique", "Ghana"]},
- {img:"f_lk.jpg",q:"A lion with a sword guards the tea.",a:"Sri Lanka",also:"",x:["Bhutan", "India", "Maldives"]}]}];
+{name:"Too Close to Call",qs:[
+ {img:"z_ca.jpg",q:"We zoomed in on a flag. Sorry about that.",a:"Canada",also:"",x:["Denmark", "Peru", "Lebanon"]},
+ {img:"z_mx.jpg",q:"Lunch time on this country's flag.",a:"Mexico",also:"",x:["Guatemala", "Egypt", "Ecuador"]},
+ {img:"z_al.jpg",q:"Two heads are better than one.",a:"Albania",also:"",x:["Serbia", "Montenegro", "Austria"]},
+ {img:"z_bt.jpg",q:"The Land of the Thunder Dragon.",a:"Bhutan",also:"",x:["Nepal", "Wales", "Tibet"]}]},
+{name:"State of Play",qs:[
+ {img:"texas.png",q:"Everything is bigger in this US state.",a:"Texas",also:"",x:["Oklahoma", "Alaska", "Nevada"]},
+ {img:"florida.png",q:"Alligators, retirees and Mickey Mouse.",a:"Florida",also:"",x:["Georgia", "Alabama", "Michigan"]},
+ {img:"california.png",q:"Movie stars and earthquakes.",a:"California",also:"",x:["Nevada", "Oregon", "Arizona"]},
+ {img:"louisiana.png",q:"Jazz, gumbo and Mardi Gras.",a:"Louisiana",also:"",x:["Mississippi", "Arkansas", "Missouri"]}]},
+{name:"Wave If You Know It",qs:[
+ {img:"f_jm.jpg",q:"Fast sprinters, slow beaches.",a:"Jamaica",also:"",x:["Barbados", "Ghana", "Trinidad and Tobago"]},
+ {img:"f_gr.jpg",q:"Home of feta, and arguments about feta.",a:"Greece",also:"",x:["Uruguay", "Cyprus", "Israel"]},
+ {img:"f_kr.jpg",q:"K-pop waves this one.",a:"South Korea",also:"Korea",x:["Japan", "Taiwan", "North Korea"]},
+ {img:"f_ke.jpg",q:"Marathon winners and safaris.",a:"Kenya",also:"",x:["Uganda", "Malawi", "Tanzania"]}]},
+{name:"Shape Up",qs:[
+ {img:"italy.png",q:"A country that never takes its boots off.",a:"Italy",also:"",x:["Croatia", "Portugal", "Cuba"]},
+ {img:"india.png",q:"Over a billion people fit in here.",a:"India",also:"",x:["Pakistan", "Saudi Arabia", "Brazil"]},
+ {img:"chile.png",q:"A country that skipped width entirely.",a:"Chile",also:"",x:["Argentina", "Peru", "Panama"]},
+ {img:"norway.png",q:"More fjords than straight lines.",a:"Norway",also:"",x:["Sweden", "Finland", "Scotland"]}]}];
 const LINES={contest:"Hold everything! We have a contest.",grant:"Contest granted!",deny:"Contest denied!",vote:"Single, or double? Vote now.",loud:"Loudmouth! Nobody can steal this one. So, how sure are you?",round:"Round two! Harder clues, and double the points.",hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',bet:'Final question. Place your bets.',win:"And that's the game!"};

@@ -6,9 +6,11 @@ let code='',peer=null,phase='lobby',sound=true,boss=null,picker=null,used={},cur
 const here=()=>P.filter(p=>p.on),lead=()=>{if(!boss||!boss.on||P.indexOf(boss)<0)boss=here()[0]||null;return boss},clean=n=>String(n||'').replace(/[<>&"\\]/g,'').trim().slice(0,10)||'Player';
 /* which board is next. Carries on from last time, so nobody gets the same questions twice until they have all been played */
 let her=false;/* which host is on. They swap over the board like a chessboard, so each clue needs only one recording */
-let N=+(get('sp_up')||5)%BOARDS.length,G=+(get('sp_g')||0),round=1,rounds=2,ballot={},log=[],logN=0,claim=null,back='',dd={},star=null,BOARD,FINAL,fresh=true;
+/* P0: the game count when this set of pictures arrived, so they start from the first one */
+let N=+(get('sp_up')||5)%BOARDS.length,G=+(get('sp_g')||0),P0=+(get('sp_p0')||G),round=1,rounds=2,ballot={},log=[],logN=0,claim=null,back='',dd={},star=null,BOARD,FINAL,fresh=true;
+put('sp_p0',P0);
 /* round one comes from BOARDS, with a picture category while they last. Round two comes from HARD. Loudmouths hide off the cheapest row: one in round one, two in round two, never in the same column */
-function setBoard(r){round=r;used={};dd={};BOARD=r===1?BOARDS[N].cats.slice():HARD[G%HARD.length];if(r===1&&G<PICS.length)BOARD[3]=PICS[G];FINAL=BOARDS[N].final;const c=[0,1,2,3].sort(()=>Math.random()-.5);for(let i=0;i<r;i++)dd[c[i]+'-'+(1+Math.floor(Math.random()*3))]=1}
+function setBoard(r){round=r;used={};dd={};BOARD=r===1?BOARDS[N].cats.slice():HARD[G%HARD.length];if(r===1&&PICS[G-P0])BOARD[3]=PICS[G-P0];FINAL=BOARDS[N].final;const c=[0,1,2,3].sort(()=>Math.random()-.5);for(let i=0;i<r;i++)dd[c[i]+'-'+(1+Math.floor(Math.random()*3))]=1}
 setBoard(1);
 const total=16,val=r=>(r+1)*100*round;
 /* ---------- Sound: the host's clips, and a few beeps ---------- */
@@ -157,7 +159,7 @@ function draw(){
   if(phase==='judge')h=big(tag,cur.q.q,'<p class="sub">Hmm...</p>');
   if(phase==='heard'||phase==='no'||phase==='ref')h=big(tag,cur.q.q,(bubble?'<div class="bub" style="border-color:'+who.c+'"><small>'+esc(who.name)+'</small>'+esc(bubble)+'</div>':'')+(phase==='no'?'<p class="stamp">'+(late?'Too slow':'Nope')+' −'+cur.v+'</p>':phase==='ref'?'<p class="sub">'+esc(note)+' '+(ref()?esc(ref().name)+' decides.':'')+'</p>':''));
   if(phase==='choice')h=big(esc(cur.cat)+' for '+cur.v/2,cur.q.q,'<div class="opts">'+opts.map(o=>'<div>'+esc(o)+'</div>').join('')+'</div>');
-  if(phase==='show')h=pic+'<p class="cat">'+esc(cur.q.q)+'</p><h2 class="ans">'+esc(cur.q.a)+'</h2><p class="sub">'+esc(note)+'</p><div class="robs">'+said.filter(s=>!s.ok).map(s=>'<div class="bub sm" style="border-color:'+s.p.c+'"><small>'+esc(s.p.name)+' said</small>'+esc(s.h)+'</div>').join('')+'</div>'+'';
+  if(phase==='show')h=(said.length>1?pic.replace('"pic"','"pic sm"'):pic)+'<p class="cat">'+esc(cur.q.q)+'</p><h2 class="ans">'+esc(cur.q.a)+'</h2><p class="sub">'+esc(note)+'</p><div class="robs">'+said.filter(s=>!s.ok).map(s=>'<div class="bub sm" style="border-color:'+s.p.c+'"><small>'+esc(s.p.name)+' said</small>'+esc(s.h)+'</div>').join('')+'</div>'+'';
   if(phase==='bet')h=big('Final question',FINAL.name,'<p class="sub">Bet on your phone. Keep it secret.</p>');
   if(phase==='final')h=big('Final question: '+FINAL.name,FINAL.q,'<p class="sub">Type your answer on your phone.</p>');
   if(phase==='mark')h='<p class="cat">The answer is</p><h2 class="ans">'+(step<0?'...':esc(FINAL.a))+'</h2>'+(step<0?'':said.slice(0,step+1).map(s=>'<div class="fin" style="border-color:'+s.p.c+'"><b>'+esc(s.p.name)+'</b><span>'+esc(s.h)+'</span><em>'+(s.ok?'+':'−')+s.b+'</em></div>').join(''));
