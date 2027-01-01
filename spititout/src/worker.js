@@ -1,5 +1,7 @@
+import { DurableObject } from 'cloudflare:workers';
 // Spit It Out: the ears and the judge behind mistadean.github.io/couch-clash/spititout
-// A phone sends a short recording (or typed words). Whisper turns it into text, then an AI decides if it means the right answer. Nothing is kept.
+// Also keeps each player's used pile (see the bottom), so nobody gets the same question twice.
+// A phone sends a short recording (or typed words). Whisper turns it into text, then an AI decides if it means the right answer. Recordings and answers are not kept.
 const EARS = '@cf/openai/whisper-large-v3-turbo';
 const JUDGES = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/qwen/qwen3.8-27b']; // the second only steps in if the first is down
 const SITE = 'https://mistadean.github.io';
@@ -38,6 +40,14 @@ export default {
     if (!success) return say({ why: 'busy' }, 429);
     let b;
     try { const t = await req.text(); if (t.length > 500000) return say({ why: 'long' }, 413); b = JSON.parse(t); } catch (e) { return say({ why: 'bad' }, 400); }
+    if (b.pile || b.who) try {
+      const at = n => env.PILES.get(env.PILES.idFromName(n)), name = String(b.name || b.who || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 10), day = Math.floor((Date.now() - 1767225600000) / 864e5);
+      if (b.who) return say({ past: await at('name:' + name).who() });
+      const id = String(b.pile); if (!/^[a-z0-9]{8,40}$/.test(id)) return say({ why: 'bad' }, 400);
+      const pile = await at('pile:' + id).add(String(b.add || ''));
+      if (b.add && name) await at('name:' + name).met(id, day);
+      return say(b.add ? { kept: pile.length / 8 } : { pile });
+    } catch (e) { return say({ why: 'down' }, 503); }
     const cut = (s, n) => String(s || '').replace(/[\r\n"]+/g, ' ').trim().slice(0, n);
     try {
       let heard = cut(b.text, 120);
@@ -60,3 +70,15 @@ export default {
     }
   }
 };
+// One small store per player: a list of 8 letter entries, 5 for the clue and 3 for the day it was last seen. And one per first name, listing who has used it, so a phone that forgot can find its pile again.
+export class Pile extends DurableObject {
+  async add(s) {
+    const old = (await this.ctx.storage.get('p')) || '', m = new Map();
+    for (const t of [old, s.slice(0, 80000)]) for (let i = 0; i + 8 <= t.length; i += 8) { const k = t.slice(i, i + 5), d = t.slice(i + 5, i + 8); if (/^[a-z0-9]{8}$/.test(k + d) && !(m.get(k) >= d)) m.set(k, d); }
+    const now = [...m].slice(-20000).map(e => e[0] + e[1]).join('');
+    if (now !== old) await this.ctx.storage.put('p', now);
+    return now;
+  }
+  async who() { return (await this.ctx.storage.get('w')) || []; }
+  async met(id, day) { const l = (await this.who()).filter(x => x.id !== id); l.unshift({ id, day }); await this.ctx.storage.put('w', l.slice(0, 5)); }
+}

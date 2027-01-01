@@ -1,19 +1,24 @@
 /* ---------- A phone: one big button ---------- */
 function startPhone(pre){
 document.body.className='phone';
-let id=get('sp_id');if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);put('sp_id',id)}
+let id=get('sp_id');const was=!!id&&get('sp_seen')==null;let seen=pile(was);if(!id){id=Math.random().toString(36).slice(2)+Date.now().toString(36);put('sp_id',id)}
+let newbie=get('sp_seen')==null&&!was;
 fresher(()=>!joined);let asked=false,peer=null,conn=null,code='',want=false,joined=false,tries=0,heard=0,tm=0,st={t:''};
 $('nm').value=get('sp_name')||get('xf_name')||'';$('cd').value=pre||'';const err=t=>$('err').textContent=t,send=m=>tell(conn,m);
 /* ---------- Connection (same as Crossfire) ---------- */
 function net(){try{if(peer)peer.destroy()}catch(e){}if(!window.Peer){stop('The page didn\'t load fully. Refresh and try again.');return}const q=peer=new Peer(peerOpts());q.on('open',()=>{if(q===peer)dial()});q.on('error',e=>{if(q!==peer)return;if(e.type==='peer-unavailable'&&!joined&&tries>1){stop('No game with code '+code+'. Check the numbers on the TV.')}else again()})}
-function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',ver:VER,id:id,name:$('nm').value})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
+function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',ver:VER,id:id,name:$('nm').value});tell(c,{t:'seen',s:pack8(seen)})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
 function stop(t){want=false;clearTimeout(tm);$('go').disabled=false;err(t)}
 function again(){clearTimeout(tm);if(joined)$('lost').hidden=false;else err('Still trying to reach the TV...');if(++tries>4&&!joined)return stop('Couldn\'t reach the TV. Check the code, and that this phone is online.');tm=setTimeout(()=>{if(!want)return;if(!peer||peer.destroyed||peer.disconnected||tries%3===0)net();else dial()},1200)}
 setInterval(()=>{if(want&&joined){send({t:'p'});if(Date.now()-heard>9000){heard=Date.now();again()}}},3000);
 const lockScreen=()=>{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(holding)letGo();return}if(!want)return;lockScreen();if(micOn&&(!stream||stream.getAudioTracks()[0].readyState==='ended'))openMic();else if(actx&&actx.state!=='running')actx.resume();if(!conn||!conn.open)again();else send({t:'p'})});
 /* joining is a tap, which is when iPhones are happy to ask for the microphone */
-$('join').onsubmit=e=>{e.preventDefault();code=$('cd').value.trim();if(!$('nm').value.trim()){err('Pop your name in first.');$('nm').focus();return}if(!/^\d{4}$/.test(code)){err('Type the 4 numbers from the TV.');return}put('sp_name',$('nm').value.trim());err('Joining...');$('go').disabled=true;want=true;tries=0;openMic();net();lockScreen()};
+$('join').onsubmit=e=>{e.preventDefault();code=$('cd').value.trim();if(!$('nm').value.trim()){err('Pop your name in first.');$('nm').focus();return}if(!/^\d{4}$/.test(code)){err('Type the 4 numbers from the TV.');return}put('sp_name',$('nm').value.trim());err('Joining...');$('go').disabled=true;want=true;tries=0;openMic();lockScreen();if(!newbie)return net();
+  /* nothing remembered on this phone. Either they are new, or the browser forgot them: ask the worker if it knows the name */
+  cloud({who:$('nm').value.trim()}).then(r=>{const l=(r&&r.past||[]).slice(0,3);if(!l.length){newbie=false;return net()}err('');$('back').innerHTML='<p><b>Have you played before?</b> Then we can skip the questions you have seen.</p>'+l.map(x=>'<button type="button" data-id="'+esc(x.id)+'">Yes, '+esc($('nm').value.trim())+', last played '+when(x.day)+'</button>').join('')+'<button type="button" data-id="">No, I\'m new</button>';$('back').hidden=false;$('go').hidden=true})};
+const when=d=>new Date(1767225600000+d*864e5).toLocaleDateString('en-AU',{day:'numeric',month:'long'});
+$('back').onclick=e=>{const b=e.target.closest('button');if(!b)return;newbie=false;$('back').hidden=true;$('go').hidden=false;err('Joining...');if(!b.dataset.id)return net();id=b.dataset.id;put('sp_id',id);cloud({pile:id,name:$('nm').value.trim()}).then(r=>{if(r&&r.pile){open8(r.pile,seen);put('sp_seen',pack8(seen))}net()})};
 /* ---------- Microphone: it only records while the button is held ---------- */
 let stream=null,actx=null,node=null,micOn=false,micNo=false,rec=null,level=0;
 function openMic(){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micNo=true;return Promise.resolve()}
@@ -44,8 +49,13 @@ function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people
   const was=st.t,wk=st.k;st=m;document.documentElement.style.setProperty('--me',m.c);
   if(m.t==='hold'&&m.mine){granted=true;if(letgo)finish()}else if((holding||letgo)&&shot&&!(m.t==='ask'&&m.k===shot.k))drop();
   if(was!==m.t||wk!==m.k){bet=null;}
+  if((m.t==='ask'||m.t==='final')&&m.q)spot(m.q);if(m.t==='over'||m.t==='round'||m.t==='lobby')save();
   if(m.t==='ask'&&m.open&&m.can&&!wasOpen&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}wasOpen=m.t==='ask'&&m.open;
   render()}
+/* the used pile: every clue that comes up goes in, and a copy goes to the worker now and then */
+let owed='',sent=false;function spot(q){const i=cid(q),d=today();if(seen[i]===d)return;seen[i]=d;put('sp_seen',pack8(seen));owed+=i+('00'+d.toString(36)).slice(-3);if(owed.length>=64)save()}
+function save(){const all=!sent,s=all?pack8(seen):owed;if(!s||sent&&!owed)return;const o=owed;owed='';sent=true;cloud({pile:id,name:($('nm').value||'').trim(),add:s}).then(r=>{if(!r){owed=o+owed;if(all)sent=false}})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&joined)save()});
 /* the contest sheet: which ruling, then why. It sits over the game, so nothing underneath is lost */
 let sheet=false,pickd=null;const closeSheet=()=>{sheet=false;pickd=null;$('sheet').hidden=true};
 function openSheet(){const L=(st.log||[]);if(!L.length)return closeSheet();sheet=true;if(L.length===1)pickd=L[0];const e=pickd;$('sheet').innerHTML='<div><h2>Contest</h2>'+(e?'<p>'+esc(e.n)+' said “'+esc(e.h||'nothing')+'”. Marked '+(e.ok?'right':'wrong')+'.</p><p><b>Why are you contesting?</b></p>'+WHY[e.ok?1:0].map((w,i)=>'<button data-w="'+i+'">'+w+'</button>').join(''):'<p><b>Which answer?</b></p>'+L.map(x=>'<button data-e="'+x.id+'">'+esc(x.n)+': “'+esc(x.h||'nothing')+'” ('+(x.ok?'right':'wrong')+')</button>').join(''))+'<button data-x="1" class="go">Never mind</button></div>';$('sheet').hidden=false}
