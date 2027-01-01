@@ -25,39 +25,40 @@ function pack(r){let n=0;r.forEach(a=>n+=a.length);const all=new Float32Array(n)
   if(len<16000*.3||peak<.012)return null;const g=Math.min(12,.85/peak);w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);for(let i=0;i<len;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,o[i]*g))*32767,true);
   const u=new Uint8Array(v.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
 /* ---------- The button ---------- */
-let holding=false,granted=false,letgo=false,shot=null,maxT=0,downAt=0,test='';
+let holding=false,granted=false,letgo=false,shot=null,maxT=0,downAt=0,heldFor=0,test='';
 const talk=$('talk');
 function press(e){if(e){e.preventDefault();try{talk.setPointerCapture(e.pointerId)}catch(x){}}if(holding||talk.disabled)return;if(actx&&actx.state!=='running')actx.resume();
-  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can)return;
+  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can||!st.open)return;
   if(st.t==='ask'){shot={k:st.k,q:st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
-  holding=true;downAt=Date.now();granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,8000)}
-function letGo(){if(!holding)return;holding=false;letgo=true;if(Date.now()-downAt<300)rec=null;/* a bump, not an answer */clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
+  holding=true;downAt=Date.now();granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,HOLD)}
+function letGo(){if(!holding)return;holding=false;letgo=true;heldFor=Date.now()-downAt;if(heldFor<300)rec=null;/* a bump, not an answer */clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
 function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.className=''}
 /* let go, and the TV said it was my turn: send the recording to the AI, and its verdict to the TV */
-function finish(){const s=shot;send({t:'up'});letgo=granted=false;setTimeout(()=>{const a=rec&&pack(rec);rec=null;shot=null;if(!a)return send({t:'ans',k:s.k,quiet:1});ask({q:s.q,a:s.key[0],also:s.key[1],audio:a}).then(r=>send(Object.assign({t:'ans',k:s.k},r)))},220)}
+function finish(){const s=shot;send({t:'up'});letgo=granted=false;setTimeout(()=>{const a=rec&&pack(rec);rec=null;shot=null;if(!a)return send({t:'ans',k:s.k,quiet:1,slow:heldFor>1500?1:0});ask({q:s.q,a:s.key[0],also:s.key[1],audio:a}).then(r=>send(Object.assign({t:'ans',k:s.k},r)))},220)}
 function check(){const a=rec&&pack(rec);rec=null;letgo=false;if(!a){test='Couldn\'t hear you. Hold it the whole time you talk.';return render()}test='Listening...';render();ask({audio:a}).then(r=>{test=r.fail?(r.fail==='day'?'The AI has used up today\'s free allowance. You can still play, someone will judge.':'Couldn\'t reach the AI. Check your internet and try again.'):r.heard?'I heard: “'+r.heard+'”':'Couldn\'t make that out. Try again, a bit closer.';render()})}
 talk.addEventListener('pointerdown',press);['pointerup','pointercancel'].forEach(e=>talk.addEventListener(e,letGo));talk.oncontextmenu=e=>e.preventDefault();talk.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 talk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});talk.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')letGo()});
-$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(Math.abs(lo-frame.o)>.008||frame.o==null){frame.o=lo;gape($('lips'),lo)}})();
+$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);if(holding){const n='Say it: '+Math.max(1,Math.ceil((HOLD-Date.now()+downAt)/1000));if($('tl').textContent!==n)$('tl').textContent=n}const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(Math.abs(lo-frame.o)>.008||frame.o==null){frame.o=lo;gape($('lips'),lo)}})();
 /* ---------- What the TV says ---------- */
 function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people are already playing.');return}joined=true;$('join').hidden=true;$('play').hidden=false;
   const was=st.t,wk=st.k;st=m;document.documentElement.style.setProperty('--me',m.c);
   if(m.t==='hold'&&m.mine){granted=true;if(letgo)finish()}else if((holding||letgo)&&shot&&!(m.t==='ask'&&m.k===shot.k))drop();
-  if(was!==m.t||wk!==m.k){bet=null;if(m.t==='ask'&&wk!==m.k&&navigator.vibrate)try{navigator.vibrate(30)}catch(e){}}
+  if(was!==m.t||wk!==m.k){bet=null;}
+  if(m.t==='ask'&&m.open&&m.can&&!wasOpen&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}wasOpen=m.t==='ask'&&m.open;
   render()}
-let bet=null,nT=0,nAt=0,sure=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;send({t:'crown'})}};
+let wasOpen=false,bet=null,nT=0,nAt=0,sure=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;send({t:'crown'})}};
 $('who').addEventListener('pointerdown',name5);
 let shown='';
 function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
   $('who').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
   if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
     f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+btn(m.snd?'TV sound on':'TV sound off','snd'):'<p>'+esc(m.boss)+' starts the game.</p>')}
-  if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){h+=m.pick?'':'<p class="tip">You\'re the leader, so you can pick for them.</p>';f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100)+'</button>').join('')).join('')+'</div>'}}
-  if(m.t==='ask'){big=true;can=m.can;label=m.can?(micOn?'Hold to answer':'Tap to answer'):'You\'ve had a go';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
+  if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100)+'</button>').join('')).join('')+'</div>'}}
+  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?'You\'ve had a go':!m.open?'Listen first':micOn?'Hold to answer':'Tap to answer';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
   if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}
   if(m.t==='hold'&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
   if(m.t==='judge'||m.t==='heard')h=msg(m.mine?'Hmm...':esc(m.who)+' has answered','Look at the TV.');
-  if(m.t==='no')h=msg(m.mine?'Not that one':esc(m.who)+' got it wrong',m.mine?'':'Get ready to steal it.');
+  if(m.t==='no')h=msg(m.mine?(m.late?'Too slow':'Not that one'):esc(m.who)+(m.late?' was too slow':' got it wrong'),m.mine?'You lose '+m.v+'.':'Get ready to steal it.');
   if(m.t==='ref')h=m.ref?msg('Was '+esc(m.who)+' right?','The AI is out, so you decide. The answer is <b>'+esc(m.a)+'</b>.'+(m.h?' They said “'+esc(m.h)+'”.':''))+'<div class="two">'+btn('Right','ref1','go')+btn('Wrong','ref0')+'</div>':msg(esc(m.by)+' is deciding');
   if(m.t==='choice')h=msg(m.got!=null?'Locked in':'Take a pick','Right gets you '+m.v+'.')+'<div class="col">'+m.opts.map((o,i)=>'<button data-a="opt" data-v="'+i+'"'+(m.got!=null?' disabled':'')+(m.got===i?' class="me"':'')+'>'+esc(o)+'</button>').join('')+'</div>';
   if(m.t==='show'){h=msg(esc(m.a),esc(m.note))+m.said.map((s,i)=>s.ok?'':'<div class="rob"><p>'+(s.mine?'You':esc(s.n))+' said “'+esc(s.h)+'”</p>'+(s.mine?'':btn(s.v?'Voted':'Count it','allow',s.v?'me':'').replace('data-a','data-v="'+i+'" data-a'))+'</div>').join('');if(m.lead)f=btn('Next','next','go')}

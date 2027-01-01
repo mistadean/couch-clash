@@ -5,7 +5,7 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.get('ai')||'https://spit-it-out.dean-kozanitis.workers.dev';
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
-const PRE='ccspit-v1-';
+const PRE='ccspit-v1-',HOLD=5000;/* how long you get to say it */
 function peerOpts(){const o={debug:0};if(LOCAL&&QS.get('peerport')){o.host=location.hostname;o.port=+QS.get('peerport');o.path='/';o.secure=false}return o}
 const tell=(c,m)=>{if(c&&c.open)try{c.send(m)}catch(e){}};
 /* asks the AI. Gives back {heard, ok} or {fail} */
