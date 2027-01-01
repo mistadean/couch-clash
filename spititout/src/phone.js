@@ -7,7 +7,7 @@ fresher(()=>!joined);let asked=false,peer=null,conn=null,code='',want=false,join
 $('nm').value=get('sp_name')||get('xf_name')||'';$('cd').value=pre||'';const err=t=>$('err').textContent=t,send=m=>tell(conn,m);
 /* ---------- Connection (same as Crossfire) ---------- */
 function net(){try{if(peer)peer.destroy()}catch(e){}if(!window.Peer){stop('The page didn\'t load fully. Refresh and try again.');return}const q=peer=new Peer(peerOpts());q.on('open',()=>{if(q===peer)dial()});q.on('error',e=>{if(q!==peer)return;if(e.type==='peer-unavailable'&&!joined&&tries>1){stop('No game with code '+code+'. Check the numbers on the TV.')}else again()})}
-function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',ver:VER,id:id,name:$('nm').value});tell(c,{t:'seen',s:pack8(seen)})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
+function dial(){if(!want)return;const c=conn=peer.connect(PRE+code,{serialization:'json',reliable:true});if(!c)return again();c.on('open',()=>{tries=0;heard=Date.now();tell(c,{t:'hi',ver:VER,id:id,name:$('nm').value});tell(c,{t:'seen',s:pack8(seen)});tell(c,{t:'look',l:look})});c.on('data',m=>{if(c!==conn)return;heard=Date.now();$('lost').hidden=true;on(m)});const lost=()=>{if(conn===c&&want)again()};c.on('close',lost);c.on('error',lost);setTimeout(()=>{if(conn===c&&!c.open)lost()},7000)}
 function stop(t){want=false;clearTimeout(tm);$('go').disabled=false;err(t)}
 function again(){clearTimeout(tm);if(joined)$('lost').hidden=false;else err('Still trying to reach the TV...');if(++tries>4&&!joined)return stop('Couldn\'t reach the TV. Check the code, and that this phone is online.');tm=setTimeout(()=>{if(!want)return;if(!peer||peer.destroyed||peer.disconnected||tries%3===0)net();else dial()},1200)}
 setInterval(()=>{if(want&&joined){send({t:'p'});if(Date.now()-heard>9000){heard=Date.now();again()}}},3000);
@@ -62,12 +62,46 @@ function openSheet(){const L=(st.log||[]);if(!L.length)return closeSheet();sheet
 $('cont').onclick=()=>{pickd=null;openSheet()};
 $('sheet').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x)return closeSheet();if(b.dataset.e){pickd=(st.log||[]).filter(x=>x.id===+b.dataset.e)[0];return openSheet()}send({t:'contest',id:pickd.id,v:+b.dataset.w});closeSheet()};
 let wasOpen=false,bet=null,nT=0,nAt=0,sure=0;const name5=()=>{const t=Date.now();if(t-nAt>2500){nT=0;nAt=t}if(++nT>=5){nT=0;send({t:'crown'})}};
-$('who').addEventListener('pointerdown',name5);
+$('pts').addEventListener('pointerdown',name5);
+/* ---------- Swipe through the narrators (the leader, in the lobby). They talk on the TV ---------- */
+const narOf=id=>CAST.filter(c=>c.id===id)[0]||CAST[0],narName=m=>(m.bad?'Bad ':'')+narOf(m.nar).name;
+let ci=0,cb=false,cOpen=false,cAt=0;
+function openCast(){ci=CAST.indexOf(narOf(st.nar));cb=!!st.bad;cOpen=true;$('cast').hidden=false;drawCast(0);hearCast()}
+function drawCast(d){const c=CAST[ci],v=$('cc');$('cn').textContent=(cb?'Bad ':'')+c.name;$('ch').textContent=c.hi;$('cast').style.background=cb?'#4a0a12':c.bg;$('cb').textContent='Bad version (18+): '+(cb?'on':'off');$('cb').className=cb?'on':'';$('cd2').innerHTML=CAST.map((x,i)=>'<i'+(i===ci?' class="on"':'')+'></i>').join('');if(d){v.className='';void v.offsetWidth;v.className=d>0?'r':'l'}cAt=Date.now()}
+const hearCast=()=>{cAt=Date.now();send({t:'nar',id:CAST[ci].id,bad:cb?1:0})},castGo=d=>{ci=(ci+d+CAST.length)%CAST.length;drawCast(d);hearCast()};
+$('cp').onclick=()=>castGo(-1);$('cx').onclick=()=>castGo(1);$('cb').onclick=()=>{cb=!cb;drawCast(0);hearCast()};$('cok').onclick=()=>{cOpen=false;$('cast').hidden=true};
+let sx=null;$('cc').addEventListener('pointerdown',e=>{sx=e.clientX});addEventListener('pointerup',e=>{if(sx===null)return;const d=e.clientX-sx;sx=null;if(Math.abs(d)>40)castGo(d<0?1:-1);else hearCast()});
+/* ---------- Your character. Open it any time by tapping your name ---------- */
+let look=(()=>{try{const l=JSON.parse(get('sp_look'));if(l&&l.v)return tidy(l)}catch(e){}return{v:roll(),p:''}})(),face=null,lOpen=false,tab=0;
+const chip=()=>bust($('wc'),look,face,.1,'',1500,-20);
+faceOf(look.p,i=>{face=i;chip()});
+function keep(){put('sp_look',JSON.stringify(look));send({t:'look',l:look});chip()}
+function openLook(){if(!joined)return;lOpen=true;$('look').hidden=false;tabs()}
+$('who').onclick=openLook;$('lok').onclick=()=>{lOpen=false;$('look').hidden=true};
+$('lr').onclick=()=>{look={v:roll(),p:look.p};keep();if(tab!==1)opts()};
+const TABS=['Ready-made','Photo'].concat(PARTS.map(p=>p[0]));
+function tabs(){$('lt').innerHTML=TABS.map((t,i)=>'<button data-i="'+i+'"'+(i===tab?' class="on"':'')+'>'+t+'</button>').join('');opts()}
+$('lt').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.dataset.i;[].forEach.call($('lt').children,(x,i)=>{x.className=i===tab?'on':''});b.scrollIntoView({inline:'center',block:'nearest'});opts()};
+function opts(){const o=$('lo');
+  if(tab===1){o.className='';o.innerHTML='<p>Put your own face on your character. It goes to your TV and nowhere else.</p><label class="pick">'+(look.p?'Choose another photo':'Take or choose a photo')+'<input id="pf" type="file" accept="image/*"></label><div id="crop" hidden><canvas id="pc" width="292" height="352"></canvas><p>Drag to move. Slide to zoom.</p><input id="pz" type="range" min="100" max="400" value="100" aria-label="Zoom"><button id="pu" class="go">Use this photo</button></div>'+(look.p?'<button id="px">Remove the photo</button>':'');$('pf').onchange=e=>{if(e.target.files[0])crop(e.target.files[0])};if($('px'))$('px').onclick=()=>{look.p='';face=null;keep();opts()};return}
+  o.className='g';const list=tab===0?READY:PARTS[tab-2][1];o.innerHTML=list.map((x,i)=>'<button data-i="'+i+'" aria-label="'+(tab&&typeof x[1]==='string'&&x[1][0]!=='#'?x[1]:TABS[tab]+' '+(i+1))+'"><canvas width="120" height="140"></canvas>'+(tab&&x.length===2?'<small>'+x[1]+'</small>':'')+'</button>').join('');mark();
+  [].forEach.call(o.children,(b,i)=>{const v=tab===0?list[i]:look.v.map((n,j)=>j===tab-2?i:n);bust(b.firstChild,{v:v},null,.1,'',1500,-10)})}
+const mark=()=>{[].forEach.call($('lo').children,(b,i)=>{b.className=(tab===0?READY[i].join()===look.v.join():look.v[tab-2]===i)?'on':''})};
+$('lo').onclick=e=>{if(tab===1)return;const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(tab===0)look.v=READY[i].slice();else{look.v=look.v.slice();look.v[tab-2]=i}keep();mark()};
+/* crops on the phone to a small picture, then shrinks it until it is small enough to send */
+function crop(f){const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{$('crop').hidden=true;$('lo').firstChild.textContent='That photo would not open. Try another one.'};
+  im.onload=()=>{const c=$('pc'),g=c.getContext('2d'),W=292,H=352,base=Math.max(W/im.width,H/im.height);let z=1,x=0,y=0,d=null;$('crop').hidden=false;$('pz').value=100;
+    const go=()=>{const s=base*z,w=im.width*s,h=im.height*s;x=Math.max(-(w-W)/2,Math.min((w-W)/2,x));y=Math.max(-(h-H)/2,Math.min((h-H)/2,y));g.fillStyle='#000';g.fillRect(0,0,W,H);g.drawImage(im,(W-w)/2+x,(H-h)/2+y,w,h)},ring=()=>{go();g.strokeStyle='#ffc53a';g.lineWidth=4;g.beginPath();g.ellipse(W/2,H/2,W/2-3,H/2-3,0,0,7);g.stroke()};
+    $('pz').oninput=e=>{z=e.target.value/100;ring()};c.onpointerdown=e=>{d=[e.clientX-x,e.clientY-y];try{c.setPointerCapture(e.pointerId)}catch(q){}};c.onpointermove=e=>{if(d){x=e.clientX-d[0];y=e.clientY-d[1];ring()}};c.onpointerup=c.onpointercancel=()=>{d=null};
+    $('pu').onclick=()=>{go();let q=.82,s=c.toDataURL('image/jpeg',q);while(s.length>58000&&q>.3){q-=.12;s=c.toDataURL('image/jpeg',q)}URL.revokeObjectURL(u);if(!PHOTO.test(s))return;look={v:look.v,p:s};faceOf(s,i=>{face=i;keep();opts()})};ring();$('pu').scrollIntoView({block:'nearest'})};im.src=u}
+/* if the game needs you while a screen is open over it, say so */
+function newsFlash(m){const n=m.t==='ask'&&m.can||m.t==='board'&&m.pick||m.t==='ref'&&m.ref||['choice','bet','final','vote'].indexOf(m.t)>=0||m.t==='contest'&&m.can||m.t==='dare'&&m.mine;$('lok').textContent=n?(m.t==='board'?'Your pick! Go back':'You\'re needed! Go back'):'Done';$('lok').className=n?'go hot':'go';if(cOpen&&(!m.lead||m.t!=='lobby'&&m.t!=='over')){cOpen=false;$('cast').hidden=true}}
+(function paint(t){requestAnimationFrame(paint);if(lOpen)bust($('lc'),look,face,.12+.08*Math.sin(Date.now()/600),'',Date.now());if(cOpen){const a=Date.now()-cAt;person($('cc'),Object.assign({bad:cb},CAST[ci]),a>250&&a<2300?.15+.45*Math.abs(Math.sin(a/95)*Math.sin(a/210)):0,'',Date.now())}})();
 let shown='';
 function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
-  $('who').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
+  if($('wn').textContent!==m.me)$('wn').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
   if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
-    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+'<div>'+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game.</p>')}
+    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+'<div class="two">'+btn('Narrator: '+esc(narName(m)),'cast')+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is '+esc(narName(m))+'.</p>')+btn('Change your character','look')}
   if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100*(m.mul||1))+'</button>').join('')).join('')+'</div>'}}
   if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?'Listen first':micOn?'Hold to answer':'Tap to answer';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
   if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}
@@ -87,11 +121,13 @@ function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<
   if(m.t==='final')h=m.got?msg('Locked in','You bet '+m.b+'. Look at the TV.'):'<p class="cat">Your bet: '+m.b+'</p><h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Lock it in</button></form>';
   if(m.t==='mark')h=msg('Look at the TV');
   if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn('Back to the lobby','lobby')}
+  newsFlash(m);
   const L=m.log||[];$('cont').hidden=!L.length&&!m.wait;$('cont').disabled=!!m.wait;$('cont').textContent=m.wait?'Contest next':'Contest';if(sheet&&(!L.length||m.wait))closeSheet();
   $('end').hidden=!m.lead||m.t==='lobby'||m.t==='over';
   $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;if(!holding&&!letgo)$('tl').textContent=label;
   const s=h+'|'+f;if(s!==shown){shown=s;$('say').innerHTML=h;$('foot').innerHTML=f;const r=$('br');if(r)r.oninput=()=>{bet=+r.value;$('bv').textContent=bet};const t=$('ty');if(t){t.onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;if(st.t==='final')return send({t:'fin',v:v});const q=shot;if(!q)return;t.hidden=true;send({t:'up'});ask({q:q.q,a:q.key[0],also:q.key[1],text:v}).then(r=>send(Object.assign({t:'ans',k:q.k,heard:v},r)))};$('tx').focus()}}}
 $('play').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset;
+  if(a==='look')return openLook();if(a==='cast')return openCast();
   if(a==='crown'){if(+d.v===st.i)name5();else if(st.lead)send({t:'crown',v:+d.v})}
   else if(a==='pick')send({t:'pick',c:+d.c,r:+d.r});else if(a==='opt'||a==='vote')send({t:a,k:st.k,v:+d.v});else if(a==='deny'||a==='grant')send({t:'ruling',v:a==='grant'?1:0});else if(a==='pass')send({t:'pass',k:st.k});
   else if(a==='ref1'||a==='ref0')send({t:'ref',v:a==='ref1'});else if(a==='allin'){bet=st.max;$('br').value=bet;$('bv').textContent=bet}else if(a==='bet')send({t:'bet',v:bet});else if(a==='dare')send({t:'dare',k:st.k,v:bet});else send({t:a})});

@@ -1,16 +1,13 @@
-# Makes the host's voice clips in ../voice from bank.js. Free and offline. Needs: pip install kokoro-onnx soundfile, ffmpeg,
-# and kokoro-v1.0.onnx + voices-v1.0.bin from github.com/thewh1teagle/kokoro-onnx (folder given as the first argument).
-import json,os,subprocess,sys,soundfile as sf
-from kokoro_onnx import Kokoro
+# Records every narrator's clips into ../voice/<narrator>/ from bank.js and narrators.js. Free and offline. Only records what is missing, and deletes what is no longer used.
+# python voice.py <folder with the models>            records, newest questions first
+# python voice.py <folder> list                       only writes missing.js, so the game never deals a question its narrator has not recorded
+# Needs: pip install kokoro-onnx soundfile sherpa-onnx, ffmpeg, kokoro-v1.0.onnx + voices-v1.0.bin (github.com/thewh1teagle/kokoro-onnx)
+# and sherpa-onnx-supertonic-3-tts-int8-2026-05-11 (github.com/k2-fsa/sherpa-onnx, tts-models release), unpacked, all in that folder
+import json,os,subprocess,sys
 here=os.path.dirname(os.path.abspath(__file__));m=sys.argv[1]
-js=open(here+'/bank.js').read()+';const F=(b,p)=>b.reduce((l,c)=>l.concat(c.map((x,i)=>[x,p==null?i%2:p])),[]);console.log(JSON.stringify({cats:F(BOARDS.map(b=>b.cats).concat(HARD,[MORE1,MORE2])).concat(F([PICS],1)),ends:BOARDS.map(b=>b.final).concat(ENDS),lines:LINES,silly:SILLY}))'
-D=json.loads(subprocess.check_output(['node','-e',js]))
-# the two hosts swap row by row. She reads every final, and both read all the lines
-him=[q['q'] for c,p in D['cats'] for r,q in enumerate(c['qs']) if (p+r)%2==0]+list(D['lines'].values())
-HER=[q['q'] for c,p in D['cats'] for r,q in enumerate(c['qs']) if (p+r)%2]+list(D['lines'].values())+[q['q'] for q in D['ends']]
-up=lambda r:f'asetrate={int(24000*r)},aresample=24000,atempo={1/r:.3f},'
-FX={'helium':up(1.55),'tiny':up(1.3)+'atempo=1.2,','giant':up(.72)+'aecho=0.8:0.6:70:0.3,','sleepy':'atempo=0.72,'+up(.92)}
-silly={D['lines'][k]:FX[v] for k,v in D['silly'].items()}
+js=open(here+'/bank.js').read()+open(here+'/narrators.js').read()+''';const C=l=>l.reduce((a,c)=>a.concat(c.qs.map(q=>q.q)),[]),F=b=>b.reduce((a,x)=>a.concat(x),[]);
+console.log(JSON.stringify({q:C(MORE1.concat(MORE2)).concat(ENDS.map(f=>f.q),C(PICS),C(F(HARD).reverse()),C(F(BOARDS.map(b=>b.cats)).reverse()),BOARDS.map(b=>b.final.q)),says:SAYS}))'''
+D=json.loads(subprocess.check_output(['node','-'],input=js.encode()))
 def name(t): # must match clipName in shared.js
     d='0123456789abcdefghijklmnopqrstuvwxyz';h,g=5381,52711;u=t.encode('utf-16-le')
     for i in range(0,len(u),2):
@@ -20,12 +17,49 @@ def name(t): # must match clipName in shared.js
         while n: n,r=divmod(n,36);o=d[r]+o
         return o or '0'
     return b36(h)+b36(g)
-clips={**{name(t):(t,'bm_george') for t in him},**{'f'+name(t):(t,'bf_emma') for t in HER}}
-keep={n+'.mp3' for n in clips}
-for f in os.listdir(here+'/../voice'):
-    if f not in keep: os.remove(here+'/../voice/'+f)
-say={n:c for n,c in clips.items() if not os.path.exists(f'{here}/../voice/{n}.mp3')} # only new or reworded ones
-k=Kokoro(m+'/kokoro-v1.0.onnx',m+'/voices-v1.0.bin')
-for n,(t,who) in say.items():
-    a,sr=k.create(t,voice=who,speed=1.05,lang='en-gb');sf.write('/tmp/v.wav',a,sr)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i','/tmp/v.wav','-af',silly.get(t,'')+'loudnorm=I=-16:TP=-1.5','-ar','24000','-ac','1','-b:a','48k',f'{here}/../voice/{n}.mp3'],check=True)
+path=lambda n,t:f'{here}/../voice/{n}/{name(t)}.mp3'
+def cid(t):
+    h=5381;u=t.encode('utf-16-le')
+    for i in range(0,len(u),2):h=((h*33&0xffffffff)^(u[i]|u[i+1]<<8))&0xffffffff
+    n=h%60466176;o=''
+    while n:n,r=divmod(n,36);o='0123456789abcdefghijklmnopqrstuvwxyz'[r]+o
+    return ('0000'+o)[-5:]
+def missing():
+    open(here+'/missing.js','w').write('/* Made by voice.py: questions each narrator has not recorded yet */\nconst MISSING='+json.dumps({n:''.join(cid(t) for t in D['q'] if not os.path.exists(path(n,t))) for n in D['says']})+';\n')
+if 'list' in sys.argv:missing();sys.exit()
+import numpy as np,soundfile as sf,sherpa_onnx as so
+from kokoro_onnx import Kokoro
+up=lambda r:f'asetrate={int(44100*r)},aresample=44100,atempo={1/r:.3f},'
+# supertonic: speaker, language (Greek mode gives the accent), speed, effect. kokoro: voice, speed, effect
+V={'yiayia':(1,'el',.98,up(.92)+'vibrato=f=5.5:d=0.1,'),'mitso':(6,'el',1.02,''),'malone':(9,'en',.9,up(.93)+'tremolo=f=48:d=0.28,highpass=f=120,lowpass=f=5200,'),
+'dazza':('bm_lewis',1.1,''),'blaze':('bm_fable',1.22,'acompressor=threshold=-22dB:ratio=8:makeup=8,asoftclip=type=atan:threshold=0.6,')}
+d=m+'/sherpa-onnx-supertonic-3-tts-int8-2026-05-11'
+T=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=d+'/duration_predictor.int8.onnx',text_encoder=d+'/text_encoder.int8.onnx',vector_estimator=d+'/vector_estimator.int8.onnx',vocoder=d+'/vocoder.int8.onnx',tts_json=d+'/tts.json',unicode_indexer=d+'/unicode_indexer.bin',voice_style=d+'/voice.bin'),num_threads=2)))
+K=Kokoro(m+'/kokoro-v1.0.onnx',m+'/voices-v1.0.bin')
+def aussie(x): # moves the British vowels to broad Australian ones
+    p=K.tokenizer.phonemize(x.replace("G'day","Gudday"),'en-gb')
+    for a,b in [('aɪ','ɔ1'),('eɪ','æɪ'),('aʊ','æʊ'),('əʊ','ʌʊ'),('iː','əi'),('ɑː','aː'),('1','ɪ')]:p=p.replace(a,b)
+    return p
+def speak(n,t):
+    v=V[n]
+    if len(v)==3:
+        a,sr=K.create(aussie(t) if n=='dazza' else t,voice=v[0],speed=v[1],lang='en-gb',is_phonemes=n=='dazza');return a.astype('float32'),sr,v[2]
+    for go in range(3): # now and then it drops a word or rambles: try again if the length makes no sense
+        g=so.GenerationConfig();g.sid=v[0];g.speed=v[2];g.num_steps=8;g.extra={'lang':v[1]};r=T.generate(t,g);a=np.array(r.samples,'float32');s=len(a)/r.sample_rate
+        if .028*len(t)+.25<s<.13*len(t)+1.8:break
+    else:print('odd length',n,round(s,1),t,flush=True)
+    return a,r.sample_rate,v[3]
+keep=set();jobs=[]
+for n,s in D['says'].items():
+    os.makedirs(f'{here}/../voice/{n}',exist_ok=True);l=[t for k in s.values() for v in k for t in v];keep|={path(n,t) for t in l+D['q']};jobs.append([(n,t) for t in dict.fromkeys(l+D['q'])])
+for n in D['says']:
+    for f in os.listdir(f'{here}/../voice/{n}'):
+        p=f'{here}/../voice/{n}/{f}'
+        if p not in keep:os.remove(p)
+turn=[x[i] for i in range(max(map(len,jobs))) for x in jobs if i<len(x)]
+for n,t in turn:
+    p=path(n,t)
+    if os.path.exists(p):continue
+    a,sr,fx=speak(n,t);sf.write(f'/tmp/v{os.getpid()}.wav',a,sr)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'/tmp/v{os.getpid()}.wav','-af',fx+'loudnorm=I=-16:TP=-1.5','-ar','24000','-ac','1','-b:a','40k',p+'.part.mp3'],check=True);os.replace(p+'.part.mp3',p)
+missing();print('done')
