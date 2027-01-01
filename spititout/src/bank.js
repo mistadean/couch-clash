@@ -317,5 +317,215 @@ final:{name:"Music",q:"This composer kept writing after he went deaf.",a:"Beetho
  {q:"Split one of these and stand well back.",a:"Atom",also:"an atom",x:["Banana", "Log", "Hair"]},
  {q:"He parted the Red Sea.",a:"Moses",also:"",x:["Noah", "Abraham", "Jonah"]},
  {q:"In 1990, this European country got back together.",a:"Germany",also:"",x:["Poland", "Austria", "Ireland"]}]}],
-final:{name:"Animals",q:"A group of these is called a parliament.",a:"Owls",also:"owl"}}];
+final:{name:"Animals",q:"A group of these is called a parliament.",a:"Owls",also:"owl"}},
+{cats:[{name:"Seeing Double",qs:[
+ {q:"Sherlock's loyal mate.",a:"Watson",also:"Doctor Watson",x:["Moriarty", "Hudson", "Hastings"]},
+ {q:"Batman's sidekick.",a:"Robin",also:"",x:["Alfred", "Joker", "Falcon"]},
+ {q:"Shrek's chatty travelling companion.",a:"Donkey",also:"",x:["Puss in Boots", "Gingy", "Fiona"]},
+ {q:"Don Quixote's long-suffering squire.",a:"Sancho Panza",also:"Sancho",x:["Rocinante", "Passepartout", "Friar Tuck"]}]},
+{name:"Starts With K",qs:[
+ {q:"It's Turkish, and best after midnight.",a:"Kebab",also:"",x:["Kofta", "Kale", "Kimchi"]},
+ {q:"A martial art, and the panda in the movie knows it.",a:"Kung fu",also:"",x:["Karate", "Kendo", "Krav Maga"]},
+ {q:"Africa's tallest mountain.",a:"Kilimanjaro",also:"",x:["Kosciuszko", "K2", "Kenya"]},
+ {q:"Blown glass and mirrors that make endless patterns.",a:"Kaleidoscope",also:"",x:["Kiln", "Kazoo", "Keystone"]}]},
+{name:"Space Cadets",qs:[
+ {q:"One small step for him.",a:"Neil Armstrong",also:"",x:["Buzz Aldrin", "Yuri Gagarin", "Tim Peake"]},
+ {q:"It lost its planet status in 2006.",a:"Pluto",also:"",x:["Ceres", "Neptune", "Mercury"]},
+ {q:"It wears the best rings in the solar system.",a:"Saturn",also:"",x:["Mars", "Venus", "Jupiter"]},
+ {q:"The first living creature to orbit Earth was this animal.",a:"Dog",also:"Laika",x:["Monkey", "Cat", "Mouse"]}]},
+{name:"Breakfast Club",qs:[
+ {q:"Flat, stacked and covered in maple syrup.",a:"Pancakes",also:"pancake",x:["Crepes", "Crumpets", "Hash browns"]},
+ {q:"Aussie toast's salty black best friend.",a:"Vegemite",also:"Marmite, Promite",x:["Nutella", "Tahini", "Molasses"]},
+ {q:"The crescent-shaped French way to cover yourself in crumbs.",a:"Croissant",also:"",x:["Baguette", "Brioche", "Eclair"]},
+ {q:"Poached eggs, muffin, hollandaise. Named like a traitor.",a:"Eggs Benedict",also:"Benedict",x:["Eggs Florentine", "Shakshuka", "Omelette"]}]}],
+final:{name:"Alphabet",q:"The only letter that isn't in any US state's name.",a:"Q",also:"cue, queue"}},
+{cats:[{name:"Farm to Fable",qs:[
+ {q:"He huffed and he puffed.",a:"The Big Bad Wolf",also:"wolf",x:["Goldilocks", "The troll", "The giant"]},
+ {q:"Three of these built houses. One used bricks.",a:"Pigs",also:"three little pigs",x:["Bears", "Goats", "Rabbits"]},
+ {q:"It lost a race to a tortoise.",a:"Hare",also:"rabbit",x:["Fox", "Cheetah", "Horse"]},
+ {q:"Killing the one that lays golden eggs is a bad business plan.",a:"Goose",also:"hen",x:["Duck", "Swan", "Ostrich"]}]},
+{name:"Capital Gains",qs:[
+ {q:"Spain's capital, and Real's home.",a:"Madrid",also:"",x:["Barcelona", "Seville", "Valencia"]},
+ {q:"It's the capital of Argentina, and it means good airs.",a:"Buenos Aires",also:"",x:["Montevideo", "Santiago", "Lima"]},
+ {q:"Kenya's capital has a national park next door.",a:"Nairobi",also:"",x:["Kampala", "Mombasa", "Lagos"]},
+ {q:"Switzerland's capital. Not Zurich, not Geneva.",a:"Bern",also:"",x:["Basel", "Lucerne", "Lausanne"]}]},
+{name:"Keys to Success",qs:[
+ {q:"Apple's answer to Android.",a:"iPhone",also:"iOS",x:["iPad", "iPod", "MacBook"]},
+ {q:"Bill Gates co-founded it in 1975.",a:"Microsoft",also:"",x:["IBM", "Apple", "Intel"]},
+ {q:"It started in 2004 in a Harvard dorm.",a:"Facebook",also:"Meta",x:["Twitter", "MySpace", "LinkedIn"]},
+ {q:"The little @ sign arrived in this in 1971.",a:"Email",also:"",x:["Fax", "Texting", "Telex"]}]},
+{name:"Bones to Pick",qs:[
+ {q:"It protects your brain from your decisions.",a:"Skull",also:"cranium",x:["Spine", "Ribs", "Jaw"]},
+ {q:"The longest bone in the body.",a:"Femur",also:"thigh bone",x:["Tibia", "Humerus", "Spine"]},
+ {q:"It's the medical name for your collarbone.",a:"Clavicle",also:"",x:["Scapula", "Sternum", "Patella"]},
+ {q:"It's the medical name for your kneecap.",a:"Patella",also:"",x:["Clavicle", "Fibula", "Coccyx"]}]}],
+final:{name:"Rivers",q:"This is the longest river in Australia.",a:"Murray",also:"Murray River"}},
+{cats:[{name:"Disney Plus One",qs:[
+ {q:"Her sister is Elsa.",a:"Anna",also:"",x:["Ariel", "Belle", "Moana"]},
+ {q:"He married Jasmine after one carpet ride.",a:"Aladdin",also:"",x:["Prince Eric", "Flynn Rider", "Hercules"]},
+ {q:"She swapped her voice for legs.",a:"Ariel",also:"The Little Mermaid",x:["Moana", "Mulan", "Belle"]},
+ {q:"He's the lion with very bad uncle problems.",a:"Simba",also:"",x:["Mufasa", "Aslan", "Scar"]}]},
+{name:"Ends in X",qs:[
+ {q:"Cunning, red and mostly found in bins.",a:"Fox",also:"",x:["Lynx", "Ox", "Ibex"]},
+ {q:"The Egyptian one lost its nose.",a:"Sphinx",also:"",x:["Phoenix", "Onyx", "Pharaoh"]},
+ {q:"It rises from its own ashes.",a:"Phoenix",also:"",x:["Griffin", "Sphinx", "Dragon"]},
+ {q:"Your voice box, to a doctor.",a:"Larynx",also:"",x:["Pharynx", "Thorax", "Cortex"]}]},
+{name:"Flour Power",qs:[
+ {q:"Italy's greatest round export.",a:"Pizza",also:"",x:["Panini", "Calzone", "Gnocchi"]},
+ {q:"It's boiled, then baked, and it has a hole in it.",a:"Bagel",also:"",x:["Donut", "Pretzel", "Crumpet"]},
+ {q:"Pillowy Italian dumplings made from potato.",a:"Gnocchi",also:"",x:["Ravioli", "Arancini", "Risotto"]},
+ {q:"Flat Indian bread, slapped inside a tandoor.",a:"Naan",also:"",x:["Dosa", "Pappadum", "Pita"]}]},
+{name:"Aussie Icons",qs:[
+ {q:"It looks like a few sails parked by the harbour.",a:"Sydney Opera House",also:"Opera House",x:["Harbour Bridge", "Luna Park", "Darling Harbour"]},
+ {q:"He wore a metal suit to a shootout.",a:"Ned Kelly",also:"",x:["Ben Hall", "Captain Moonlite", "Banjo Paterson"]},
+ {q:"Chocolate biscuit. Bite both ends, suck up your coffee.",a:"Tim Tam",also:"",x:["Mint Slice", "Iced VoVo", "Kingston"]},
+ {q:"Banjo Paterson's swagman nicked one of these.",a:"Sheep",also:"jumbuck",x:["Horse", "Billy", "Chook"]}]}],
+final:{name:"Gems",q:"This gem is Australia's national gemstone.",a:"Opal",also:""}},
+{cats:[{name:"Rhyme Time",qs:[
+ {q:"Jack fell down and broke this.",a:"His crown",also:"crown",x:["His leg", "The pail", "His wrist"]},
+ {q:"Little Miss Muffet ran from this.",a:"Spider",also:"",x:["Mouse", "Wolf", "Wasp"]},
+ {q:"Three of these were blind, and had their tails cut off.",a:"Mice",also:"mouse",x:["Kittens", "Bats", "Piglets"]},
+ {q:"Georgie Porgie kissed them and made them cry.",a:"Girls",also:"the girls",x:["Boys", "Frogs", "Babies"]}]},
+{name:"Fear Factor",qs:[
+ {q:"Claustrophobia is a fear of these.",a:"Small spaces",also:"confined spaces, enclosed spaces",x:["Heights", "Crowds", "Clowns"]},
+ {q:"Acrophobia is a fear of this.",a:"Heights",also:"",x:["Spiders", "Water", "Acrobats"]},
+ {q:"The film where a clown hangs out in a drain.",a:"It",also:"",x:["Saw", "Scream", "The Ring"]},
+ {q:"Stephen King's hotel with terrible reviews and REDRUM.",a:"The Shining",also:"Overlook, Overlook Hotel",x:["Misery", "Carrie", "Pet Sematary"]}]},
+{name:"Shell Out",qs:[
+ {q:"It carries its house and leaves a slimy trail.",a:"Snail",also:"",x:["Turtle", "Clam", "Slug"]},
+ {q:"An oyster's shiny way of handling irritation.",a:"Pearl",also:"a pearl",x:["Coral", "Opal", "Amber"]},
+ {q:"They love sewers, pizza and ninjutsu.",a:"Ninja Turtles",also:"Teenage Mutant Ninja Turtles, turtles",x:["Crocodiles", "Rats", "Power Rangers"]},
+ {q:"This crab moves into second-hand shells.",a:"Hermit crab",also:"hermit",x:["King crab", "Mud crab", "Spider crab"]}]},
+{name:"On the Map",qs:[
+ {q:"The Andes run down this continent.",a:"South America",also:"",x:["Africa", "Asia", "Europe"]},
+ {q:"Ankara runs it. Istanbul gets the tourists.",a:"Turkey",also:"Türkiye",x:["Egypt", "Russia", "Greece"]},
+ {q:"Imaginary line, zero degrees, very warm.",a:"Equator",also:"",x:["Tropic of Cancer", "Arctic Circle", "Date Line"]},
+ {q:"Myanmar's old name.",a:"Burma",also:"",x:["Siam", "Ceylon", "Persia"]}]}],
+final:{name:"Inventions",q:"This Scottish-born inventor is credited with the telephone.",a:"Alexander Graham Bell",also:"Bell, Graham Bell"}},
+{cats:[{name:"Ice Ice Baby",qs:[
+ {q:"It sank the Titanic.",a:"Iceberg",also:"",x:["Lighthouse", "Torpedo", "Whale"]},
+ {q:"Sweeping is a sport here.",a:"Curling",also:"",x:["Ice hockey", "Luge", "Bobsleigh"]},
+ {q:"Jamaica sent a team for this in 1988. Hollywood noticed.",a:"Bobsled",also:"bobsleigh",x:["Skiing", "Curling", "Snowboarding"]},
+ {q:"It's frozen carbon dioxide, and great at parties.",a:"Dry ice",also:"",x:["Black ice", "Slush", "Permafrost"]}]},
+{name:"Greek Salad",qs:[
+ {q:"They flavour a martini and annoy children on pizza.",a:"Olives",also:"olive",x:["Capers", "Anchovies", "Onions"]},
+ {q:"Cucumber, garlic and yoghurt, all in one dip.",a:"Tzatziki",also:"",x:["Hummus", "Tahini", "Skordalia"]},
+ {q:"Layers of eggplant, mince and creamy sauce.",a:"Moussaka",also:"",x:["Spanakopita", "Pastitsio", "Dolmades"]},
+ {q:"Aniseed spirit. Goes cloudy with water, so do you.",a:"Ouzo",also:"",x:["Retsina", "Metaxa", "Limoncello"]}]},
+{name:"Musical Chairs",qs:[
+ {q:"Strings, and you play it under your chin.",a:"Violin",also:"fiddle, viola",x:["Cello", "Harp", "Lute"]},
+ {q:"Eighty-eight keys and no doors.",a:"Piano",also:"",x:["Accordion", "Harmonica", "Organ"]},
+ {q:"Scotland's loudest export.",a:"Bagpipes",also:"",x:["Didgeridoo", "Trombone", "Banjo"]},
+ {q:"A hollow log, a good set of lungs and no pause for breath.",a:"Didgeridoo",also:"yidaki",x:["Clapsticks", "Bullroarer", "Oboe"]}]},
+{name:"Money Talks",qs:[
+ {q:"He hates Christmas and heating bills.",a:"Scrooge",also:"Ebenezer Scrooge",x:["The Grinch", "Fagin", "Mr Burns"]},
+ {q:"He stole from the rich and had a merry HR department.",a:"Robin Hood",also:"",x:["Dick Turpin", "Zorro", "William Tell"]},
+ {q:"Monopoly's mascot famously doesn't wear this.",a:"Monocle",also:"a monocle",x:["Top hat", "Moustache", "Bow tie"]},
+ {q:"The street where America's money works.",a:"Wall Street",also:"",x:["Broadway", "Fifth Avenue", "Sunset Boulevard"]}]}],
+final:{name:"Oceans",q:"The world's smallest ocean.",a:"Arctic",also:"Arctic Ocean"}},
+{cats:[{name:"Hero Worship",qs:[
+ {q:"Bitten by a spider. Coped surprisingly well.",a:"Spider-Man",also:"Peter Parker",x:["Ant-Man", "Batman", "Venom"]},
+ {q:"Don't make him angry.",a:"The Hulk",also:"Bruce Banner, Hulk",x:["Thor", "The Thing", "Wolverine"]},
+ {q:"He's allergic to green rocks.",a:"Superman",also:"Clark Kent",x:["Green Lantern", "Aquaman", "The Flash"]},
+ {q:"Only the worthy can lift his hammer.",a:"Thor",also:"four, tore, Thaw",x:["Odin", "Loki", "Captain America"]}]},
+{name:"Starts With Z",qs:[
+ {q:"A horse in pyjamas.",a:"Zebra",also:"",x:["Zebu", "Zorilla", "Zonkey"]},
+ {q:"A capital Z carved with a sword was his signature.",a:"Zorro",also:"",x:["Zeus", "Zoolander", "Zapata"]},
+ {q:"The green vegetable that keeps pretending to be pasta.",a:"Zucchini",also:"courgette",x:["Zest", "Zatar", "Ziti"]},
+ {q:"A German airship, or a band with Led in front.",a:"Zeppelin",also:"Led Zeppelin",x:["Zodiac", "Zebedee", "Zenith"]}]},
+{name:"Science Fair",qs:[
+ {q:"H2O, to its friends.",a:"Water",also:"",x:["Salt", "Helium", "Peroxide"]},
+ {q:"It makes balloons float and voices squeaky.",a:"Helium",also:"",x:["Hydrogen", "Oxygen", "Neon"]},
+ {q:"Opposites attract if you're one of these.",a:"Magnet",also:"magnets",x:["Battery", "Mirror", "Prism"]},
+ {q:"Pure water scores a seven on this scale.",a:"pH",also:"pH scale",x:["Richter", "Kelvin", "Decibel"]}]},
+{name:"Legal Eagles",qs:[
+ {q:"You have the right to remain this.",a:"Silent",also:"silence",x:["Innocent", "Seated", "Calm"]},
+ {q:"Twelve strangers who decide your fate.",a:"Jury",also:"a jury",x:["Witnesses", "Lawyers", "Judges"]},
+ {q:"Judges in Britain and Australia may still wear this on their heads.",a:"Wig",also:"a wig",x:["Crown", "Top hat", "Turban"]},
+ {q:"Lying, but in front of a judge.",a:"Perjury",also:"",x:["Libel", "Larceny", "Treason"]}]}],
+final:{name:"Explorers",q:"The Italian who sailed for Spain in 1492.",a:"Christopher Columbus",also:"Columbus"}},
+{cats:[{name:"Shaken, Not Stirred",qs:[
+ {q:"Rum, mint, lime and one annoyed bartender.",a:"Mojito",also:"",x:["Margarita", "Daiquiri", "Caipirinha"]},
+ {q:"Tequila with a salty rim.",a:"Margarita",also:"",x:["Mojito", "Cosmopolitan", "Martini"]},
+ {q:"It's tomato juice, vodka and regret.",a:"Bloody Mary",also:"",x:["Screwdriver", "Tequila Sunrise", "Negroni"]},
+ {q:"Gin, Campari, vermouth and a strong opinion.",a:"Negroni",also:"",x:["Manhattan", "Aperol Spritz", "Old Fashioned"]}]},
+{name:"Game On",qs:[
+ {q:"He's a plumber who mostly jumps on turtles.",a:"Mario",also:"Super Mario",x:["Luigi", "Sonic", "Wario"]},
+ {q:"Get the long one or it's all over.",a:"Tetris",also:"",x:["Pac-Man", "Snake", "Pong"]},
+ {q:"He eats dots and runs from ghosts.",a:"Pac-Man",also:"",x:["Kirby", "Mario", "Donkey Kong"]},
+ {q:"Gotta catch 'em all.",a:"Pokémon",also:"Pokemon",x:["Digimon", "Zelda", "Minecraft"]}]},
+{name:"Under the Sea",qs:[
+ {q:"It has five arms and isn't a fish.",a:"Starfish",also:"sea star",x:["Octopus", "Squid", "Jellyfish"]},
+ {q:"Dads do the pregnancy here.",a:"Seahorse",also:"sea dragon, pipefish",x:["Dolphin", "Stingray", "Eel"]},
+ {q:"It looks like a unicorn joined the whales.",a:"Narwhal",also:"",x:["Beluga", "Orca", "Swordfish"]},
+ {q:"The world's largest fish. It isn't a whale.",a:"Whale shark",also:"",x:["Great white", "Tuna", "Manta ray"]}]},
+{name:"Old Flames",qs:[
+ {q:"Antony's Egyptian other half.",a:"Cleopatra",also:"",x:["Nefertiti", "Isis", "Helen"]},
+ {q:"Her face launched a thousand ships.",a:"Helen of Troy",also:"Helen",x:["Athena", "Aphrodite", "Penelope"]},
+ {q:"Lennon's other half, blamed for everything.",a:"Yoko Ono",also:"Yoko",x:["Linda McCartney", "Cynthia", "Pattie Boyd"]},
+ {q:"Napoleon wrote her some very steamy letters.",a:"Josephine",also:"",x:["Marie Antoinette", "Desiree", "Juliette"]}]}],
+final:{name:"Planets",q:"The only planet that spins on its side.",a:"Uranus",also:""}},
+{cats:[{name:"Nice Threads",qs:[
+ {q:"Blue, tough and invented for miners.",a:"Jeans",also:"denim",x:["Overalls", "Flannel", "Corduroy"]},
+ {q:"Worms make this. Yes, really.",a:"Silk",also:"",x:["Cotton", "Linen", "Velvet"]},
+ {q:"Aussie boots for winter, or for the servo.",a:"Ugg boots",also:"uggs",x:["Blundstones", "Gumboots", "Thongs"]},
+ {q:"Marilyn wore this perfume to bed, and it has a number.",a:"Chanel No. 5",also:"Chanel, number five",x:["Dior", "Opium", "Poison"]}]},
+{name:"Ends in Ology",qs:[
+ {q:"The study of life.",a:"Biology",also:"",x:["Geology", "Theology", "Ecology"]},
+ {q:"The study of earthquakes.",a:"Seismology",also:"",x:["Geology", "Meteorology", "Volcanology"]},
+ {q:"The study of insects.",a:"Entomology",also:"",x:["Etymology", "Ornithology", "Zoology"]},
+ {q:"The study of where words come from.",a:"Etymology",also:"",x:["Entomology", "Anthropology", "Phonology"]}]},
+{name:"Play School",qs:[
+ {q:"Ready or not, here I come.",a:"Hide and seek",also:"",x:["Tag", "Bullrush", "Hopscotch"]},
+ {q:"Paper beats this.",a:"Rock",also:"",x:["Scissors", "Lizard", "Glue"]},
+ {q:"Duck, duck, this.",a:"Goose",also:"",x:["Swan", "Chicken", "Duck"]},
+ {q:"It has squares, a rock and a lot of hopping.",a:"Hopscotch",also:"",x:["Elastics", "Marbles", "Handball"]}]},
+{name:"Cold War Kids",qs:[
+ {q:"It went up in 1961 and came down in 1989.",a:"Berlin Wall",also:"",x:["Iron Curtain", "Checkpoint Charlie", "The Kremlin"]},
+ {q:"The first satellite. It beeped a lot.",a:"Sputnik",also:"",x:["Apollo", "Hubble", "Vostok"]},
+ {q:"Kennedy and Khrushchev nearly went to war over this island.",a:"Cuba",also:"",x:["Taiwan", "Malta", "Hawaii"]},
+ {q:"Russia's secret police, in three letters.",a:"KGB",also:"",x:["CIA", "FBI", "MI6"]}]}],
+final:{name:"Trees",q:"The world's tallest trees.",a:"Redwoods",also:"redwood, coast redwood, sequoia"}},
+{cats:[{name:"Bird Brains",qs:[
+ {q:"It sees everything at night and judges you.",a:"Owl",also:"",x:["Bat", "Crow", "Hawk"]},
+ {q:"The world's biggest bird, and it can't fly.",a:"Ostrich",also:"",x:["Emu", "Albatross", "Condor"]},
+ {q:"It gets its pink from its dinner.",a:"Flamingo",also:"",x:["Galah", "Spoonbill", "Parrot"]},
+ {q:"This extinct bird is a byword for dead.",a:"Dodo",also:"",x:["Moa", "Raven", "Archaeopteryx"]}]},
+{name:"Oscar Worthy",qs:[
+ {q:"Life is like a box of chocolates to him.",a:"Forrest Gump",also:"",x:["Willy Wonka", "Rocky", "Rain Man"]},
+ {q:"An offer he can't refuse comes from this film.",a:"The Godfather",also:"Godfather",x:["Scarface", "Goodfellas", "Casino"]},
+ {q:"Blue people, ten feet tall, billions at the box office.",a:"Avatar",also:"",x:["Smurfs", "Aquaman", "Dune"]},
+ {q:"Robin Williams played this nanny.",a:"Mrs Doubtfire",also:"",x:["Mary Poppins", "Nanny McPhee", "Tootsie"]}]},
+{name:"Spice Rack",qs:[
+ {q:"The Spice Girl who wore a Union Jack dress.",a:"Ginger",also:"Ginger Spice, Geri",x:["Posh", "Sporty", "Scary"]},
+ {q:"Yellow, Indian and will stain everything you love.",a:"Turmeric",also:"",x:["Cumin", "Ginger", "Mustard"]},
+ {q:"Curly bark that belongs on donuts.",a:"Cinnamon",also:"",x:["Nutmeg", "Cloves", "Vanilla"]},
+ {q:"It makes you sneeze in every cartoon.",a:"Pepper",also:"black pepper",x:["Chilli", "Paprika", "Salt"]}]},
+{name:"Weather Permitting",qs:[
+ {q:"It's raining these two animals.",a:"Cats and dogs",also:"",x:["Frogs and fish", "Ducks and geese", "Cows and pigs"]},
+ {q:"Dorothy's ride to Oz.",a:"Tornado",also:"twister, cyclone",x:["Hurricane", "Balloon", "Rainbow"]},
+ {q:"The calmest part of a cyclone.",a:"The eye",also:"eye",x:["The wall", "The tail", "The edge"]},
+ {q:"Every one of these is meant to be unique.",a:"Snowflake",also:"snowflakes",x:["Raindrop", "Hailstone", "Cloud"]}]}],
+final:{name:"Painters",q:"The Spanish co-founder of Cubism.",a:"Pablo Picasso",also:"Picasso"}},
+{cats:[{name:"Size Matters",qs:[
+ {q:"The world's smallest country.",a:"Vatican City",also:"the Vatican",x:["Monaco", "San Marino", "Malta"]},
+ {q:"The tallest animal alive.",a:"Giraffe",also:"",x:["Elephant", "Ostrich", "Camel"]},
+ {q:"The tallest building in the world is in this city.",a:"Dubai",also:"",x:["Shanghai", "New York", "Kuala Lumpur"]},
+ {q:"The largest hot desert on Earth.",a:"Sahara",also:"",x:["Gobi", "Simpson", "Kalahari"]}]},
+{name:"Starts With V",qs:[
+ {q:"Garlic, daylight and stakes ruin his night.",a:"Vampire",also:"",x:["Vulture", "Villain", "Viking"]},
+ {q:"It doesn't eat meat, eggs or cheese, and will mention it.",a:"Vegan",also:"",x:["Vegetarian", "Vet", "Viper"]},
+ {q:"Their best mate is wooden, and they do both voices.",a:"Ventriloquist",also:"",x:["Violinist", "Vaudeville", "Valet"]},
+ {q:"The Roman goddess of love.",a:"Venus",also:"",x:["Vesta", "Victoria", "Valkyrie"]}]},
+{name:"True Colours",qs:[
+ {q:"Mix red and white.",a:"Pink",also:"",x:["Orange", "Peach", "Maroon"]},
+ {q:"Jealousy's colour.",a:"Green",also:"",x:["Red", "Yellow", "Blue"]},
+ {q:"Actual colour of a plane's black box.",a:"Orange",also:"",x:["Black", "Yellow", "Red"]},
+ {q:"A lobster's blood can be this colour.",a:"Blue",also:"",x:["Red", "Green", "Purple"]}]},
+{name:"Rest in Pieces",qs:[
+ {q:"The ancient Egyptians wrapped these up.",a:"Mummies",also:"mummy",x:["Zombies", "Statues", "Cats"]},
+ {q:"Dr Frankenstein made one from spare parts.",a:"Monster",also:"the monster, Frankenstein's monster",x:["Robot", "Vampire", "Clone"]},
+ {q:"All the king's horses couldn't fix him.",a:"Humpty Dumpty",also:"",x:["Jack Sprat", "Old King Cole", "Little Boy Blue"]},
+ {q:"The Venus de Milo is missing these.",a:"Arms",also:"her arms",x:["Legs", "Head", "Eyes"]}]}],
+final:{name:"Poets",q:"The bush poet on our ten dollar note.",a:"Banjo Paterson",also:"Paterson, Mary Gilmore"}}];
 const LINES={hello:'Welcome to Spit It Out. Hold the button, and say it out loud.',pick:'Pick one.',yes0:'Correct!',yes1:'You little ripper!',yes2:"Too right!",no0:'Nah, mate.',no1:'Yeah... nah.',no2:'Not even close.',else0:'Anyone else?',what:"Didn't catch that. Say it again.",help:'Nobody? Alright, have some help.',allow:"Fine. We'll allow it.",bet:'Final question. Place your bets.',win:"And that's the game!"};
