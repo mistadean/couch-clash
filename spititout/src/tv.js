@@ -59,7 +59,7 @@ function room(n){
   peer.on('open',()=>{put('sp_room',code);const keep=LOCAL?['peerport','ai'].filter(q=>QS.get(q)).map(q=>'&'+q+'='+encodeURIComponent(QS.get(q))).join(''):'';joinCard(location.origin+location.pathname+'?join='+code+keep);status('')});
   peer.on('error',e=>{if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}setTimeout(()=>room(n+1),n<4?2500:100)}else if(e.type!=='peer-unavailable'&&!$('jcode').textContent){status('Can\'t reach the internet. Trying again...');setTimeout(()=>{try{peer.destroy()}catch(x){}room(0)},4000)}});
   peer.on('disconnected',()=>setTimeout(()=>{try{if(!peer.destroyed)peer.reconnect()}catch(e){}},1000));
-  peer.on('connection',c=>{c.on('data',d=>{if(d&&typeof d==='object')hear(c,d)});c.on('close',()=>gone(c));c.on('error',()=>gone(c))});
+  peer.on('connection',c=>{c.on('data',m=>{const d=whole(c,m);if(d&&typeof d==='object')hear(c,d)});c.on('close',()=>gone(c));c.on('error',()=>{if(!c.open)gone(c)})});
 }
 const status=t=>{$('net').textContent=t;$('net').hidden=!t};
 function joinCard(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('jqr'),x=c.getContext('2d');c.width=c.height=(n+6)*8;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#14123a';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+3)*8,(i+3)*8,8,8);$('jcode').textContent=code;$('jurl').textContent=LOCAL?location.host:'is.gd/spititout'}
@@ -171,7 +171,7 @@ let seen='';
 function draw(){
   lead();document.body.className='tv at-'+phase;const pic=cur&&cur.q.img&&phase!=='dare'?'<img class="pic" src="pics/'+cur.q.img+'" alt="">':'',big=(a,b,c)=>(cur&&cur.q.q===b?pic:'')+'<p class="cat">'+a+'</p><h2 class="q'+(b.length>70?' long':'')+'">'+esc(b)+'</h2>'+(c||'');let h='';
   const tag=cur?esc(cur.cat)+' for '+cur.v:'',L=lead();
-  if(phase==='lobby')h='<h1>Spit<br>It Out</h1><p class="sub">'+(here().length?esc(L.name)+' starts the game. Your host: '+esc(hostName())+'.':'Scan the code with your phone to play.')+'</p>';
+  if(phase==='lobby')h='<h1>Spit<br>It Out</h1><p class="sub">'+(here().length?esc(L.name)+' starts the game.':'Scan the code with your phone to play.')+'</p>';
   if(phase==='board'){const ch=chooser();h='<div id="grid">'+BOARD.map((c,i)=>'<div><b>'+esc(c.name)+'</b>'+c.qs.map((q,j)=>'<i class="'+(used[i+'-'+j]?'gone':'')+'">'+(used[i+'-'+j]?'':val(j))+'</i>').join('')+'</div>').join('')+'</div><p class="sub">'+(ch?esc(ch.name)+', pick one on your phone.':'Waiting for a phone.')+'</p>'}
   if(phase==='contest'){const e=claim.e;h='<h2 class="loud">Contest!</h2><p class="cat" style="margin-top:2vh">'+esc(e.q)+'</p><div class="facts"><div><small>'+esc(e.p.name)+' said</small>'+esc(e.h||'Nothing')+'</div><div><small>The answer</small>'+esc(e.a)+'</div><div><small>Marked</small>'+(e.ok?'Right':'Wrong')+'</div></div><p class="sub"><b class="who" style="background:'+claim.by.c+'">'+esc(claim.by.name)+'</b> says: '+esc(claim.why)+'</p><p class="sub">'+voters().filter(q=>claim.votes[q.id]!=null).length+'/'+voters().length+' voted</p>'}
   if(phase==='ruled')h='<h2 class="loud" style="color:'+(claim.won?'#5fe08a':'#ff7a66')+'">Contest '+(claim.won?'granted':'denied')+'</h2><p class="sub">'+esc(note)+'</p>';
