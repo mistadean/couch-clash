@@ -53,15 +53,15 @@ input[type=range]{padding:0;height:48px;background:none;accent-color:#21102e}
 #play{display:flex;flex-direction:column}
 #top{display:flex;align-items:center;min-height:44px;font-weight:700}#who{background:var(--me);color:#fff;border-radius:10px;padding:8px 12px}#pts{margin-left:12px;font:400 22px/1 "Bowlby One",Impact,sans-serif}#end{margin-left:auto;font-size:14px;background:none}
 #say{padding:16px 0 8px;overflow:auto;flex:0 1 auto}#say h2{font-size:34px}#say h3{font-size:23px;line-height:1.15}#say p{margin-top:8px}#say .cat{font-size:16px;font-weight:700;margin:0 0 8px}
-#talk{flex:1 1 200px;min-height:150px;width:100%;background:#21102e;color:#fff;border-radius:30px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;margin:8px 0}
-#talk.down{background:#d92a17}#talk:disabled{opacity:.3}#lips{width:62%;max-width:260px;pointer-events:none}#lips canvas{display:block;width:100%}#tl{font:400 25px/1.1 "Bowlby One",Impact,sans-serif;margin-top:10px;pointer-events:none}
+#talk{flex:1 100 200px;min-height:130px;width:100%;background:#21102e;color:#fff;border-radius:30px;padding:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;margin:8px 0}
+#talk.down{background:#d92a17}#talk:disabled{opacity:.3}#lips{flex:0 1 210px;min-height:0;width:100%;position:relative;pointer-events:none}#lips canvas{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}#tl{font:400 25px/1.1 "Bowlby One",Impact,sans-serif;margin-top:10px;flex:none;text-align:center;pointer-events:none}
 #foot{flex:0 1 auto;overflow:auto}#foot>button{width:100%;margin-top:8px}#foot>p{text-align:center;padding:10px 0}
 .ppl{display:flex;flex-wrap:wrap}.ppl button{margin:0 7px 7px 0;min-height:44px;opacity:1}
 .grid{display:grid;grid-template-columns:1.25fr repeat(4,1fr);grid-gap:7px;align-items:center}.grid b{font-size:15px;line-height:1.15}.grid button{padding:0;min-height:60px;background:#21102e;color:#fff}.grid button:disabled{background:rgba(33,16,46,.12);opacity:1}
 .col button{display:block;width:100%;margin-top:9px;min-height:60px;font-size:19px}.two{display:flex;margin-top:14px}.two button{flex:1;min-height:58px}.two button+button{margin-left:10px}
 .rob{display:flex;align-items:center;margin-top:12px}.rob p{flex:1;margin:0!important;padding-right:10px}output{display:block;font-size:56px;margin-top:18px}#ty button{width:100%;margin-top:10px}
 #lost{position:fixed;left:0;right:0;top:0;z-index:9;background:#d92a17;color:#fff;font-weight:700;text-align:center;padding:9px}
-@media (max-height:520px) and (orientation:landscape){#play{max-width:none}#talk{min-height:110px}#lips{width:120px}#join h1{margin-top:0;font-size:40px}}
+@media (max-height:520px) and (orientation:landscape){#play{max-width:none}#talk{min-height:110px}#join h1{margin-top:0;font-size:40px}}
 /* ---------- The look: a game show studio at night. Blue video-wall tiles, gold numbers, red lips ---------- */
 body{background:#0b0d3f;background:radial-gradient(ellipse at 50% 25%,#3138b8 0,#171a72 48%,#090a30 100%) fixed;color:#fff}
 .bub,.fin,button,input,#jcard{color:#14123a}
@@ -98,7 +98,9 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 .facts{display:flex;margin:12px 0 4px}.facts div{flex:1;background:#fff;color:#14123a;border-radius:12px;padding:9px 11px;font-weight:700;overflow-wrap:break-word}.facts div+div{margin-left:8px}.facts small{display:block;font-weight:500;font-size:13px}
 .rule button{min-height:110px;color:#fff;font-size:20px;border:4px solid transparent}.deny{background:#d92a17}.grant{background:#14803f}.rule button.on{border-color:#ffc53a}.tally{text-align:center;font-weight:700;font-size:20px}
 .at-contest #main,.at-ruled #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #d92a17;border-radius:1.4vh;box-shadow:0 2vh 6vh rgba(0,0,0,.45)}.at-contest .loud{font-size:9vh;color:#ff7a66}.at-ruled .loud{font-size:8.6vh}.tv .facts{width:100%;margin:1vh 0 0}.tv .facts div{font-size:3.8vh;padding:1.2vh 2vh;border-radius:1.2vh}.tv .facts small{font-size:2.3vh}.at-contest .sub{margin-top:2vh}
-#foot>div.ppl>button{width:auto;margin-top:0}
+#foot>div.ppl>button{width:auto;margin-top:0}#foot .tiles{display:flex;flex-wrap:wrap;justify-content:space-between}#foot .tiles button{width:48.6%;min-height:60px;padding:6px 8px;line-height:1.2}#foot .tiles small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-bottom:2px}
+@media (max-height:650px) and (orientation:portrait){#say{padding:8px 0 7px}#say h2{font-size:27px}#talk{min-height:84px;margin:4px 0 8px}#top{min-height:0}#foot .tiles button{min-height:46px!important;padding:3px 6px}#foot .tiles button,#foot>button{margin-top:6px}#foot .ppl button{min-height:36px;padding:5px 10px}#tl{font-size:21px;margin-top:4px}}
+
 /* podiums */
 #side{height:72.5vh}/* the host stays out of sight until the show starts */
 .at-lobby #host{visibility:hidden}.at-vote #host canvas{animation:enter .6s cubic-bezier(.2,1.4,.4,1)}@keyframes enter{0%{transform:translateY(60%) scale(.6);opacity:0}}
@@ -1640,7 +1642,7 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.ge
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
 /* Every build has its own number. A page that finds a newer one reloads itself, so a TV and a phone never run different versions.
    f says if now is a good time to reload. It tries each new number only once, in case the site is still updating */
-const VER='0177c13c';
+const VER='fcb057ac';
 function fresher(f){const u=new URL(location.href);u.search='';u.hash='';return fetch(u.href.replace(/[^/]*$/,'')+'version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===VER||QS.get('u')===v||(f&&!f()))return false;const q=new URLSearchParams(location.search);q.set('u',v);location.replace(location.pathname+'?'+q);return true}).catch(()=>false)}
 /* a clip is named after its words, so the host can never read a different question from the one on screen */
 function clipName(t){let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
@@ -1669,7 +1671,7 @@ function ask(o){return new Promise(done=>{let over=false;const end=v=>{if(!over)
   fetch(AI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).then(r=>end(r.why?{fail:r.why,heard:r.heard}:r)).catch(()=>end({fail:'net'}))})}
 /* the mouth on the phone's button. o = how far it is open, 0 to 1. lips() is in cast.js */
 const MOUTH='<canvas width="400" height="330" aria-hidden="true"></canvas>';
-function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,400,330);lips(g,o,lip)}
+function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,400,330);lips(g,o,lip);/* shut lips only fill the top of the picture, so sit them in the middle */c.style.transform='translateY('+Math.round((1-o)*13)+'%)'}
 
 /* ---------- The TV: runs the game ---------- */
 function startTV(){
@@ -2018,7 +2020,7 @@ let shown='';
 function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
   if($('wn').textContent!==m.me)$('wn').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
   if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
-    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+btn(wayName(m),'way')+'<div class="two">'+btn('Narrator: '+esc(narName(m)),'cast')+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is a surprise.</p>')+btn('Change your character','look')}
+    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+'<div class="tiles">'+btn('<small>Answers</small>'+(m.mic?'Straight to mic':'Buzzer first'),'way')+btn('<small>Narrator</small>'+esc(narName(m)),'cast')+btn('<small>TV sound</small>'+(m.snd?'On':'Off'),'snd')+btn('<small>Character</small>Change','look')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is a surprise.</p>'+btn('Change your character','look'))}
   if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100*(m.mul||1))+'</button>').join('')).join('')+'</div>'}}
   if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?(m.mic?'Listen first':'Locked'):m.mic?(micOn?'Hold to answer':'Tap to answer'):hit===m.k+'/'+m.n?'Buzzed!':'Buzz!';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
   if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}

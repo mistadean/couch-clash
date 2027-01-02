@@ -36,4 +36,4 @@ function ask(o){return new Promise(done=>{let over=false;const end=v=>{if(!over)
   fetch(AI,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(o)}).then(r=>r.json()).then(r=>end(r.why?{fail:r.why,heard:r.heard}:r)).catch(()=>end({fail:'net'}))})}
 /* the mouth on the phone's button. o = how far it is open, 0 to 1. lips() is in cast.js */
 const MOUTH='<canvas width="400" height="330" aria-hidden="true"></canvas>';
-function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,400,330);lips(g,o,lip)}
+function gape(box,o,lip){o=Math.max(0,Math.min(1,o));const c=box.firstChild;if(!c)return;const g=c.getContext('2d');g.clearRect(0,0,400,330);lips(g,o,lip);/* shut lips only fill the top of the picture, so sit them in the middle */c.style.transform='translateY('+Math.round((1-o)*13)+'%)'}
