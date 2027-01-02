@@ -786,7 +786,27 @@ const PICS=[
  {img:"italy.png",q:"A country that never takes its boots off.",a:"Italy",also:"",x:["Croatia", "Portugal", "Cuba"]},
  {img:"india.png",q:"Over a billion people fit in here.",a:"India",also:"",x:["Pakistan", "Saudi Arabia", "Brazil"]},
  {img:"chile.png",q:"A country that skipped width entirely.",a:"Chile",also:"",x:["Argentina", "Peru", "Panama"]},
- {img:"norway.png",q:"More fjords than straight lines.",a:"Norway",also:"",x:["Sweden", "Finland", "Scotland"]}]}];
+ {img:"norway.png",q:"More fjords than straight lines.",a:"Norway",also:"",x:["Sweden", "Finland", "Scotland"]}]},
+{name:"Get in Shape",qs:[
+ {img:"japan.png",q:"Four big islands, and very punctual trains.",a:"Japan",also:"",x:["The Philippines","Taiwan","Indonesia"]},
+ {img:"thailand.png",q:"Locals say it looks like an elephant's head.",a:"Thailand",also:"",x:["Laos","Cambodia","Myanmar"]},
+ {img:"cuba.png",q:"Locals say it looks like a crocodile.",a:"Cuba",also:"",x:["Jamaica","Puerto Rico","Haiti"]},
+ {img:"iceland.png",q:"It's green. It's the other one that's icy.",a:"Iceland",also:"",x:["Greenland","Ireland","Svalbard"]}]},
+{name:"Outline of Duty",qs:[
+ {img:"nz.png",q:"World maps keep forgetting this one.",a:"New Zealand",also:"",x:["Tasmania","Fiji","Japan"]},
+ {img:"portugal.png",q:"Spain's neighbour, with better tarts.",a:"Portugal",also:"",x:["Albania","Israel","Chile"]},
+ {img:"france.png",q:"They call it the Hexagon.",a:"France",also:"",x:["Spain","Germany","Poland"]},
+ {img:"croatia.png",q:"All coast, bent like a boomerang.",a:"Croatia",also:"",x:["Slovenia","Bosnia","Serbia"]}]},
+{name:"Red Flags",qs:[
+ {img:"f_ch.jpg",q:"Neutral, except about cheese.",a:"Switzerland",also:"",x:["Denmark","Austria","England"]},
+ {img:"f_vn.jpg",q:"One gold star. Great soup, though.",a:"Vietnam",also:"",x:["China","Laos","North Korea"]},
+ {img:"f_tr.jpg",q:"Its name is also Christmas lunch.",a:"Turkey",also:"turkiye",x:["Tunisia","Pakistan","Algeria"]},
+ {img:"f_sg.jpg",q:"Leave your chewing gum at home.",a:"Singapore",also:"",x:["Indonesia","Malaysia","Bahrain"]}]},
+{name:"Flagging Down",qs:[
+ {img:"f_de.jpg",q:"Black, red, gold, and early for the meeting.",a:"Germany",also:"",x:["Belgium","Lithuania","Romania"]},
+ {img:"f_fi.jpg",q:"White snow, and a sauna out the back.",a:"Finland",also:"",x:["Norway","Sweden","Iceland"]},
+ {img:"f_ph.jpg",q:"Fly it upside down, and the country's at war.",a:"Philippines",also:"the philippines",x:["Czechia","Cuba","Puerto Rico"]},
+ {img:"f_ie.jpg",q:"Flip it around, and you're in Ivory Coast.",a:"Ireland",also:"",x:["Italy","India","Hungary"]}]}];
 /* More categories, added January 2027. MORE1 is for round one, MORE2 for round two, ENDS for the final. Add new ones to the end of each list */
 const MORE1=[
 {name:"Starts With G",qs:[
@@ -1148,7 +1168,187 @@ const MORE1=[
  {q:"It sleeps four, says the box. The box is lying.",a:"Tent",also:"a tent",x:["Hammock","Caravan","Sleeping bag"]},
  {q:"Bush bread, cooked in the coals.",a:"Damper",also:"",x:["Sourdough","Focaccia","Pumpernickel"]},
  {q:"The swagman waited while this boiled.",a:"Billy",also:"his billy, the billy",x:["Kettle","Jumbuck","Tucker bag"]},
- {q:"Aussies warn every tourist about this falling animal.",a:"Drop bear",also:"drop bears, a drop bear",x:["Bunyip","Hoop snake","Yowie"]}]}];
+ {q:"Aussies warn every tourist about this falling animal.",a:"Drop bear",also:"drop bears, a drop bear",x:["Bunyip","Hoop snake","Yowie"]}]},
+{name:"Starts With A",qs:[
+ {q:"It stops a ship, or reads the news.",a:"Anchor",also:"an anchor",x:["Admiral","Antenna","Anvil"]},
+ {q:"Squeeze it, and the party's over.",a:"Accordion",also:"an accordion",x:["Alto sax","Amplifier","Autoharp"]},
+ {q:"Snow, arriving all at once.",a:"Avalanche",also:"an avalanche",x:["Arctic","Alps","Antarctica"]},
+ {q:"Its name is written backwards on the front.",a:"Ambulance",also:"an ambulance",x:["Aeroplane","Army tank","Audi"]}]},
+{name:"Starts With D",qs:[
+ {q:"Push one over, and they all go.",a:"Domino",also:"dominoes, a domino",x:["Dice","Dartboard","Drum"]},
+ {q:"No rain, no grass, one sad farmer.",a:"Drought",also:"a drought",x:["Desert","Dust storm","Deluge"]},
+ {q:"He asks about your holiday with both hands in your mouth.",a:"Dentist",also:"a dentist, the dentist",x:["Doctor","Detective","Driver"]},
+ {q:"The best part is missing from the middle.",a:"Doughnut",also:"donut, a doughnut",x:["Dumpling","Danish","Digestive"]}]},
+{name:"Starts With F",qs:[
+ {q:"All that's left of a dinosaur. Museums love them.",a:"Fossil",also:"fossils, a fossil",x:["Footprint","Feather","Fang"]},
+ {q:"Blow across it, not into it.",a:"Flute",also:"a flute",x:["French horn","Fiddle","Fife"]},
+ {q:"It's a dessert with advice inside.",a:"Fortune cookie",also:"a fortune cookie",x:["Fairy bread","Fruitcake","Flan"]},
+ {q:"The sun gives redheads these.",a:"Freckles",also:"freckle",x:["Flakes","Frowns","Fringes"]}]},
+{name:"Starts With S",qs:[
+ {q:"Every eighties ballad stopped for a solo on this.",a:"Saxophone",also:"sax, a saxophone",x:["Synthesizer","Sitar","Steel drum"]},
+ {q:"A photo of you, by you, for everyone.",a:"Selfie",also:"a selfie",x:["Snapshot","Sketch","Slideshow"]},
+ {q:"A straw for breathing under water.",a:"Snorkel",also:"a snorkel",x:["Scuba tank","Sponge","Submarine"]},
+ {q:"All bones, no body.",a:"Skeleton",also:"a skeleton",x:["Skull","Spectre","Spine"]}]},
+{name:"Ends in Et",qs:[
+ {q:"Cyclists have to wear one. So did knights.",a:"Helmet",also:"a helmet",x:["Bonnet","Gauntlet","Corset"]},
+ {q:"Tiptoes, tights and terrible pain.",a:"Ballet",also:"the ballet",x:["Minuet","Duet","Cabaret"]},
+ {q:"It goes to space, or in a salad.",a:"Rocket",also:"a rocket",x:["Comet","Planet","Beet"]},
+ {q:"Linus from Peanuts never lets go of his.",a:"Blanket",also:"a blanket, security blanket",x:["Jacket","Trumpet","Basket"]}]},
+{name:"Double Agents",qs:[
+ {q:"Trees have it. Dogs do it.",a:"Bark",also:"",x:["Leaves","Howl","Roots"]},
+ {q:"It balances a ball, or closes an envelope.",a:"Seal",also:"a seal",x:["Stamp","Clown","Walrus"]},
+ {q:"It lifts steel, or stands in a pond on one leg.",a:"Crane",also:"a crane",x:["Hoist","Flamingo","Forklift"]},
+ {q:"It holds the beer, or throws the baseball.",a:"Pitcher",also:"a pitcher",x:["Jug","Catcher","Mug"]}]},
+{name:"Drawer of Doom",qs:[
+ {q:"No wine without it, unless it's a screw top.",a:"Corkscrew",also:"a corkscrew, bottle opener",x:["Can opener","Peeler","Skewer"]},
+ {q:"You must click these twice before you barbecue.",a:"Tongs",also:"a pair of tongs",x:["Scissors","Pliers","Chopsticks"]},
+ {q:"It drains the pasta, and makes a decent hat.",a:"Colander",also:"strainer, a colander",x:["Saucepan","Ladle","Mixing bowl"]},
+ {q:"Cartoon wives wait behind the door with this.",a:"Rolling pin",also:"a rolling pin",x:["Frying pan","Spatula","Cleaver"]}]},
+{name:"One Potato, Two Potato",qs:[
+ {q:"In England, these come with fish and a seagull.",a:"Chips",also:"chip, fries, hot chips",x:["Crisps","Peas","Gems"]},
+ {q:"Bangers need this.",a:"Mash",also:"mashed potato, mashed potatoes",x:["Gravy","Peas","Coleslaw"]},
+ {q:"Macca's serves it at breakfast. It's shaped like soap.",a:"Hash brown",also:"hash browns, a hash brown",x:["Potato cake","Rosti","Croquette"]},
+ {q:"At the pub, they come with sour cream and sweet chilli.",a:"Wedges",also:"potato wedges",x:["Skins","Gnocchi","Gems"]}]},
+{name:"Cake Tin",qs:[
+ {q:"Sponge, chocolate, coconut, and somehow patriotic.",a:"Lamington",also:"lamingtons, a lamington",x:["Neenish tart","Swiss roll","Fairy cake"]},
+ {q:"It's cheese, on a biscuit, and it's dessert.",a:"Cheesecake",also:"a cheesecake",x:["Trifle","Custard tart","Mud cake"]},
+ {q:"He ran from everyone, then trusted a fox.",a:"The Gingerbread Man",also:"gingerbread man, gingerbread",x:["The Pillsbury Doughboy","The Muffin Man","Mr Kipling"]},
+ {q:"Cake for one. Nobody stops at one.",a:"Cupcake",also:"a cupcake, cupcakes",x:["Scone","Slice","Loaf"]}]},
+{name:"Smoko Break",qs:[
+ {q:"Mario's actual job.",a:"Plumber",also:"a plumber, plumbing",x:["Painter","Chef","Gardener"]},
+ {q:"Don't do this job with wet hands.",a:"Electrician",also:"an electrician, sparky",x:["Tiler","Bricklayer","Glazier"]},
+ {q:"Jesus had this trade before he went on tour.",a:"Carpenter",also:"a carpenter, carpentry, chippy",x:["Shepherd","Fisherman","Stonemason"]},
+ {q:"The baker and the candlestick maker's mate.",a:"Butcher",also:"the butcher",x:["Cobbler","Tailor","Barber"]}]},
+{name:"Cape Fear",qs:[
+ {q:"Her lasso makes you tell the truth.",a:"Wonder Woman",also:"",x:["Catwoman","Supergirl","Black Widow"]},
+ {q:"He went to war with a shield and no gun.",a:"Captain America",also:"",x:["Ant-Man","Hawkeye","The Flash"]},
+ {q:"Billionaire, genius, and mostly a suit.",a:"Iron Man",also:"tony stark",x:["Lex Luthor","Green Lantern","Doctor Strange"]},
+ {q:"Claws, sideburns, and played by an Aussie.",a:"Wolverine",also:"logan",x:["Sabretooth","Magneto","Black Panther"]}]},
+{name:"Text Appeal",qs:[
+ {q:"Three letters, typed by someone who isn't laughing.",a:"LOL",also:"laugh out loud",x:["BRB","OMG","FYI"]},
+ {q:"Tiny yellow faces that have your feelings for you.",a:"Emojis",also:"emoji, emoticons",x:["Hashtags","Stickers","Avatars"]},
+ {q:"It thinks you meant duck. You never mean duck.",a:"Autocorrect",also:"auto correct, predictive text",x:["Spam","Voicemail","Siri"]},
+ {q:"They never text back. It's named after something at Halloween.",a:"Ghosting",also:"ghosted",x:["Trolling","Catfishing","Spamming"]}]},
+{name:"Social Climbers",qs:[
+ {q:"Your nephew dances here for strangers.",a:"TikTok",also:"tick tock, tik tok",x:["Spotify","Reddit","Snapchat"]},
+ {q:"Where you learn plumbing at eleven at night.",a:"YouTube",also:"you tube",x:["Netflix","Twitch","Wikipedia"]},
+ {q:"Your lunch, with a filter on it.",a:"Instagram",also:"insta",x:["Pinterest","Tinder","Twitter"]},
+ {q:"Everyone here is thrilled to announce something.",a:"LinkedIn",also:"linked in",x:["Gmail","Zoom","Slack"]}]},
+{name:"Sitcom Down",qs:[
+ {q:"Michael Scott runs this place, badly.",a:"The Office",also:"office",x:["Parks and Recreation","Cheers","Scrubs"]},
+ {q:"It's a show about nothing.",a:"Seinfeld",also:"",x:["Frasier","Everybody Loves Raymond","The Nanny"]},
+ {q:"Basil runs the worst hotel in Torquay.",a:"Fawlty Towers",also:"",x:["Dad's Army","Blackadder","Yes Minister"]},
+ {q:"Two foxy ladies from Fountain Lakes.",a:"Kath and Kim",also:"kath & kim",x:["Absolutely Fabulous","The Castle","Packed to the Rafters"]}]},
+{name:"Kick Off",qs:[
+ {q:"Twelve yards, one keeper, and a nation in tears.",a:"Penalty",also:"a penalty, penalty kick, penalty shootout",x:["Corner","Throw-in","Free kick"]},
+ {q:"No one has ever explained this soccer rule to their partner.",a:"Offside",also:"the offside rule, offside rule",x:["Handball","Extra time","Advantage"]},
+ {q:"See this, and it's an early shower.",a:"Red card",also:"a red card",x:["White flag","Yellow card","Whistle"]},
+ {q:"The only one on the team allowed to use hands.",a:"Goalkeeper",also:"keeper, goalie, the goalkeeper",x:["Striker","Captain","Sweeper"]}]},
+{name:"It's Just Not Cricket",qs:[
+ {q:"Australia and England fight over this tiny urn.",a:"The Ashes",also:"ashes",x:["The Bledisloe Cup","The Claret Jug","The Ryder Cup"]},
+ {q:"Three sticks, or the end of the day's play.",a:"Stumps",also:"the stumps, stump",x:["Bails","Slips","Pads"]},
+ {q:"Three wickets in three balls.",a:"Hat-trick",also:"hat trick, a hat trick",x:["Maiden over","Full toss","Triple play"]},
+ {q:"A hundred runs, and a wave of the bat.",a:"Century",also:"a century, a ton, ton",x:["Innings","Boundary","Duck"]}]},
+{name:"Dad Jokes",qs:[
+ {q:"What's brown and sticky?",a:"A stick",also:"stick",x:["Honey","Mud","Caramel"]},
+ {q:"What's orange, and sounds like a parrot?",a:"A carrot",also:"carrot",x:["A pumpkin","A goldfish","A mango"]},
+ {q:"What do you call a bear with no teeth?",a:"A gummy bear",also:"gummy bear, gummy",x:["A koala","A teddy bear","A polar bear"]},
+ {q:"What do you call a bull that's asleep?",a:"A bulldozer",also:"bulldozer",x:["A couch cow","A bullfrog","A bed bull"]}]},
+{name:"Riddle Me This",qs:[
+ {q:"It gets wetter while it dries.",a:"A towel",also:"towel",x:["Soap","Rain","A hairdryer"]},
+ {q:"It has a neck, but no head.",a:"A bottle",also:"bottle",x:["A giraffe","A coin","A snail"]},
+ {q:"The more you take, the more you leave behind.",a:"Footsteps",also:"steps, footprints, a step",x:["Photos","Money","Breaths"]},
+ {q:"It's full of holes, and still holds water.",a:"A sponge",also:"sponge",x:["A net","A bucket","Swiss cheese"]}]},
+{name:"Nanna Always Said",qs:[
+ {q:"Too many cooks spoil this.",a:"The broth",also:"broth, soup",x:["The cake","The stew","The party"]},
+ {q:"A watched pot never does this.",a:"Boils",also:"boil, boiling",x:["Cools","Breaks","Sings"]},
+ {q:"People in glass houses shouldn't throw these.",a:"Stones",also:"stone, rocks",x:["Parties","Plates","Tantrums"]},
+ {q:"One bird in your hand beats two in here.",a:"The bush",also:"in the bush, bush, a bush",x:["The cage","The oven","The nest"]}]},
+{name:"Zoo Do You Think You Are?",qs:[
+ {q:"Everyone ignores it, and it takes up the whole room.",a:"The elephant",also:"elephant, elephant in the room",x:["The gorilla","The hippo","The bear"]},
+ {q:"Tell the secret, and you've let this out of the bag.",a:"The cat",also:"cat",x:["The ferret","The snake","The rabbit"]},
+ {q:"One stone, two of these.",a:"Birds",also:"two birds, bird",x:["Rabbits","Windows","Fish"]},
+ {q:"Grab the bull by these.",a:"The horns",also:"horns, horn",x:["The tail","The ears","The nose"]}]},
+{name:"Face Value",qs:[
+ {q:"Longer lashes, and messier crying.",a:"Mascara",also:"",x:["Blush","Eyeliner","Foundation"]},
+ {q:"You can put it on a pig. It's still a pig.",a:"Lipstick",also:"",x:["Perfume","Glitter","A wig"]},
+ {q:"Pluck too many, and you look surprised forever.",a:"Eyebrows",also:"eyebrow, brows",x:["Eyelashes","Nose hairs","Freckles"]},
+ {q:"Two dents that make a smile cuter.",a:"Dimples",also:"dimple",x:["Wrinkles","Cheekbones","Fangs"]}]},
+{name:"Furniture Removal",qs:[
+ {q:"It eats coins, remotes, and the good pen.",a:"The couch",also:"couch, sofa, lounge, a couch",x:["The desk","The bookcase","The piano"]},
+ {q:"Every sibling fights for the top of this.",a:"Bunk bed",also:"bunk beds, a bunk bed, bunk",x:["Ladder","Hammock","Cot"]},
+ {q:"It moves all day, and goes nowhere.",a:"Rocking chair",also:"a rocking chair",x:["Footstool","Recliner","Wheelbarrow"]},
+ {q:"It's Narnia's front door.",a:"Wardrobe",also:"a wardrobe, the wardrobe",x:["Fireplace","Mirror","Bookcase"]}]},
+{name:"Plane Speaking",qs:[
+ {q:"Your worst photo, in a little book.",a:"Passport",also:"a passport, your passport",x:["Boarding pass","Visa","Yearbook"]},
+ {q:"It's 3 am in Paris, and your body wants lunch.",a:"Jet lag",also:"jetlag",x:["Insomnia","Vertigo","Homesickness"]},
+ {q:"Speed bumps in the sky.",a:"Turbulence",also:"",x:["Take-off","Wind shear","Autopilot"]},
+ {q:"It goes round and round, without your bag.",a:"Baggage carousel",also:"luggage carousel, carousel, baggage claim",x:["Revolving door","Escalator","Propeller"]}]},
+{name:"Fair Enough",qs:[
+ {q:"Queue for an hour, then scream for a minute.",a:"Roller coaster",also:"a roller coaster, rollercoaster",x:["Water slide","Haunted house","Chairlift"]},
+ {q:"You drive badly here on purpose.",a:"Dodgems",also:"dodgem cars, bumper cars",x:["Go-karts","Monorail","Mini golf"]},
+ {q:"Horses on poles, and nobody ever wins.",a:"Merry-go-round",also:"carousel, merry go round",x:["Rodeo","Teacups","Pirate ship"]},
+ {q:"Ten clowns, open mouths, one ping pong ball.",a:"Laughing clowns",also:"the laughing clowns, clowns, sideshow clowns",x:["Hoopla","Whack-a-mole","Coconut shy"]}]},
+{name:"Shop Till You Drop",qs:[
+ {q:"Hammers, pot plants and a snag on Saturdays.",a:"Bunnings",also:"bunnings warehouse",x:["Officeworks","Harvey Norman","Mitre 10"]},
+ {q:"You went in for milk and came out with a kayak.",a:"Aldi",also:"",x:["Coles","Kmart","David Jones"]},
+ {q:"You throw it out the day before you need it.",a:"Receipt",also:"the receipt, a receipt",x:["Coupon","Loyalty card","Price tag"]},
+ {q:"One wheel always has its own plans.",a:"Trolley",also:"shopping trolley, a trolley, shopping cart",x:["Basket","Checkout","Escalator"]}]},
+{name:"Postcard Perfect",qs:[
+ {q:"Its lifeguards got their own TV show.",a:"Bondi Beach",also:"bondi",x:["Manly","Cottesloe","Noosa"]},
+ {q:"It's big, it's red, and you can't climb it any more.",a:"Uluru",also:"ayers rock",x:["Kata Tjuta","The Bungle Bungles","Hanging Rock"]},
+ {q:"It's alive, and you can see it from space.",a:"The Great Barrier Reef",also:"great barrier reef, barrier reef",x:["Kakadu","Fraser Island","Ningaloo"]},
+ {q:"Sydney's harbourside rides. You walk in through a mouth.",a:"Luna Park",also:"",x:["Dreamworld","Movie World","Wonderland"]}]},
+{name:"Garden Variety",qs:[
+ {q:"It starts at 7 am on Sunday, next door.",a:"Lawn mower",also:"a lawn mower, lawnmower, mower",x:["Hedge trimmer","Chainsaw","Sprinkler"]},
+ {q:"Rotting scraps, but smug about it.",a:"Compost",also:"",x:["Mulch","Fertiliser","Topsoil"]},
+ {q:"Plants nobody invited.",a:"Weeds",also:"weed",x:["Ferns","Succulents","Herbs"]},
+ {q:"Florists triple its price on the 14th of February.",a:"Rose",also:"roses, red rose, red roses, a rose",x:["Carnation","Lily","Orchid"]}]},
+{name:"Jurassic Lark",qs:[
+ {q:"Big plates on its back, tiny walnut of a brain.",a:"Stegosaurus",also:"",x:["Triceratops","Diplodocus","Ankylosaurus"]},
+ {q:"It opened the kitchen door in Jurassic Park.",a:"Velociraptor",also:"raptor, a raptor",x:["T. rex","Iguanodon","Spinosaurus"]},
+ {q:"It flew, and it wasn't really a dinosaur.",a:"Pterodactyl",also:"pterosaur, pteranodon",x:["Archaeopteryx","Plesiosaur","Brontosaurus"]},
+ {q:"It ruined everything for the dinosaurs in one day.",a:"Asteroid",also:"an asteroid, meteor, a meteor, meteorite",x:["Flood","Ice age","Earthquake"]}]},
+{name:"Hogwarts Express",qs:[
+ {q:"Half giant, full softie, and terrible with dragons.",a:"Hagrid",also:"rubeus hagrid",x:["Dumbledore","Snape","Filch"]},
+ {q:"She did the homework for all three of them.",a:"Hermione",also:"hermione granger",x:["Ginny","Luna","McGonagall"]},
+ {q:"It's played on broomsticks, and the rules make no sense.",a:"Quidditch",also:"",x:["Hopscotch","Lacrosse","Exploding Snap"]},
+ {q:"Harry sleeps in the cupboard under these.",a:"The stairs",also:"stairs, staircase",x:["The sink","The roof","The bed"]}]},
+{name:"Somewhere Over the Rainbow",qs:[
+ {q:"Dorothy told Toto they weren't here any more.",a:"Kansas",also:"",x:["Texas","Oklahoma","Nebraska"]},
+ {q:"He wanted a heart, and some oil.",a:"The Tin Man",also:"tin man",x:["The Scarecrow","The Wizard","The Lion"]},
+ {q:"He wanted courage.",a:"The Cowardly Lion",also:"lion, the lion, cowardly lion",x:["The Scarecrow","The Tin Man","Toto"]},
+ {q:"The Wizard lives here. Green is compulsory.",a:"Emerald City",also:"the emerald city",x:["Munchkinland","Narnia","Gotham City"]}]},
+{name:"Cocoa Loco",qs:[
+ {q:"Triangles that attack the roof of your mouth.",a:"Toblerone",also:"",x:["Crunchie","Terry's Orange","Cadbury Roses"]},
+ {q:"Four fingers and a break.",a:"Kit Kat",also:"kitkat",x:["Twix","Time Out","Cherry Ripe"]},
+ {q:"It's a frog. It's chocolate. It used to cost ten cents.",a:"Freddo",also:"freddo frog, freddo frogs",x:["Caramello Koala","Milky Way","Chomp"]},
+ {q:"A hazelnut in gold foil, for ambassadors.",a:"Ferrero Rocher",also:"ferrero",x:["Lindt","Baci","After Eight"]}]},
+{name:"Soft Drinking Problem",qs:[
+ {q:"Its secret recipe sits in a vault in Atlanta.",a:"Coca-Cola",also:"coke, coca cola",x:["Pepsi","Fanta","Dr Pepper"]},
+ {q:"Kelis brought all the boys to the yard with hers.",a:"Milkshake",also:"a milkshake, my milkshake",x:["Smoothie","Slushie","Cordial"]},
+ {q:"What life wants you to make.",a:"Lemonade",also:"",x:["Orange juice","Cider","Punch"]},
+ {q:"It gives you wings, and a racing heart.",a:"Red Bull",also:"",x:["Gatorade","Monster","Powerade"]}]},
+{name:"Happily Ever Laughter",qs:[
+ {q:"She left one on the stairs. It only fits her.",a:"Glass slipper",also:"a glass slipper, slipper, shoe",x:["Tiara","Ball gown","Magic mirror"]},
+ {q:"She pricked her finger, and slept for a hundred years.",a:"Sleeping Beauty",also:"aurora, briar rose",x:["Snow White","Thumbelina","Belle"]},
+ {q:"Belle came for her father, and stayed for his library.",a:"The Beast",also:"beast",x:["Gaston","Prince Charming","Shrek"]},
+ {q:"He won't grow up, and he can't keep his shadow.",a:"Peter Pan",also:"",x:["Captain Hook","Pinocchio","The Little Prince"]}]},
+{name:"Body Talks Back",qs:[
+ {q:"It's ticklish, and it needs deodorant.",a:"Armpit",also:"armpits, underarm",x:["Foot","Knee","Neck"]},
+ {q:"You have an innie or an outie.",a:"Belly button",also:"navel, a belly button",x:["Nostril","Ear lobe","Elbow"]},
+ {q:"It tastes, it talks, and it's rude to poke it out.",a:"Tongue",also:"the tongue, your tongue",x:["Lip","Tooth","Finger"]},
+ {q:"Some people have two, if they look down.",a:"Chin",also:"a chin, chins",x:["Nose","Forehead","Shoulder"]}]},
+{name:"Hocus Pocus",qs:[
+ {q:"It lives in the magician's hat.",a:"Rabbit",also:"a rabbit, bunny, white rabbit",x:["Mouse","Dove","Snake"]},
+ {q:"The magic word. Now check your wallet.",a:"Abracadabra",also:"",x:["Bibbidi-bobbidi-boo","Shazam","Alakazam"]},
+ {q:"He could get out of anything, upside down, in chains.",a:"Harry Houdini",also:"houdini",x:["David Copperfield","Siegfried and Roy","Merlin"]},
+ {q:"He keeps five balls in the air for a living.",a:"Juggler",also:"a juggler, juggling",x:["Acrobat","Lion tamer","Tightrope walker"]}]},
+{name:"Noise Complaint",qs:[
+ {q:"The real reason for separate bedrooms.",a:"Snoring",also:"snore, snores",x:["Talking","Coughing","Crickets"]},
+ {q:"The present you buy for your enemy's child.",a:"Drums",also:"drum kit, a drum, drum, drum set",x:["Piano","Harp","Guitar"]},
+ {q:"This bird laughs at you at five in the morning.",a:"Kookaburra",also:"a kookaburra",x:["Galah","Lorikeet","Rooster"]},
+ {q:"It moves your neighbour's leaves to your place.",a:"Leaf blower",also:"a leaf blower, blower",x:["Rake","Pool cleaner","Whipper snipper"]}]}];
 const MORE2=[
 {name:"Under the Microscope",qs:[
  {q:"The powerhouse of the cell. You remembered one thing.",a:"Mitochondria",also:"mitochondrion",x:["Nucleus", "Ribosome", "Membrane"]},
@@ -1514,7 +1714,187 @@ const MORE2=[
  {q:"Buzz, bang and splat are all this.",a:"Onomatopoeia",also:"",x:["Alliteration","Metaphor","Hyperbole"]},
  {q:"Deafening silence is one. So is jumbo shrimp.",a:"Oxymoron",also:"an oxymoron",x:["Simile","Pun","Cliche"]},
  {q:"Listen turns into silent. That's one.",a:"Anagram",also:"an anagram",x:["Synonym","Pseudonym","Pangram"]},
- {q:"Their, there and they're.",a:"Homophones",also:"homophone, homonyms, homonym",x:["Antonyms","Prepositions","Plurals"]}]}];
+ {q:"Their, there and they're.",a:"Homophones",also:"homophone, homonyms, homonym",x:["Antonyms","Prepositions","Plurals"]}]},
+{name:"Oval Office Politics",qs:[
+ {q:"Dallas, November 1963.",a:"John F. Kennedy",also:"jfk, kennedy, john kennedy",x:["Lyndon Johnson","Dwight Eisenhower","Harry Truman"]},
+ {q:"First to get the job, with the worst false teeth.",a:"George Washington",also:"washington",x:["Thomas Jefferson","John Adams","James Madison"]},
+ {q:"He acted with a chimp, then ran America.",a:"Ronald Reagan",also:"reagan",x:["Jimmy Carter","Gerald Ford","George Bush"]},
+ {q:"The teddy bear is named after him.",a:"Theodore Roosevelt",also:"teddy roosevelt, roosevelt",x:["Franklin Pierce","William Taft","Woodrow Wilson"]}]},
+{name:"Heads Will Roll",qs:[
+ {q:"France's quickest haircut, named after a doctor.",a:"Guillotine",also:"the guillotine",x:["Gallows","Rack","Axe"]},
+ {q:"Henry's second wife. She gave him a daughter, and lost her head.",a:"Anne Boleyn",also:"boleyn",x:["Jane Seymour","Catherine Parr","Anne of Cleves"]},
+ {q:"He ran the Reign of Terror, until it came for him.",a:"Robespierre",also:"maximilien robespierre",x:["Danton","Marat","Voltaire"]},
+ {q:"Salome danced, and asked for his head on a plate.",a:"John the Baptist",also:"",x:["Saint Peter","Samson","Herod"]}]},
+{name:"Sit Down Protest",qs:[
+ {q:"She kept her seat on a bus in Montgomery.",a:"Rosa Parks",also:"",x:["Harriet Tubman","Maya Angelou","Coretta King"]},
+ {q:"They wanted the vote, and chained themselves to railings.",a:"Suffragettes",also:"suffragette, suffragists",x:["Chartists","Luddites","Levellers"]},
+ {q:"Beijing, 1989: one man, two shopping bags, a row of tanks.",a:"Tiananmen Square",also:"tiananmen",x:["The Forbidden City","Red Square","The Great Wall"]},
+ {q:"The New York bar where Pride began.",a:"Stonewall",also:"stonewall inn, the stonewall inn",x:["Studio 54","The Cotton Club","The Cavern"]}]},
+{name:"Terra Cognita",qs:[
+ {q:"They crossed Australia, and forgot about getting back.",a:"Burke and Wills",also:"burke & wills",x:["Bass and Flinders","Blaxland and Lawson","Hume and Hovell"]},
+ {q:"He ran the First Fleet, then the whole colony.",a:"Arthur Phillip",also:"phillip, governor phillip, captain phillip",x:["William Bligh","James Cook","Lachlan Macquarie"]},
+ {q:"Cook landed here. The convicts were promised meadows.",a:"Botany Bay",also:"",x:["Port Jackson","Moreton Bay","Hobart"]},
+ {q:"Ballarat's gold miners made their stand here.",a:"Eureka Stockade",also:"the eureka stockade, eureka",x:["Sovereign Hill","Lambing Flat","Glenrowan"]}]},
+{name:"Lab Partners",qs:[
+ {q:"A Brief History of Time. You stopped at page thirty.",a:"Stephen Hawking",also:"hawking",x:["Carl Sagan","Richard Feynman","Brian Cox"]},
+ {q:"She moved in with the chimps.",a:"Jane Goodall",also:"goodall",x:["Dian Fossey","Rachel Carson","Rosalind Franklin"]},
+ {q:"He said Earth moves. The Church took 350 years to agree.",a:"Galileo",also:"galileo galilei",x:["Copernicus","Kepler","Ptolemy"]},
+ {q:"Milk is safe, thanks to this Frenchman.",a:"Louis Pasteur",also:"pasteur",x:["Joseph Lister","Edward Jenner","Robert Koch"]}]},
+{name:"Mission Control",qs:[
+ {q:"Houston, this mission had a problem.",a:"Apollo 13",also:"apollo thirteen",x:["Apollo 11","Challenger","Gemini 8"]},
+ {q:"A stray from Moscow, and first dog in orbit.",a:"Laika",also:"",x:["Belka","Lassie","Balto"]},
+ {q:"It killed the cat, and it's driving around Mars.",a:"Curiosity",also:"the curiosity rover",x:["Opportunity","Perseverance","Spirit"]},
+ {q:"It left in 1977 with a golden record for the aliens.",a:"Voyager",also:"voyager one, voyager 1, voyager two",x:["Sputnik","Pioneer","Cassini"]}]},
+{name:"Sea Here",qs:[
+ {q:"Planes and ships vanish here. So do facts.",a:"Bermuda Triangle",also:"the bermuda triangle",x:["The Sargasso Sea","The Coral Triangle","Loch Ness"]},
+ {q:"It's called a sea. It's the world's biggest lake.",a:"Caspian Sea",also:"the caspian sea, caspian",x:["The Black Sea","The Baltic Sea","The Aral Sea"]},
+ {q:"The biggest ocean. Magellan thought it looked calm.",a:"Pacific",also:"the pacific, pacific ocean",x:["Atlantic","Indian","Southern"]},
+ {q:"Sailors' worst corner, at the bottom of South America.",a:"Cape Horn",also:"",x:["Cape of Good Hope","Cape Town","Cape Verde"]}]},
+{name:"No Man Is an Island",qs:[
+ {q:"Italy's boot is kicking this.",a:"Sicily",also:"",x:["Sardinia","Capri","Elba"]},
+ {q:"Napoleon was born on this island.",a:"Corsica",also:"",x:["Sardinia","Saint Helena","Malta"]},
+ {q:"Every Aussie's first tattoo happened here.",a:"Bali",also:"",x:["Phuket","Lombok","Fiji"]},
+ {q:"Greece's biggest island, where the Minotaur lived.",a:"Crete",also:"",x:["Rhodes","Corfu","Mykonos"]}]},
+{name:"City Slickers",qs:[
+ {q:"Streets flooded. Please send boats.",a:"Venice",also:"",x:["Amsterdam","Bruges","Naples"]},
+ {q:"A huge Jesus watches over this city's beaches.",a:"Rio de Janeiro",also:"rio",x:["Sao Paulo","Lisbon","Salvador"]},
+ {q:"Canals, bicycles, and very relaxing brownies.",a:"Amsterdam",also:"",x:["Copenhagen","Brussels","Rotterdam"]},
+ {q:"A castle, a comedy festival, and a lot of bagpipes.",a:"Edinburgh",also:"",x:["Glasgow","Dublin","Inverness"]}]},
+{name:"Rolling on the River",qs:[
+ {q:"India's holiest river.",a:"Ganges",also:"the ganges, ganga",x:["Indus","Brahmaputra","Mekong"]},
+ {q:"Huckleberry Finn floated down it. Spelling it is harder.",a:"Mississippi",also:"the mississippi, mississippi river",x:["Missouri","Colorado","Hudson"]},
+ {q:"London's river, past Parliament and under the bridges.",a:"Thames",also:"the thames, river thames",x:["Severn","Mersey","Avon"]},
+ {q:"The Paris Olympics swam in this. Bravely.",a:"Seine",also:"the seine, river seine",x:["Loire","Rhone","Marne"]}]},
+{name:"Border Farce",qs:[
+ {q:"A casino, a Grand Prix, and no income tax.",a:"Monaco",also:"",x:["San Marino","Andorra","Luxembourg"]},
+ {q:"Chocolate, beer, chips, and the European Union's paperwork.",a:"Belgium",also:"",x:["Austria","Denmark","The Netherlands"]},
+ {q:"Coffee began here, thanks to some lively goats.",a:"Ethiopia",also:"",x:["Colombia","Yemen","Brazil"]},
+ {q:"Tiny, sunny, and its whole island won the George Cross.",a:"Malta",also:"",x:["Cyprus","Gibraltar","Jersey"]}]},
+{name:"Starts With J",qs:[
+ {q:"The biggest planet, with a storm for a birthmark.",a:"Jupiter",also:"",x:["Janus","Juno","Juliet"]},
+ {q:"Holy to three religions, and they all want the keys.",a:"Jerusalem",also:"",x:["Jericho","Jakarta","Jordan"]},
+ {q:"The vein vampires prefer.",a:"Jugular",also:"the jugular, jugular vein",x:["Jejunum","Jawbone","Joint"]},
+ {q:"It's an Olympic event, and it's a spear.",a:"Javelin",also:"the javelin",x:["Judo","Joust","Jump"]}]},
+{name:"Starts With E",qs:[
+ {q:"The Moon gets in the way, and everyone buys silly glasses.",a:"Eclipse",also:"an eclipse, solar eclipse",x:["Equinox","Epiphany","Echo"]},
+ {q:"It's spying, with a nicer accent.",a:"Espionage",also:"",x:["Embezzlement","Extortion","Exile"]},
+ {q:"Salesmen sold all 26 volumes. Then the internet came.",a:"Encyclopedia",also:"encyclopaedia, an encyclopedia",x:["Etiquette guide","Epic poem","Essay"]},
+ {q:"Napoleon's first exile island. It didn't hold him.",a:"Elba",also:"",x:["Easter Island","Ellis Island","England"]}]},
+{name:"Starts With H",qs:[
+ {q:"Bears do it all winter. Teenagers do it till noon.",a:"Hibernation",also:"hibernate, hibernating",x:["Hygiene","Hunting","Hypnosis"]},
+ {q:"Egypt's alphabet, with birds and eyeballs.",a:"Hieroglyphics",also:"hieroglyphs, hieroglyph",x:["Haiku","Hebrew","Handwriting"]},
+ {q:"Tupac played Coachella as one. He'd been dead for years.",a:"Hologram",also:"a hologram",x:["Hallucination","Harpist","Hostage"]},
+ {q:"Cut off one head, and it grows two more.",a:"Hydra",also:"the hydra",x:["Harpy","Hades","Hyena"]}]},
+{name:"For Good Measure",qs:[
+ {q:"It sounds like time, but it's distance.",a:"Light year",also:"a light year, light-year, light years",x:["Nautical mile","Century","Lunar month"]},
+ {q:"How we measure loud.",a:"Decibels",also:"decibel",x:["Hertz","Octaves","Watts"]},
+ {q:"Order this, and get thirteen.",a:"Baker's dozen",also:"a baker's dozen, bakers dozen",x:["A gross","A score","A bushel"]},
+ {q:"Car engines are still measured in these. Hay not included.",a:"Horsepower",also:"",x:["Torque","Miles","Litres"]}]},
+{name:"Head Shrinkers",qs:[
+ {q:"There's nothing in this pill, and it works anyway.",a:"Placebo",also:"a placebo",x:["Vitamin","Antibiotic","Steroid"]},
+ {q:"Falling for your kidnapper, named after a bank robbery.",a:"Stockholm syndrome",also:"",x:["Oedipus complex","Helsinki syndrome","Paris syndrome"]},
+ {q:"You see a bat. The doctor writes something down.",a:"Inkblot test",also:"ink blot, inkblots, rorschach, rorschach test, ink blots",x:["Eye test","Lie detector","X-ray"]},
+ {q:"He rang a bell, and the dogs dribbled.",a:"Ivan Pavlov",also:"pavlov",x:["Carl Jung","B. F. Skinner","Jean Piaget"]}]},
+{name:"A Bit of a Patient",qs:[
+ {q:"He read the internet, and now he's dying.",a:"Hypochondriac",also:"a hypochondriac",x:["Insomniac","Diabetic","Amnesiac"]},
+ {q:"It's birth, through the sunroof.",a:"Caesarean",also:"c section, c-section, caesar, cesarean",x:["Epidural","Water birth","Forceps"]},
+ {q:"It stops you noticing the surgeon.",a:"Anaesthetic",also:"anesthetic, general anaesthetic, anaesthesia",x:["Antiseptic","Antibiotic","Antacid"]},
+ {q:"In emergency, this decides who waits all night.",a:"Triage",also:"",x:["Dialysis","Quarantine","Prognosis"]}]},
+{name:"Budding Genius",qs:[
+ {q:"Vanilla comes from this fussy flower.",a:"Orchid",also:"an orchid, orchids",x:["Lily","Jasmine","Magnolia"]},
+ {q:"We wear this red flower in November.",a:"Poppy",also:"a poppy, poppies",x:["Carnation","Tulip","Hibiscus"]},
+ {q:"It's purple, it's calming, and it's in nanna's drawers.",a:"Lavender",also:"",x:["Violet","Lilac","Sage"]},
+ {q:"It's a tree, kept small on purpose.",a:"Bonsai",also:"a bonsai, bonsai tree",x:["Topiary","Shrub","Sapling"]}]},
+{name:"Expensive Taste",qs:[
+ {q:"Pigs sniff it out, and chefs shave it on pasta.",a:"Truffle",also:"truffles, a truffle",x:["Saffron","Porcini","Parmesan"]},
+ {q:"Beef from a cow with a better life than you.",a:"Wagyu",also:"wagyu beef, kobe",x:["Angus","Brisket","Veal"]},
+ {q:"Fish eggs for millionaires.",a:"Caviar",also:"",x:["Oysters","Anchovies","Sashimi"]},
+ {q:"Prisoners once complained about eating it. Now it's market price.",a:"Lobster",also:"a lobster",x:["Tuna","Scallops","Octopus"]}]},
+{name:"Order In",qs:[
+ {q:"Tokyo's favourite soup, or a student's for a dollar.",a:"Ramen",also:"",x:["Miso soup","Udon","Laksa"]},
+ {q:"Deep-fried chickpeas in a wrap.",a:"Falafel",also:"felafel, falafels",x:["Kofta","Pakora","Arancini"]},
+ {q:"Indian chicken, out of a clay oven.",a:"Tandoori",also:"tandoori chicken",x:["Butter chicken","Vindaloo","Korma"]},
+ {q:"Point at trolleys until you can't stand up.",a:"Yum cha",also:"dim sum, yum char",x:["Teppanyaki","Tapas","Smorgasbord"]}]},
+{name:"Distilled Wisdom",qs:[
+ {q:"Green, and blamed for Van Gogh's bad decisions.",a:"Absinthe",also:"absinth",x:["Chartreuse","Creme de menthe","Midori"]},
+ {q:"Russia calls it little water.",a:"Vodka",also:"",x:["Schnapps","Grappa","Brandy"]},
+ {q:"The navy gave its sailors this every day.",a:"Rum",also:"",x:["Gin","Port","Bourbon"]},
+ {q:"Dublin's black stuff. It takes two minutes to pour.",a:"Guinness",also:"a guinness",x:["Jameson","Baileys","Kilkenny"]}]},
+{name:"Now Showing",qs:[
+ {q:"Nobody says Play it again, Sam in this. Look it up.",a:"Casablanca",also:"",x:["The Maltese Falcon","Roman Holiday","Sunset Boulevard"]},
+ {q:"Rosebud was a sledge. Sorry.",a:"Citizen Kane",also:"",x:["Vertigo","Rear Window","Ben-Hur"]},
+ {q:"Russell Crowe asks if you're not entertained.",a:"Gladiator",also:"",x:["Troy","Braveheart","Robin Hood"]},
+ {q:"They call it a Royale with cheese in this.",a:"Pulp Fiction",also:"",x:["Reservoir Dogs","Kill Bill","Fargo"]}]},
+{name:"Top Billing",qs:[
+ {q:"The most Oscar nominations ever, and one dingo.",a:"Meryl Streep",also:"streep",x:["Glenn Close","Katharine Hepburn","Judi Dench"]},
+ {q:"Perth's own Joker.",a:"Heath Ledger",also:"ledger",x:["Hugh Jackman","Sam Worthington","Eric Bana"]},
+ {q:"He said he'd be back, then ran California.",a:"Arnold Schwarzenegger",also:"schwarzenegger, arnie, arnold",x:["Sylvester Stallone","Bruce Willis","Clint Eastwood"]},
+ {q:"Pearls, black dress, and breakfast at a jeweller's.",a:"Audrey Hepburn",also:"hepburn",x:["Grace Kelly","Ingrid Bergman","Elizabeth Taylor"]}]},
+{name:"Box Seats",qs:[
+ {q:"A mob boss sees a therapist.",a:"The Sopranos",also:"sopranos",x:["The Wire","Ozark","Peaky Blinders"]},
+ {q:"Netflix swaps the whole royal family every two seasons.",a:"The Crown",also:"crown",x:["The Tudors","Bridgerton","Victoria"]},
+ {q:"Korean playground fun, with a terrible prize.",a:"Squid Game",also:"squid games",x:["The Hunger Games","Takeshi's Castle","Battle Royale"]},
+ {q:"Posh people upstairs, gossip downstairs.",a:"Downton Abbey",also:"",x:["Poldark","Call the Midwife","Brideshead Revisited"]}]},
+{name:"Band Aid",qs:[
+ {q:"Their album turned up on your iPhone, uninvited.",a:"U2",also:"you two, you too",x:["Coldplay","Radiohead","Snow Patrol"]},
+ {q:"Michael Hutchence sang for them.",a:"INXS",also:"in excess",x:["Midnight Oil","Cold Chisel","Crowded House"]},
+ {q:"Three brothers, high voices, Saturday Night Fever.",a:"Bee Gees",also:"the bee gees",x:["The Jacksons","The Beach Boys","Hanson"]},
+ {q:"Two brothers, one Wonderwall, no speaking.",a:"Oasis",also:"",x:["Blur","Pulp","The Verve"]}]},
+{name:"Solo Flights",qs:[
+ {q:"He set his guitar on fire, on purpose.",a:"Jimi Hendrix",also:"hendrix",x:["Eric Clapton","Jimmy Page","Carlos Santana"]},
+ {q:"She works nine to five, and owns a theme park.",a:"Dolly Parton",also:"dolly",x:["Shania Twain","Reba McEntire","Tammy Wynette"]},
+ {q:"The man in black, who walked the line.",a:"Johnny Cash",also:"",x:["Willie Nelson","Roy Orbison","Kenny Rogers"]},
+ {q:"From Ramsay Street to gold hotpants.",a:"Kylie Minogue",also:"kylie",x:["Natalie Imbruglia","Delta Goodrem","Dannii Minogue"]}]},
+{name:"Canvassing Opinions",qs:[
+ {q:"Mexico's queen of self-portraits and eyebrows.",a:"Frida Kahlo",also:"frida, kahlo",x:["Diego Rivera","Georgia O'Keeffe","Salma Hayek"]},
+ {q:"He painted The Night Watch, and himself, a lot.",a:"Rembrandt",also:"",x:["Vermeer","Rubens","Hals"]},
+ {q:"His painting shredded itself just after it sold.",a:"Banksy",also:"",x:["Damien Hirst","Jeff Koons","Keith Haring"]},
+ {q:"He painted the smile, and drew a helicopter.",a:"Leonardo da Vinci",also:"da vinci, leonardo",x:["Raphael","Botticelli","Titian"]}]},
+{name:"Character Assassination",qs:[
+ {q:"He's the doctor. He's not the monster.",a:"Frankenstein",also:"victor frankenstein, doctor frankenstein",x:["Igor","Van Helsing","Moreau"]},
+ {q:"Good doctor by day, and bad company by night.",a:"Doctor Jekyll",also:"jekyll, dr jekyll, jekyll and hyde",x:["Doctor Moreau","Dorian Gray","Doctor Watson"]},
+ {q:"Dickens's jilted bride, decades later, still in the dress.",a:"Miss Havisham",also:"havisham",x:["Estella","Little Dorrit","Mrs Danvers"]},
+ {q:"He lost a leg to a whale, and took it personally.",a:"Captain Ahab",also:"ahab",x:["Captain Nemo","Ishmael","Captain Hook"]}]},
+{name:"The Write Stuff",qs:[
+ {q:"Wonka, Matilda and the BFG are his.",a:"Roald Dahl",also:"dahl",x:["Enid Blyton","Spike Milligan","Lewis Carroll"]},
+ {q:"Maine's one-man nightmare factory.",a:"Stephen King",also:"",x:["Edgar Allan Poe","Dean Koontz","R. L. Stine"]},
+ {q:"He put a cat in a hat, and it rhymed.",a:"Dr. Seuss",also:"doctor seuss, seuss",x:["Eric Carle","Maurice Sendak","A. A. Milne"]},
+ {q:"He sold novels by the chapter, and you can tell.",a:"Charles Dickens",also:"dickens",x:["Thomas Hardy","Oscar Wilde","Leo Tolstoy"]}]},
+{name:"Good Book Club",qs:[
+ {q:"Big man, small stone.",a:"Goliath",also:"david and goliath",x:["Samson","Pharaoh","Saul"]},
+ {q:"Two of everything, and a very long boat trip.",a:"Noah",also:"",x:["Jonah","Abraham","Lot"]},
+ {q:"She ate it first, and got all the blame.",a:"Eve",also:"",x:["Mary","Ruth","Jezebel"]},
+ {q:"Thirty pieces of silver, and one kiss.",a:"Judas",also:"judas iscariot",x:["Thomas","Pontius Pilate","Barabbas"]}]},
+{name:"Gods Almighty",qs:[
+ {q:"King of the gods, and a dreadful husband.",a:"Zeus",also:"jupiter",x:["Cronus","Ares","Apollo"]},
+ {q:"Goddess of love. She arrived by seashell.",a:"Aphrodite",also:"venus",x:["Athena","Artemis","Hera"]},
+ {q:"Winged sandals then. Very dear scarves now.",a:"Hermes",also:"mercury",x:["Nike","Ares","Helios"]},
+ {q:"Greek god of wine and bad ideas.",a:"Dionysus",also:"bacchus",x:["Hephaestus","Pan","Eros"]}]},
+{name:"Borrowing Privileges",qs:[
+ {q:"Czech for forced labour. Now it vacuums.",a:"Robot",also:"robots, a robot",x:["Android","Cyborg","Drone"]},
+ {q:"Japanese for harbour wave.",a:"Tsunami",also:"",x:["Typhoon","Origami","Karate"]},
+ {q:"It began as Asian fish sauce. Now it's tomato.",a:"Ketchup",also:"tomato sauce",x:["Mustard","Relish","Chutney"]},
+ {q:"Arabic gave us this, and Year Nine never forgave it.",a:"Algebra",also:"",x:["Geometry","Calculus","Chemistry"]}]},
+{name:"When in Rome",qs:[
+ {q:"And the rest, in Latin.",a:"Et cetera",also:"etcetera, etc",x:["Ad nauseam","Ergo","Ad hoc"]},
+ {q:"Latin for somewhere else. You'll want one in court.",a:"Alibi",also:"an alibi",x:["Affidavit","Subpoena","Bail"]},
+ {q:"I forbid it, in Latin.",a:"Veto",also:"a veto",x:["Ego","Nota bene","Quorum"]},
+ {q:"The other way round, in Latin.",a:"Vice versa",also:"vise versa",x:["Status quo","Et tu","In vitro"]}]},
+{name:"Hall of Famers",qs:[
+ {q:"She won 23 Grand Slams, one of them pregnant.",a:"Serena Williams",also:"serena",x:["Steffi Graf","Venus Williams","Martina Navratilova"]},
+ {q:"He won the Masters by twelve shots, at twenty-one.",a:"Tiger Woods",also:"tiger",x:["Jack Nicklaus","Greg Norman","Phil Mickelson"]},
+ {q:"Argentina's little genius finally got his World Cup in 2022.",a:"Lionel Messi",also:"messi",x:["Cristiano Ronaldo","Neymar","Sergio Aguero"]},
+ {q:"Sydney 2000, the hooded suit, and a whole country yelling.",a:"Cathy Freeman",also:"freeman, kathy freeman",x:["Ian Thorpe","Jana Pittman","Sally Pearson"]}]},
+{name:"Business as Unusual",qs:[
+ {q:"Its swoosh cost thirty-five dollars.",a:"Nike",also:"nikey",x:["Reebok","Puma","Asics"]},
+ {q:"It's why your coffee is seven dollars now.",a:"Inflation",also:"",x:["Recession","Deflation","Interest"]},
+ {q:"It said no to buying Netflix. Oops.",a:"Blockbuster",also:"",x:["Kodak","Foxtel","Sony"]},
+ {q:"Plastic boxes, sold at parties to people's friends.",a:"Tupperware",also:"",x:["Thermomix","Avon","Pyrex"]}]},
+{name:"Creature Discomforts",qs:[
+ {q:"It changes colour, and each eye does its own thing.",a:"Chameleon",also:"a chameleon",x:["Iguana","Frog","Cuttlefish"]},
+ {q:"Black, white, and you'll need tomato juice.",a:"Skunk",also:"a skunk",x:["Badger","Raccoon","Magpie"]},
+ {q:"It won't touch its dinner until it's dead.",a:"Vulture",also:"a vulture, vultures",x:["Shark","Falcon","Wolf"]},
+ {q:"It laughs, and it's not joking.",a:"Hyena",also:"a hyena, hyenas",x:["Jackal","Monkey","Dingo"]}]}];
 const ENDS=[
 {name:"Mountains",q:"Africa's tallest mountain sits in this country.",a:"Tanzania",also:"",x:["Kenya", "Ethiopia", "Uganda"]},
 {name:"Bones",q:"The number of bones in an adult human body.",a:"206",also:"two hundred and six",x:["188", "212", "300"]},
@@ -1539,4 +1919,16 @@ const ENDS=[
 {name:"Disney",q:"Disney's first full-length cartoon, from 1937.",a:"Snow White",also:"snow white and the seven dwarfs",x:["Pinocchio","Bambi","Cinderella"]},
 {name:"Ingredients",q:"Tofu is made from these.",a:"Soybeans",also:"soy beans, soya beans, soy, soya",x:["Chickpeas","Lentils","Rice"]},
 {name:"European Rivers",q:"The longest river in Europe.",a:"Volga",also:"the volga",x:["Danube","Rhine","Dnieper"]},
-{name:"Team Sheets",q:"The number of players a soccer team starts with.",a:"11",also:"eleven",x:["12","10","15"]}];
+{name:"Team Sheets",q:"The number of players a soccer team starts with.",a:"11",also:"eleven",x:["12","10","15"]},
+{name:"Continents",q:"The biggest continent of all.",a:"Asia",also:"",x:["Africa","Europe","North America"]},
+{name:"Host Cities",q:"This city held the Olympics in the year 2000.",a:"Sydney",also:"",x:["Atlanta","Athens","Beijing"]},
+{name:"Genetics",q:"The number of chromosomes in a human cell.",a:"46",also:"forty six, forty-six",x:["23","48","64"]},
+{name:"World War Two",q:"The year it ended.",a:"1945",also:"nineteen forty five",x:["1944","1946","1939"]},
+{name:"Coastlines",q:"The country with the longest coastline.",a:"Canada",also:"",x:["Australia","Russia","Indonesia"]},
+{name:"Fantasy Novels",q:"He wrote The Lord of the Rings.",a:"J. R. R. Tolkien",also:"tolkien",x:["C. S. Lewis","George R. R. Martin","Terry Pratchett"]},
+{name:"Galaxies",q:"The nearest big galaxy to our own.",a:"Andromeda",also:"the andromeda galaxy",x:["Orion","Sombrero","Pegasus"]},
+{name:"Dances",q:"Flamenco comes from this country.",a:"Spain",also:"",x:["Portugal","Argentina","Mexico"]},
+{name:"Australian States",q:"The biggest state of them all.",a:"Western Australia",also:"wa",x:["Queensland","South Australia","New South Wales"]},
+{name:"Ancient Wonders",q:"The only one of the seven still standing.",a:"The Great Pyramid",also:"great pyramid of giza, pyramids, the pyramids, pyramid of giza",x:["The Colossus of Rhodes","The Hanging Gardens","The Temple of Artemis"]},
+{name:"Population",q:"The country with the most people.",a:"India",also:"",x:["China","The United States","Indonesia"]},
+{name:"Pianos",q:"The number of keys on a standard piano.",a:"88",also:"eighty eight, eighty-eight",x:["76","92","100"]}];

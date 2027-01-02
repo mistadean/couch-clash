@@ -10,7 +10,9 @@ const flag=(c,z)=>{const s=fs.readFileSync(path.join(path.dirname(req.resolve('f
 const J={italy:shape(W,'Italy'),india:shape(W,'India'),chile:shape(W,'Chile',.004),norway:shape(W,'Norway',.003,9),uk:shape(W,'United Kingdom',.002),greece:shape(W,'Greece',.002),madagascar:shape(W,'Madagascar'),vietnam:shape(W,'Vietnam',.001),
  texas:shape(U,'Texas'),florida:shape(U,'Florida'),california:shape(U,'California'),louisiana:shape(U,'Louisiana'),
  f_jm:flag('jm'),f_gr:flag('gr'),f_kr:flag('kr'),f_ke:flag('ke'),f_br:flag('br'),f_ar:flag('ar'),f_za:flag('za'),f_lk:flag('lk'),
- z_ca:flag('ca',[.5,.5,2.6]),z_mx:flag('mx',[.5,.5,3]),z_al:flag('al',[.5,.4,2]),z_bt:flag('bt',[.5,.5,1.9])};
+ z_ca:flag('ca',[.5,.5,2.6]),z_mx:flag('mx',[.5,.5,3]),z_al:flag('al',[.5,.4,2]),z_bt:flag('bt',[.5,.5,1.9]),
+ japan:shape(W,'Japan',.002,11),thailand:shape(W,'Thailand'),cuba:shape(W,'Cuba',.005),iceland:shape(W,'Iceland'),nz:shape(W,'New Zealand',.006,9),portugal:shape(W,'Portugal',.02,4),france:shape(W,'France',.004),croatia:shape(W,'Croatia',.001),
+ f_ch:flag('ch'),f_vn:flag('vn'),f_tr:flag('tr'),f_sg:flag('sg'),f_de:flag('de'),f_fi:flag('fi'),f_ph:flag('ph'),f_ie:flag('ie')};
 const b=await chromium.launch(process.argv[4]?{executablePath:process.argv[4]}:{}),p=await b.newPage({viewport:{width:640,height:480}});
 for(const k in J){const fl=k[1]==='_';await p.setContent('<body style="margin:0;background:transparent">'+J[k]);await p.waitForTimeout(60);await p.screenshot({path:path.join(out,k+(fl?'.jpg':'.png')),omitBackground:!fl,...(fl?{type:'jpeg',quality:82}:{})})}
 await b.close();
