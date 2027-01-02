@@ -1642,7 +1642,7 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.ge
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
 /* Every build has its own number. A page that finds a newer one reloads itself, so a TV and a phone never run different versions.
    f says if now is a good time to reload. It tries each new number only once, in case the site is still updating */
-const VER='fcb057ac';
+const VER='93221f1f';
 function fresher(f){const u=new URL(location.href);u.search='';u.hash='';return fetch(u.href.replace(/[^/]*$/,'')+'version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===VER||QS.get('u')===v||(f&&!f()))return false;const q=new URLSearchParams(location.search);q.set('u',v);location.replace(location.pathname+'?'+q);return true}).catch(()=>false)}
 /* a clip is named after its words, so the host can never read a different question from the one on screen */
 function clipName(t){let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
@@ -1803,14 +1803,16 @@ function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&
 /* won the buzz but never started, held the button and said nothing, or ran out of time typing: that counts as wrong, or people would buzz just to block the others */
 function slow(){bubble='';late=true;verdict(false)}
 function answered(d){const h=String(d.heard||'').slice(0,90);if(d.slow)return slow();if(d.quiet||(!h&&!d.fail))return reopen();bubble=h;if(d.fail){phase='ref';note=d.fail==='day'?'The AI has used up today\'s free allowance.':'The AI didn\'t answer.';stop();return draw()}phase='heard';const ok=!!d.ok;wait(1300,()=>verdict(ok));draw()}
-const record=(p,h,ok,v,q,a)=>{log.push({id:++logN,p:p,h:h,ok:ok,v:v,q:q,a:a,k:k});log=log.slice(-4)};
+const record=(p,h,ok,v,q,a,c)=>{const e={id:++logN,p:p,h:h,ok:ok,v:v,q:q,a:a,k:k,c:c};if(c)(c.run=c.run||[]).push(e);log.push(e);log=log.slice(-4)};
+/* what a clue is worth to everyone: answers count in order until the first right one, which ends it. The choices only count if nobody was right */
+function worth(c){const m={};let won=false;const add=(p,v)=>{m[p.id]=(m[p.id]||0)+v};c.run.forEach(e=>{if(won)return;add(e.p,e.ok?e.v:-e.v);won=e.ok});if(!won)(c.half||[]).forEach(p=>add(p,c.v/2));return m}
 /* only if the AI is down: someone else in the room decides */
 const ref=()=>{const o=here().filter(p=>p!==who);return lead()!==who||!o.length?lead():o[0]};
-function verdict(ok){const p=who;if(!p)return;record(p,late?'':bubble,ok,cur.v,cur.q.q,cur.q.a);if(!late)said.push({p:p,h:bubble||'(not heard)',ok:ok});feel(p,ok);if(ok){p.score+=cur.v;picker=p;sfx.yes();const l='yes';note=p.name+' gets '+cur.v;return show(l)}
+function verdict(ok){const p=who;if(!p)return;record(p,late?'':bubble,ok,cur.v,cur.q.q,cur.q.a,cur);if(!late)said.push({p:p,h:bubble||'(not heard)',ok:ok});feel(p,ok);if(ok){p.score+=cur.v;picker=p;sfx.yes();const l='yes';note=p.name+' gets '+cur.v;return show(l)}
   tried[p.id]=1;p.score-=cur.v;sfx.no();const more=could().length;phase='no';const ms=voice('no');wait(Math.max(1300,ms),()=>{who=null;late=false;if(cur.dd){note=p.name+' loses '+cur.v;show()}else if(more)reopen('another');else help()});draw()}
 function help(){if(phase==='choice')return;if(cur.dd){if(star&&star.on&&!tried[star.id]){who=star;return slow()}note='Nobody got it';return show()}stop();who=null;bubble='';if(!here().length){note='No phones connected';return show()}phase='choice';fans={};opts=cur.q.x.concat(cur.q.a).map(o=>[Math.random(),o]).sort((a,b)=>a[0]-b[0]).map(o=>o[1]);const ms=voice('help');wait(ms+8000,tally,1);draw()}
 function enough(){if(phase==='choice'&&here().every(p=>fans[p.id]!=null))wait(500,tally)}
-function tally(){const ok=P.filter(p=>fans[p.id]!=null&&opts[fans[p.id]]===cur.q.a);ok.forEach(p=>{p.score+=cur.v/2;p.half=k;feel(p,1)});note=ok.length?ok.map(p=>p.name).join(', ')+(ok.length>1?' get ':' gets ')+cur.v/2:'Nobody got it';(ok.length?sfx.yes:sfx.no)();show()}
+function tally(){const ok=P.filter(p=>fans[p.id]!=null&&opts[fans[p.id]]===cur.q.a);ok.forEach(p=>{p.score+=cur.v/2;feel(p,1)});cur.half=ok;note=ok.length?ok.map(p=>p.name).join(', ')+(ok.length>1?' get ':' gets ')+cur.v/2:'Nobody got it';(ok.length?sfx.yes:sfx.no)();show()}
 function show(l){phase='show';votes={};who=null;bubble='';if(l)voice(l);wait(claim?2400:said.length?5500:3500,claim?trial:next,1);draw()}
 function next(){if(phase==='show')board()}
 /* ---------- Contests ----------
@@ -1818,8 +1820,10 @@ function next(){if(phase==='show')board()}
 function contest(p,d){const e=log.filter(x=>x.id===+d.id)[0];if(!e||e.done||claim||['lobby','vote','voted'].indexOf(phase)>=0)return;e.done=true;claim={e:e,by:p,why:WHY[e.ok?1:0][+d.v]||WHY[e.ok?1:0][0],votes:{}};if(phase==='show'||phase==='board'||phase==='over')return trial();draw()}
 const voters=()=>{const v=here().filter(p=>p!==claim.by);return v.length?v:here()};
 function trial(){back=phase;phase='contest';note='';who=null;bubble='';sfx.gavel();wait(voice('contest')+40000,rule,1);draw()}
-function rule(){if(phase!=='contest')return;let y=0,n=0;voters().forEach(p=>{const v=claim.votes[p.id];if(v===1)y++;if(v===0)n++});const e=claim.e,won=y>n,half=e.p.half===e.k&&!e.ok?e.v/2:0;if(won){e.p.score+=e.ok?-2*e.v:2*e.v-half;if(!e.ok&&back!=='over')picker=e.p;e.ok=!e.ok}
-  claim.won=won;note=won?e.p.name+(e.ok?' gets ':' loses ')+e.v:y===n&&y?'It\'s a tie, so the ruling stands':'The ruling stands';phase='ruled';sfx.gavel();(won?sfx.yes:sfx.no)();voice(won?'grant':'deny');wait(3600,()=>{const b=back;claim=null;note='';if(b==='over'){phase='over';stop();draw()}else board()});draw()}
+function rule(){if(phase!=='contest')return;let y=0,n=0;voters().forEach(p=>{const v=claim.votes[p.id];if(v===1)y++;if(v===0)n++});const e=claim.e,won=y>n,was={};
+  /* a granted contest scores the clue again from the start. If that answer was right the clue ended there, so whatever anyone won or lost on it afterwards is undone */
+  if(won){P.forEach(p=>{was[p.id]=p.score});const a=e.c&&worth(e.c);e.ok=!e.ok;if(a){const b=worth(e.c);P.forEach(p=>{p.score+=(b[p.id]||0)-(a[p.id]||0)});let end=false;e.c.run.forEach(x=>{if(end)x.done=true;if(x.ok)end=true})}else e.p.score+=e.ok?2*e.v:-2*e.v;if(e.ok&&e.k===k&&back!=='over')picker=e.p;feel(e.p,e.ok)}
+  claim.won=won;const moved=won?P.filter(p=>p.score!==was[p.id]).sort((a,b)=>(b===e.p)-(a===e.p)):[];note=won?moved.map(p=>p.name+' '+(p.score>was[p.id]?'+':'−')+Math.abs(p.score-was[p.id])).join(', '):y===n&&y?'It\'s a tie, so the ruling stands':'The ruling stands';phase='ruled';sfx.gavel();(won?sfx.yes:sfx.no)();voice(won?'grant':'deny');wait(won&&moved.length>1?5200:3600,()=>{const b=back;claim=null;note='';if(b==='over'){phase='over';stop();draw()}else board()});draw()}
 /* ---------- The final ---------- */
 const most=p=>Math.max(400*round,p.score);
 function betting(){phase='bet';bets={};fans={};k++;note='';const ms=voice('bet');wait(ms+30000,finalQ,1);draw()}

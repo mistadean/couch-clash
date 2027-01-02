@@ -29,6 +29,22 @@ function nums(s) {
   return out;
 }
 const isNum = a => { const n = nums(a); return n.length === 1 && String(a).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).every(w => /^\d+(st|nd|rd|th)?$/.test(w) || W.includes(w) || w in TENS || /^(hundred|thousand|and)$/.test(w)) ? n[0] : null; };
+// Whisper once wrote 'chew your lips' for 'tulips'. So a NO that sounds like the answer gets a second look.
+// How close two bits of speech sound, 0 to 1. Spelling and word breaks don't matter: sound('tulips') and sound('chew your lips') come out the same
+function sound(s) {
+  return String(s).toLowerCase().normalize('NFD').replace(/[^a-z]+/g, ' ').trim().split(' ').map(w => w.replace(/^(kn|gn|pn)/, 'n').replace(/^wr/, 'r').replace(/^wh/, 'w').replace(/^x/, 's').replace(/mb$/, 'm').replace(/ce(s?)$/, 's$1').replace(/(.[^aeiouy])e(s?)$/, '$1$2')).join('')
+    .replace(/tch|ch/g, 'C').replace(/t(?=u)|t(?=ew)/g, 'C').replace(/[st]ion|cian/g, 'San').replace(/sch|sh/g, 'S').replace(/ph/g, 'f').replace(/th/g, 'f').replace(/igh/g, 'i').replace(/gh/g, '').replace(/ck|q/g, 'k').replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k').replace(/x/g, 'ks').replace(/dg|j|g(?=[ei])/g, 'J').replace(/z/g, 's')
+    .replace(/([aeiou])r(?![aeiou])/g, '$1').replace(/[aeiou]+/g, 'a').replace(/a[ywh]+(?=a)/g, '').replace(/y/g, 'a').replace(/h/g, '').replace(/a+r?(?![a-zA-Z])/g, 'a').replace(/a+/g, 'a').replace(/(.)\1+/g, '$1');
+}
+const KIN = ['pb', 'td', 'kg', 'fv', 'sS', 'CJ', 'CS', 'Ct', 'mn', 'Jd'];
+function alike(heard, answer) {
+  const b = sound(answer), w = String(heard).split(/\s+/).slice(-14); let best = 0;
+  if (b.length < 3) return 0;
+  const near = a => { let p = [...b].reduce((r, c) => r.concat(r[r.length - 1] + (c === 'a' ? .5 : 1)), [0]); for (const x of a) { const d = x === 'a' ? .5 : 1, n = [p[0] + d]; [...b].forEach((y, j) => n.push(Math.min(p[j + 1] + d, n[j] + (y === 'a' ? .5 : 1), p[j] + (x === y ? 0 : KIN.some(k => k.includes(x) && k.includes(y)) ? .35 : 1)))); p = n; } return 1 - p[b.length] / [...(a.length > b.length ? a : b)].reduce((n, c) => n + (c === 'a' ? .5 : 1), 0); };
+  for (let i = 0; i < w.length; i++) for (let j = i + 1; j <= Math.min(w.length, i + 6); j++) best = Math.max(best, near(sound(w.slice(i, j).join(' '))));
+  return best;
+}
+const AGAIN = 'A player in a spoken trivia game gave an answer out loud, and a speech-to-text program wrote down what it heard. It often mishears and writes other words that sound the same. The words below sound close to the correct answer. Decide which happened. MISHEARD: the written words are not a sensible answer to the question themselves, so they are a mishearing of the correct answer. DIFFERENT: the written words are themselves the name of a real person, place, animal, thing or word that the player could have given as a wrong answer, of the kind the question asks for. Also DIFFERENT if they are not an answer at all, like "no idea". Reply with only MISHEARD or DIFFERENT.';
 export default {
   async fetch(req, env) {
     const H = { 'access-control-allow-origin': SITE, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-max-age': '86400', vary: 'Origin' };
@@ -60,7 +76,13 @@ export default {
       for (const m of JUDGES) try {
         const r = await env.AI.run(m, { messages, max_tokens: 8, temperature: 0, chat_template_kwargs: { enable_thinking: false } });
         const s = String(r.response != null ? r.response : r.choices[0].message.content);
-        if (/\b(yes|no)\b/i.test(s)) return say({ heard, ok: /\byes\b/i.test(s) });
+        if (!/\b(yes|no)\b/i.test(s)) continue;
+        let ok = /\byes\b/i.test(s);
+        if (!ok && (b.audio || b.said) && Math.max(...[b.a, ...String(b.also || '').split(',')].map(x => alike(heard, x))) > .76) {
+          const r2 = await env.AI.run(m, { messages: [{ role: 'system', content: AGAIN }, { role: 'user', content: 'Question: ' + cut(b.q, 200) + '\nCorrect answer: ' + cut(b.a, 80) + '\nWritten down: "' + heard + '"' }], max_tokens: 8, temperature: 0, chat_template_kwargs: { enable_thinking: false } });
+          ok = /^\W*mis/i.test(String(r2.response != null ? r2.response : r2.choices[0].message.content));
+        }
+        return say({ heard, ok });
       } catch (e) { err = e; }
       if (err) throw err;
       return say({ heard, why: 'down' }, 503);
