@@ -27,18 +27,26 @@ const total=16,val=r=>(r+1)*100*round;
 /* ---------- Sound: the host's clips, and a few beeps ---------- */
 let ac=null,an=null,clip={},now=null,bins=null;
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
-  load(lineup().concat(boardClips()))}
+  hellos();load(lineup().concat(boardClips()))}
   if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
 /* every line this narrator might need */
 const lineup=()=>Object.keys(SAYS[nar]).reduce((l,f)=>l.concat(SAYS[nar][f][bad?1:0]),[]);
 const boardClips=()=>{const n=[FINAL.q],f=b=>b.forEach(c=>c.qs.forEach(q=>{n.push(q.q);if(q.img)new Image().src='pics/'+q.img}));f(G1);if(rounds>1)f(G2);return n};
-function load(n){const who=nar;return Promise.all(n.map(f=>{const k=who+'|'+f;return clip[k]?0:fetch('voice/'+who+'/'+clipName(f)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise(y=>{const q=ac.decodeAudioData(b,d=>{clip[k]=d;y()},()=>y());if(q&&q.catch)q.catch(()=>{})})).catch(()=>{})}))}
-function nextBoard(){const L=lineup().map(f=>nar+'|'+f);Object.keys(clip).forEach(f=>{if(L.indexOf(f)<0)delete clip[f]});deal()}
-function hush(){if(now){const n=now;now=null;n.onended=null;try{n.stop()}catch(e){}}}
+/* Sounds come a few at a time, because a TV chokes on a hundred at once. Anything urgent jumps the queue, what an earlier narrator still had waiting is dropped, and a file that fails is tried again */
+let line=[],busy=0;const coming={};
+function load(n,now){const who=nar,l=n.filter(f=>!clip[who+'|'+f]);line=line.filter(j=>j.keep||j.who===nar);const ps=l.map(f=>{const k=who+'|'+f;if(coming[k]){if(now){const at=line.indexOf(coming[k]);if(at>0){line.splice(at,1);line.unshift(coming[k])}}if(coming[k].go||line.indexOf(coming[k])>=0)return coming[k].p}const j={who:who,f:f,k:k,n:0};j.p=new Promise(y=>{j.y=y});coming[k]=j;if(now){j.go=1;busy++;grab(j)}else line.push(j);return j.p});pump();return Promise.all(ps)}
+/* every narrator's hello, so swiping through them never waits */
+const hellos=()=>CAST.forEach(c=>{const f=SAYS[c.id].hi[0][0],k=c.id+'|'+f;if(clip[k]||coming[k])return;const j={who:c.id,keep:1,f:f,k:k,n:0};j.p=new Promise(y=>{j.y=y});coming[k]=j;line.unshift(j)});
+function pump(){while(busy<5&&line.length){const j=line.shift();if(!j.keep&&j.who!==nar){delete coming[j.k];j.y();continue}busy++;j.go=1;grab(j)}}
+function grab(j){let over=false;const end=b=>{if(over)return;over=true;clearTimeout(slow);busy--;if(b)clip[j.k]=b;else if(++j.n<3&&(j.keep||j.who===nar)){j.go=0;line.push(j);return setTimeout(pump,400*j.n)}delete coming[j.k];j.y();pump()},slow=setTimeout(()=>end(null),12000);
+  fetch('voice/'+j.who+'/'+clipName(j.f)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const q=ac.decodeAudioData(b,d=>end(d),()=>end(null));if(q&&q.catch)q.catch(()=>{})}).catch(()=>end(null))}
+function nextBoard(){const L=lineup().map(f=>nar+'|'+f).concat(CAST.map(c=>c.id+'|'+SAYS[c.id].hi[0][0]));Object.keys(clip).forEach(f=>{if(L.indexOf(f)<0)delete clip[f]});deal()}
+function hush(){turnNo++;if(now){const n=now;now=null;n.onended=null;try{n.stop()}catch(e){}}}
 /* says a line and gives back roughly how long it takes, so the game keeps time even with no sound */
 /* f is a kind of line, like 'yes', or the words themselves. None of a kind comes back until they have all had a turn */
 const bags={};function words(f){const l=SAYS[nar][f]&&SAYS[nar][f][bad?1:0];if(!l)return f;const k=nar+bad+f;if(!(bags[k]||[]).length){const end=bags[k+'last'];bags[k]=l.slice().sort(()=>Math.random()-.5);if(l.length>1&&bags[k][l.length-1]===end)bags[k].reverse()}return bags[k+'last']=bags[k].pop()}
-function voice(f){hush();f=words(f);const b=clip[nar+'|'+f],ms=b?b.duration*1000:900+f.length*62;if(b&&ac.state==='running'&&sound){const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()}return ms}
+let turnNo=0;const play=b=>{if(!b||ac.state!=='running'||!sound)return;const s=now=ac.createBufferSource();s.buffer=b;s.connect(an);s.onended=()=>{if(now===s)now=null};s.start()};
+function voice(f){hush();f=words(f);const k=nar+'|'+f,b=clip[k],ms=b?b.duration*1000:900+f.length*62;if(b)play(b);else if(ac){/* not here yet: fetch it now, and say it late if that is still the thing to say */const me=turnNo,t0=Date.now();load([f],1).then(()=>{if(me===turnNo&&Date.now()-t0<5000)play(clip[k])})}return ms}
 /* only between games, never in the middle of one */
 const check=()=>fresher(()=>phase==='lobby'||phase==='over');setInterval(()=>{if(phase==='lobby'||phase==='over')check()},60000);check();
 function tone(a,b,t,v,type,d){if(!ac||!sound||ac.state!=='running')return;const n=ac.currentTime+(d||0),o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+t);g.gain.setValueAtTime(.0001,n);g.gain.exponentialRampToValueAtTime(v,n+.012);g.gain.exponentialRampToValueAtTime(.0001,n+t);o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+t+.02)}
@@ -80,7 +88,7 @@ function hear(c,d){
   if(d.t==='bet'&&phase==='bet'&&bets[p.id]==null){bets[p.id]=Math.max(0,Math.min(most(p),Math.round(+d.v)||0));sfx.pop();allIn();return draw()}
   if(d.t==='fin'&&phase==='final'&&!fans[p.id]){fans[p.id]=String(d.v||'').slice(0,60)||'Nothing';sfx.pop();allIn();return draw()}
   if(p!==lead())return;
-  if(d.t==='nar'&&(phase==='lobby'||phase==='over')&&CAST.some(x=>x.id===d.id)){nar=d.id;bad=!!d.bad;put('sp_nar',nar);put('sp_bad',bad?'1':'0');dirty=true;draw();const n=nar+bad;hush();if(ac)load(SAYS[nar].hi[0]).then(()=>{if(n===nar+bad&&phase!=='vote'){voice('hi');load(lineup())}});return}
+  if(d.t==='nar'&&(phase==='lobby'||phase==='over')&&CAST.some(x=>x.id===d.id)){nar=d.id;bad=!!d.bad;put('sp_nar',nar);put('sp_bad',bad?'1':'0');dirty=true;draw();const n=nar+bad;hush();if(ac)load(SAYS[nar].hi[0],1).then(()=>{if(n===nar+bad&&phase!=='vote'){voice('hi');load(lineup())}});return}
   if(d.t==='snd'){sound=!sound;if(!sound)hush();draw()}
   if(d.t==='start'&&(phase==='lobby'||phase==='over'))start();
   if(d.t==='next'&&phase==='show')next();
