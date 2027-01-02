@@ -33,21 +33,27 @@ function pack(r){let n=0;r.forEach(a=>n+=a.length);const all=new Float32Array(n)
 let holding=false,granted=false,letgo=false,shot=null,maxT=0,downAt=0,heldFor=0,test='';
 const talk=$('talk');
 function press(e){if(e){e.preventDefault();try{talk.setPointerCapture(e.pointerId)}catch(x){}}if(holding||talk.disabled)return;if(actx&&actx.state!=='running')actx.resume();
-  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can||!st.open)return;
-  if(st.t==='ask'){shot={k:st.k,q:st.cat+': '+st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
-  holding=true;downAt=Date.now();granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,HOLD)}
-function letGo(){if(!holding)return;holding=false;letgo=true;heldFor=Date.now()-downAt;if(heldFor<300)rec=null;/* a bump, not an answer */clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
-function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.className=''}
+  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t==='ask'){/* the buzzer: first one to the TV wins */if(!st.can||!st.open||hit===st.k+'/'+st.n)return;hit=st.k+'/'+st.n;shot={k:st.k,q:st.cat+': '+st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(st.mic&&micOn){/* straight to the mic: buzz and talk in one go */talkAt=hit;talkT=Date.now();return record(false)}talk.classList.add('hit');$('tl').textContent='Buzzed!';if(navigator.vibrate)try{navigator.vibrate(40)}catch(x){}return}
+  else if(!((st.t==='won'||st.t==='hold')&&st.mine&&micOn))return;
+  clearTimeout(maxT);if(st.t==='lobby')shot=null;else{if(talkAt!==st.k+'/'+st.n){if(st.t!=='won')return;talkAt=st.k+'/'+st.n;talkT=Date.now();shot={k:st.k,q:st.cat+': '+st.q,key:st.key||shot&&shot.key};send({t:'talk',k:st.k})}if(!shot)return}
+  record(!!shot)}
+function record(won){holding=true;downAt=Date.now();granted=won;letgo=false;rec=[];talk.classList.add('down');$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,shot?Math.max(300,HOLD-(Date.now()-talkT)):HOLD)}
+let hit='',talkAt='',talkT=0,wonAt=0;
+function letGo(){if(!holding)return;holding=false;heldFor=Date.now()-downAt;clearTimeout(maxT);talk.classList.remove('down');
+  /* a bump, not an answer: they can press again until the 5 seconds are up */
+  const rest=HOLD-(Date.now()-talkT);if(shot&&!st.mic&&heldFor<300&&rest>400){rec=null;$('tl').textContent='Keep holding!';maxT=setTimeout(()=>{const s=shot;if(!s||holding)return;shot=null;send({t:'up'});send({t:'ans',k:s.k,quiet:1,slow:1})},rest);return}
+  letgo=true;if(heldFor<300)rec=null;$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
+function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.classList.remove('down')}
 /* let go, and the TV said it was my turn: send the recording to the AI, and its verdict to the TV */
 function finish(){const s=shot;send({t:'up'});letgo=granted=false;setTimeout(()=>{const a=rec&&pack(rec);rec=null;shot=null;if(!a)return send({t:'ans',k:s.k,quiet:1,slow:heldFor>1500?1:0});ask({q:s.q,a:s.key[0],also:s.key[1],audio:a}).then(r=>send(Object.assign({t:'ans',k:s.k},r)))},220)}
 function check(){const a=rec&&pack(rec);rec=null;letgo=false;if(!a){test='Couldn\'t hear you. Hold it the whole time you talk.';return render()}test='Listening...';render();ask({audio:a}).then(r=>{test=r.fail?(r.fail==='day'?'The AI has used up today\'s free allowance. You can still play, someone will judge.':'Couldn\'t reach the AI. Check your internet and try again.'):r.heard?'I heard: “'+r.heard+'”':'Couldn\'t make that out. Try again, a bit closer.';render()})}
 talk.addEventListener('pointerdown',press);['pointerup','pointercancel'].forEach(e=>talk.addEventListener(e,letGo));talk.oncontextmenu=e=>e.preventDefault();talk.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 talk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});talk.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')letGo()});
-$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);if(holding){const n='Say it: '+Math.max(1,Math.ceil((HOLD-Date.now()+downAt)/1000));if($('tl').textContent!==n)$('tl').textContent=n}const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(holding!==frame.h||Math.abs(lo-frame.o)>.008||frame.o==null){frame.h=holding;frame.o=lo;gape($('lips'),lo,holding?'#ffcb1f':'')}})();
+$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);if(holding||st.t==='won'&&st.mine&&micOn){const n=holding?'Say it: '+Math.max(1,Math.ceil((HOLD-Date.now()+(shot?talkT:downAt))/1000)):'Hold to talk: '+Math.max(1,Math.ceil((START-Date.now()+wonAt)/1000));if($('tl').textContent!==n)$('tl').textContent=n}const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(holding!==frame.h||Math.abs(lo-frame.o)>.008||frame.o==null){frame.h=holding;frame.o=lo;gape($('lips'),lo,holding?'#ffcb1f':'')}})();
 /* ---------- What the TV says ---------- */
 function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people are already playing.');return}if(m.ver!==VER&&!asked){asked=true;fresher()}joined=true;$('join').hidden=true;$('play').hidden=false;
   const was=st.t,wk=st.k;st=m;document.documentElement.style.setProperty('--me',m.c);
-  if(m.t==='hold'&&m.mine){granted=true;if(letgo)finish()}else if((holding||letgo)&&shot&&!(m.t==='ask'&&m.k===shot.k))drop();
+  if(shot&&!(m.mine&&(m.t==='won'||m.t==='hold')||(m.t==='ask'||m.t==='judge'&&m.mine)&&m.k===shot.k))drop();else if(m.t==='hold'&&m.mine&&!granted&&(holding||letgo)){granted=true;if(letgo)finish()}if(m.t==='won'&&m.mine&&was!=='won'){wonAt=Date.now();if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}}
   if(was!==m.t||wk!==m.k){bet=null;}
   if((m.t==='ask'||m.t==='final')&&m.q)spot(m.q);if(m.t==='over'||m.t==='round'||m.t==='lobby')save();
   if(m.t==='ask'&&m.open&&m.can&&!wasOpen&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}wasOpen=m.t==='ask'&&m.open;
@@ -97,15 +103,17 @@ function crop(f){const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{$
 /* if the game needs you while a screen is open over it, say so */
 function newsFlash(m){const n=m.t==='ask'&&m.can||m.t==='board'&&m.pick||m.t==='ref'&&m.ref||['choice','bet','final','vote'].indexOf(m.t)>=0||m.t==='contest'&&m.can||m.t==='dare'&&m.mine;$('lok').textContent=n?(m.t==='board'?'Your pick! Go back':'You\'re needed! Go back'):'Done';$('lok').className=n?'go hot':'go';if(cOpen&&(!m.lead||m.t!=='lobby'&&m.t!=='over')){cOpen=false;$('cast').hidden=true}}
 (function paint(t){requestAnimationFrame(paint);if(lOpen)bust($('lc'),look,face,.12+.08*Math.sin(Date.now()/600),'',Date.now());if(cOpen){const a=Date.now()-cAt;person($('cc'),Object.assign({bad:cb},CAST[ci]),a>250&&a<2300?.15+.45*Math.abs(Math.sin(a/95)*Math.sin(a/210)):0,'',Date.now())}})();
+const wayName=m=>m.mic?'Answers: straight to the mic':'Answers: buzzer first';
 let shown='';
 function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
   if($('wn').textContent!==m.me)$('wn').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
   if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
-    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+'<div class="two">'+btn('Narrator: '+esc(narName(m)),'cast')+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is a surprise.</p>')+btn('Change your character','look')}
+    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+btn(wayName(m),'way')+'<div class="two">'+btn('Narrator: '+esc(narName(m)),'cast')+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is a surprise.</p>')+btn('Change your character','look')}
   if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100*(m.mul||1))+'</button>').join('')).join('')+'</div>'}}
-  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?'Listen first':micOn?'Hold to answer':'Tap to answer';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
+  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?(m.mic?'Listen first':'Locked'):m.mic?(micOn?'Hold to answer':'Tap to answer'):hit===m.k+'/'+m.n?'Buzzed!':'Buzz!';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
   if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}
-  if(m.t==='hold'&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
+  if(m.t==='won'&&m.mine){big=true;label='Hold to talk';h='<p class="cat">You won the buzz</p><h3>'+esc(m.q)+'</h3>'}
+  if((m.t==='won'||m.t==='hold')&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
   if(m.t==='judge'||m.t==='heard')h=msg(m.mine?'Hmm...':esc(m.who)+' has answered','Look at the TV.');
   if(m.t==='no')h=msg(m.mine?(m.late?'Too slow':'Not that one'):esc(m.who)+(m.late?' was too slow':' got it wrong'),m.mine?'You lose '+m.v+'.':'Get ready to steal it.');
   if(m.t==='ref')h=m.ref?msg('Was '+esc(m.who)+' right?','The AI is out, so you decide. The answer is <b>'+esc(m.a)+'</b>.'+(m.h?' They said “'+esc(m.h)+'”.':''))+'<div class="two">'+btn('Right','ref1','go')+btn('Wrong','ref0')+'</div>':msg(esc(m.by)+' is deciding');
@@ -120,11 +128,11 @@ function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<
   if(m.t==='bet'){if(bet==null)bet=Math.round(m.max/2/50)*50;h=m.got!=null?msg('You bet '+m.got,'Waiting for the others.'):msg('Final question','The category is <b>'+esc(m.cat)+'</b>. Get it right to win your bet. Get it wrong and you lose it.')+'<output id="bv">'+bet+'</output><input id="br" type="range" min="0" max="'+m.max+'" step="50" value="'+bet+'" aria-label="Your bet"><div class="two">'+btn('All in','allin')+btn('Bet','bet','go')+'</div>'}
   if(m.t==='final')h=m.got?msg('Locked in','You bet '+m.b+'. Look at the TV.'):'<p class="cat">Your bet: '+m.b+'</p><h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Lock it in</button></form>';
   if(m.t==='mark')h=msg('Look at the TV');
-  if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn('Back to the lobby','lobby')}
+  if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn(wayName(m),'way')+btn('Back to the lobby','lobby')}
   newsFlash(m);
   const L=m.log||[];$('cont').hidden=!L.length&&!m.wait;$('cont').disabled=!!m.wait;$('cont').textContent=m.wait?'Contest next':'Contest';if(sheet&&(!L.length||m.wait))closeSheet();
   $('end').hidden=!m.lead||m.t==='lobby'||m.t==='over';
-  $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;if(!holding&&!letgo)$('tl').textContent=label;
+  $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;{const d=talk.classList.contains('down');talk.className=(m.t==='ask'&&!m.mic?'buzz'+(hit===m.k+'/'+m.n?' hit':''):(m.t==='won'||m.t==='hold')&&m.mine?'won':'')+(d&&holding?' down':'')}if(!holding&&!letgo)$('tl').textContent=label;
   const s=h+'|'+f;if(s!==shown){shown=s;$('say').innerHTML=h;$('foot').innerHTML=f;const r=$('br');if(r)r.oninput=()=>{bet=+r.value;$('bv').textContent=bet};const t=$('ty');if(t){t.onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;if(st.t==='final')return send({t:'fin',v:v});const q=shot;if(!q)return;t.hidden=true;send({t:'up'});ask({q:q.q,a:q.key[0],also:q.key[1],text:v}).then(r=>send(Object.assign({t:'ans',k:q.k,heard:v},r)))};$('tx').focus()}}}
 $('play').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset;
   if(a==='look')return openLook();if(a==='cast')return openCast();

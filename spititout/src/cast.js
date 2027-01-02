@@ -15,7 +15,7 @@ function lips(g,o,lip,fang){const X0=48,X1=352,N=40,curve=(a,b,z,t)=>a*(1-t)*(1-
   if(fang)[118,262].forEach(x=>{g.fillStyle='#fff';g.beginPath();g.moveTo(x,98);g.lineTo(x+30,98);g.lineTo(x+15,162);g.closePath();g.fill()})}
 function person(c,p,o,m,t){const g=c.getContext('2d'),[SK,SH,EA]=p.sk,[C1,C2,C3]=p.coat,[H1,H2,H3]=p.hc,s=t/1000;
   const E=(x,y,a,b,f,r)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r||0,0,7);g.fill()},P=(f,d)=>{g.fillStyle=f;g.beginPath();d();g.closePath();g.fill()},M=(x,y)=>g.moveTo(x,y),L=(x,y)=>g.lineTo(x,y),B=(...a)=>g.bezierCurveTo(...a),Q=(...a)=>g.quadraticCurveTo(...a),S=(col,w,d)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();d();g.stroke()};
-  if(m==='loud')o=Math.max(o,.55+.3*Math.sin(t/90));if(m==='yes')o=Math.max(o,.25);o=Math.min(1,o);g.clearRect(0,0,480,600);
+  if(m==='loud')o=Math.max(o,.55+.3*Math.sin(t/90));if(m==='yes')o=Math.max(o,.25);o=Math.min(1,o);if(!p.whole)g.clearRect(0,0,480,600);
   const wob=Math.sin(s*1.1)*.018+(m==='loud'?Math.sin(t/70)*.03:0),shake=m==='no'?Math.sin(t/95)*7:0,bob=Math.sin(s*1.7)*3-o*9-(m==='yes'?Math.abs(Math.sin(t/170))*12:0);
   const headIn=()=>{g.save();g.translate(240+shake,400+bob);g.rotate(wob+(m==='think'?.07:0));g.translate(-240,-400)};
   /* behind everything */
@@ -128,3 +128,38 @@ function person(c,p,o,m,t){const g=c.getContext('2d'),[SK,SH,EA]=p.sk,[C1,C2,C3]
   else if(p.prop==='snag'){const y=sw;g.save();g.translate(388,520+y);g.rotate(-.5);E(0,8,62,26,'#f6ead0');E(0,0,70,15,'#9a4a22');S('#e2402f',6,()=>{M(-52,-3);[-36,-20,-4,12,28,44].forEach((x,i)=>Q(x-8,i%2?8:-12,x,-2))});E(0,20,60,20,'#fbf3e0');g.restore();hand(392,558+y)}
   else if(p.prop==='balloon'){const bx=404+sw*2,by=392+sw;S('#fff',3,()=>{M(392,560);Q(420,500,bx,by+54)});E(bx,by,42,52,H2);E(bx-14,by-18,10,15,'#ffffff88',.4);P(H2,()=>{M(bx-9,by+62);L(bx+9,by+62);L(bx,by+48)});hand(392,566)}
   else{S('#c9cde8',7,()=>{M(388,590);L(326,468)});E(322,460,15,17,'#14123a');E(318,455,5,6,'#5b66ff');hand(374,566)}}
+/* ---------- Arms, standing up and dancing ----------
+   Players only. Their arms are ten numbers: left hand, left elbow, right hand, right elbow (x then y), how far they have stood up, and how far they lean. Each move is a target and the arms slide towards it, so nothing jumps */
+const REST=[44,640,26,560,436,640,454,560,0,0];
+const MOVES={
+  rest:()=>REST,
+  /* won the buzz: up on their feet with a fist in the air */
+  up:s=>{const y=Math.abs(Math.sin(s*9))*34;return[44,620,-6,540,478,110+y,500,320+y*.5,74,0]},
+  /* talking: microphone by the mouth, the other hand explaining */
+  mic:s=>[-8+Math.sin(s*5)*26,430+Math.sin(s*7)*22,-28,560,338,424,452,560,74,0],
+  /* fingers crossed while it is marked */
+  hope:s=>[206,452+Math.sin(s*12)*5,70,590,274,452+Math.sin(s*12)*5,410,590,74,0],
+  /* right: both arms waving */
+  wave:s=>{const a=Math.sin(s*11)*58;return[-6+a,40+Math.abs(a)*.4,-34,290,486+a,40+Math.abs(a)*.4,514,290,74+Math.abs(Math.sin(s*9))*16,0]},
+  /* wrong: hands on head */
+  head:s=>{const a=Math.sin(s*10.5)*7;return[166+a,112,2,270,314+a,112,478,270,26,0]},
+  clap:s=>{const d=Math.abs(Math.sin(s*9))*52;return[222-d,500,50,600,258+d,500,430,600,40,Math.sin(s*4.5)*8]},
+  /* the dances */
+  d0:s=>{const u=Math.sin(s*7)>0,b=Math.abs(Math.sin(s*7))*26;return u?[6,76,-20,290,400,560,480,520,b,-14]:[80,560,0,520,474,76,500,290,b,14]},
+  d1:s=>{const u=Math.sin(s*3.5)>0,b=Math.abs(Math.sin(s*7))*20;return u?[120,590,-20,560,540,120,500,330,b,20]:[120,590,-20,560,150,600,470,590,b,-20]},
+  d2:s=>{const a=Math.sin(s*7);return[40+a*90,520-a*30,-20+a*20,470,440+a*90,520+a*30,500+a*20,470,Math.abs(a)*18,-a*26]},
+  d3:s=>{const a=Math.sin(s*7)*40;return[20+a,30,-30,250,460+a,30,510,250,Math.abs(Math.cos(s*7))*40,a*.4]}};
+/* c: 640 by 810, or 640 by 1000 with legs. a: the arms as they are now, moved towards w each time. Says whether they are still moving */
+function figure(c,p,o,m,t,a,w,legs){const g=c.getContext('2d'),k=c.width/640,[SK,SH]=p.sk,[C1,C2,C3]=p.coat,s=t/1000;let far=0;for(let i=0;i<10;i++){const d=w[i]-a[i];a[i]+=d*.42;far=Math.max(far,Math.abs(d))}
+  const S=(col,wd,pts)=>{g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+  const at=()=>g.setTransform(k,0,0,k,(80+a[9])*k,(90-a[8])*k);at();
+  if(legs){const f=a[8],l=-a[9];[[176,-1],[304,1]].forEach(q=>{const foot=q[0]+q[1]*26+l,up=Math.max(0,l*q[1])*1.4;S('#0b0d33',92,[[q[0],700],[q[0]+q[1]*(20+f*.3)+l*.5,790-up],[foot,876+f-up]]);S('#2a2f74',78,[[q[0],700],[q[0]+q[1]*(20+f*.3)+l*.5,790-up],[foot,866+f-up]]);S('#fff',40,[[foot-q[1]*6,886+f-up],[foot+q[1]*38,886+f-up]])})}
+  /* the jacket carries on down to a belt */
+  g.fillStyle=C1;g.beginPath();g.moveTo(22,598);g.lineTo(458,598);g.bezierCurveTo(460,668,430,706,388,706);g.lineTo(92,706);g.bezierCurveTo(50,706,20,668,22,598);g.fill();S(C2,6,[[240,604],[240,690]]);g.fillStyle='#17151d';g.fillRect(92,684,296,24);g.fillStyle='#ffc53a';g.fillRect(222,682,36,28);
+  p.whole=1;person(c,p,o,m,t);at();
+  [[76,500,0],[404,500,4]].forEach(q=>{const j=q[2],hx=a[j],hy=a[j+1],ex=a[j+2],ey=a[j+3],n=Math.hypot(hx-ex,hy-ey)||1,ux=(hx-ex)/n,uy=(hy-ey)/n,cx=hx-ux*34,cy=hy-uy*34;
+    S(C2,66,[[q[0],q[1]],[ex,ey],[cx,cy]]);S(C1,54,[[q[0],q[1]],[ex,ey],[cx,cy]]);S(C3,56,[[cx-ux*3,cy-uy*3],[cx,cy]]);
+    if(j&&m==='mic'){S('#c9cde8',13,[[hx-6,hy+34],[hx-26,hy-34]]);g.fillStyle='#14123a';g.beginPath();g.ellipse(hx-30,hy-46,22,25,0,0,7);g.fill()}
+    g.fillStyle=SK;g.beginPath();g.ellipse(hx,hy,33,33,0,0,7);g.fill();S(SK,17,[[hx,hy],[hx-uy*(j?-1:1)*-34+ux*6,hy+ux*(j?-1:1)*-34+uy*6]]);[-12,0,12].forEach(i=>S(SH,4,[[hx-uy*i+ux*12,hy+ux*i+uy*12],[hx-uy*i+ux*28,hy+ux*i+uy*28]]))});
+  return far>3}

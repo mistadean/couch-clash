@@ -26,7 +26,7 @@ function cloud(o){return new Promise(done=>{setTimeout(()=>done(null),4000);fetc
 const pile=was=>get('sp_seen')!=null?open8(get('sp_seen')):was?oldPile():{};
 /* why someone is contesting: first list if the answer was marked wrong, second if it was marked right */
 const WHY=[['It was the right answer','The AI misheard','More than one answer fits','The clue or answer is wrong'],['That was not the right answer','The AI misheard','They ran out of time','The clue or answer is wrong']];
-const PRE='ccspit-v1-',HOLD=5000;/* how long you get to say it */
+const PRE='ccspit-v1-',HOLD=5000,/* how long you get to say it */START=3000;/* and how long after winning the buzz you get to start */
 function peerOpts(){const o={debug:0};if(LOCAL&&QS.get('peerport')){o.host=location.hostname;o.port=+QS.get('peerport');o.path='/';o.secure=false}return o}
 /* The connection refuses any message over 16 KB, and a photo is bigger than that. So long ones go in pieces, and whole() puts them back together on the other side */
 const tell=(c,m)=>{if(!c||!c.open)return;try{const s=JSON.stringify(m);if(s.length<5000)return void c.send(m);const u=encodeURIComponent(s),n=Math.ceil(u.length/12000),k=Math.random().toString(36).slice(2,8);for(let i=0;i<n;i++)c.send({t:'bit',k:k,i:i,n:n,s:u.slice(i*12000,(i+1)*12000)})}catch(e){}};

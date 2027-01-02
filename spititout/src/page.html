@@ -67,7 +67,7 @@ body{background:#0b0d3f;background:radial-gradient(ellipse at 50% 25%,#3138b8 0,
 .bub,.fin,button,input,#jcard{color:#14123a}
 .ans,output{color:#ffc53a}.stamp{color:#ff7a66}.cat{color:#ffc53a}
 .tv #main{width:68vw;padding:0 3vw}
-.at-ask #main,.at-hold #main,.at-judge #main,.at-heard #main,.at-no #main,.at-ref #main,.at-choice #main,.at-show #main,.at-bet #main,.at-final #main,.at-mark #main,.at-over #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #05061f;border-radius:1.4vh;box-shadow:0 0 0 .25vh #5b66ff,0 2vh 6vh rgba(0,0,0,.45)}
+.at-ask #main,.at-won #main,.at-hold #main,.at-judge #main,.at-heard #main,.at-no #main,.at-ref #main,.at-choice #main,.at-show #main,.at-bet #main,.at-final #main,.at-mark #main,.at-over #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #05061f;border-radius:1.4vh;box-shadow:0 0 0 .25vh #5b66ff,0 2vh 6vh rgba(0,0,0,.45)}
 .at-board #main,.at-lobby #main{padding:0}
 #main h1,.q{text-shadow:0 .5vh 0 rgba(5,6,31,.75)}#main h1{color:#ffc53a}
 .ans{text-shadow:0 .5vh 0 rgba(5,6,31,.75)}
@@ -105,7 +105,13 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 #main{top:4vh}#side{top:4vh}
 #score{left:3vw;right:3vw;bottom:0;height:27vh;align-items:flex-end;justify-content:center}
 #score div.pod{flex:1;max-width:21vw;height:100%;margin:0 .5vw;padding:0;background:none;border:0;border-radius:0;overflow:visible;text-align:center;position:relative}
-#score .pod canvas{position:absolute;left:50%;bottom:6.9vh;width:16vh;height:20vh;margin-left:-8vh}.at-lobby #score .pod canvas{width:21.6vh;height:27vh;margin-left:-10.8vh}
+#score .pod canvas{position:absolute;left:50%;bottom:2.9vh;width:21.34vh;height:27vh;margin-left:-10.67vh}.at-lobby #score .pod canvas{width:28.8vh;height:36.45vh;margin-left:-14.4vh;bottom:1.5vh}#score .pod.away canvas{visibility:hidden}
+/* the award ceremony */
+.at-over #main{justify-content:flex-start;align-items:center;text-align:center;padding-top:1.5vh;overflow:hidden}.at-over .ans{font-size:6.4vh;line-height:1.1}.steps{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}.st{width:19vw;margin:0 .4vw;position:relative}.st canvas{display:block;width:21.1vh;height:33vh;margin:0 auto -1.4vh;position:relative;z-index:1}
+.st div{background:#0c0e45;background:linear-gradient(#3c46d8,#0c0e45);border:.3vh solid #5b66ff;border-bottom:0;border-top:1.2vh solid var(--c);border-radius:1vh 1vh 0 0;height:12vh;animation:rise .7s both}.st em{font:400 4vh/1.1 "Bowlby One",Impact,sans-serif;color:#ffc53a;display:inline-block}.st b,.st span{display:inline-block;font-size:2.7vh;line-height:3.2vh;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;margin:0 .4vw}.st em{width:100%;margin-top:1.3vh}.s2 div{height:15vh;animation-delay:.5s}.s1 div{height:19vh;animation-delay:1s}.st canvas{animation:hopin .6s both}.s2 canvas{animation-delay:.5s}.s1 canvas{animation-delay:1s}@keyframes rise{0%{transform:translateY(100%)}}@keyframes hopin{0%{transform:translateY(-60vh)}}#conf{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none}#conf[hidden]{display:none}
+/* the buzzer on the phone: red and round, then green when you win it */
+#talk.buzz,#talk.won{transition:none}#talk.buzz #lips{display:none}#talk.buzz #tl{font-size:46px;margin:0}#talk.buzz{flex:0 0 auto;width:250px;height:250px;max-width:70vw;max-height:70vw;border-radius:50%;margin:auto;background:#d92a17;background:radial-gradient(circle at 50% 35%,#ff6a55,#c41f0e 70%);border:8px solid #ffd9d2;box-shadow:0 12px 0 #6d0f05}#talk.buzz:disabled{opacity:1;background:#3a3d63;border-color:#5a5e8c;box-shadow:0 12px 0 #1b1d3a;color:#a9add6}#talk.buzz:disabled #tl{font-size:24px}#talk.buzz:active:not(:disabled),#talk.buzz.hit{transform:translateY(10px);box-shadow:0 2px 0 #6d0f05}
+#talk.won{background:#14803f;background:linear-gradient(#22b45c,#0f6a33);border-color:#8dffb6;box-shadow:0 8px 0 #06391a}#talk.won.down{box-shadow:0 0 0 6px #ffc53a;border-color:#fff;transform:translateY(6px)}
 #score .pod .desk{position:absolute;left:0;right:0;bottom:0;height:7.7vh;max-width:none;margin:0;padding:.5vh .8vw 0;background:#0c0e45;background:linear-gradient(#2731d6,#0c0e45);border:.3vh solid #5b66ff;border-top:1vh solid var(--c);border-bottom:0;border-radius:1vh 1vh 0 0;overflow:hidden;text-align:center}
 #score .pod b{display:inline-block;max-width:58%;vertical-align:middle;font-size:2.9vh;line-height:3.6vh}#score .pod span{display:inline-block;vertical-align:middle;margin-left:.7vw;font-size:3.6vh;line-height:3.6vh}#score .pod span:empty{display:none}#score .pod small{position:static;display:block;font-size:1.9vh;line-height:1}
 #score .up .desk{background:var(--c);border-color:#fff}#score .turn .desk{border-color:#ffc53a}#score .pod.up{background:none}#score.n6 b,#score.n7 b,#score.n8 b{font-size:2.3vh}
@@ -127,7 +133,7 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 <div class="t" id="tvfoot"><span id="net" hidden></span><span id="snd">Press OK on the remote for sound</span></div>
 <main class="t" id="main"></main>
 <div class="t" id="side"><div id="jcard"><canvas id="jqr" aria-label="QR code to join"></canvas><div id="jcode"></div><div id="jurl"></div></div><div id="host"></div></div>
-<div class="t" id="score"></div>
+<div class="t" id="score"></div><canvas id="conf" width="640" height="360" hidden aria-hidden="true"></canvas>
 <form class="p" id="join"><h1>Spit<br>It Out</h1><p>Trivia you answer out loud. Your phone will ask to use the microphone. It only records while you hold the button.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go" id="go">Join</button><div id="back" hidden></div><p id="err" role="alert"></p></form>
 <div class="p" id="play" hidden><div id="top"><button id="who" aria-label="Change your character"><canvas id="wc" width="96" height="96"></canvas><span id="wn"></span></button><span id="pts"></span><button id="cont" hidden>Contest</button><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
 <div class="p" id="sheet" role="dialog" aria-label="Contest" hidden></div>

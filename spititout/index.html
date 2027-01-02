@@ -67,7 +67,7 @@ body{background:#0b0d3f;background:radial-gradient(ellipse at 50% 25%,#3138b8 0,
 .bub,.fin,button,input,#jcard{color:#14123a}
 .ans,output{color:#ffc53a}.stamp{color:#ff7a66}.cat{color:#ffc53a}
 .tv #main{width:68vw;padding:0 3vw}
-.at-ask #main,.at-hold #main,.at-judge #main,.at-heard #main,.at-no #main,.at-ref #main,.at-choice #main,.at-show #main,.at-bet #main,.at-final #main,.at-mark #main,.at-over #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #05061f;border-radius:1.4vh;box-shadow:0 0 0 .25vh #5b66ff,0 2vh 6vh rgba(0,0,0,.45)}
+.at-ask #main,.at-won #main,.at-hold #main,.at-judge #main,.at-heard #main,.at-no #main,.at-ref #main,.at-choice #main,.at-show #main,.at-bet #main,.at-final #main,.at-mark #main,.at-over #main{background:#1a22b0;background:linear-gradient(#2731d6,#161c96);border:.7vh solid #05061f;border-radius:1.4vh;box-shadow:0 0 0 .25vh #5b66ff,0 2vh 6vh rgba(0,0,0,.45)}
 .at-board #main,.at-lobby #main{padding:0}
 #main h1,.q{text-shadow:0 .5vh 0 rgba(5,6,31,.75)}#main h1{color:#ffc53a}
 .ans{text-shadow:0 .5vh 0 rgba(5,6,31,.75)}
@@ -105,7 +105,13 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 #main{top:4vh}#side{top:4vh}
 #score{left:3vw;right:3vw;bottom:0;height:27vh;align-items:flex-end;justify-content:center}
 #score div.pod{flex:1;max-width:21vw;height:100%;margin:0 .5vw;padding:0;background:none;border:0;border-radius:0;overflow:visible;text-align:center;position:relative}
-#score .pod canvas{position:absolute;left:50%;bottom:6.9vh;width:16vh;height:20vh;margin-left:-8vh}.at-lobby #score .pod canvas{width:21.6vh;height:27vh;margin-left:-10.8vh}
+#score .pod canvas{position:absolute;left:50%;bottom:2.9vh;width:21.34vh;height:27vh;margin-left:-10.67vh}.at-lobby #score .pod canvas{width:28.8vh;height:36.45vh;margin-left:-14.4vh;bottom:1.5vh}#score .pod.away canvas{visibility:hidden}
+/* the award ceremony */
+.at-over #main{justify-content:flex-start;align-items:center;text-align:center;padding-top:1.5vh;overflow:hidden}.at-over .ans{font-size:6.4vh;line-height:1.1}.steps{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0}.st{width:19vw;margin:0 .4vw;position:relative}.st canvas{display:block;width:21.1vh;height:33vh;margin:0 auto -1.4vh;position:relative;z-index:1}
+.st div{background:#0c0e45;background:linear-gradient(#3c46d8,#0c0e45);border:.3vh solid #5b66ff;border-bottom:0;border-top:1.2vh solid var(--c);border-radius:1vh 1vh 0 0;height:12vh;animation:rise .7s both}.st em{font:400 4vh/1.1 "Bowlby One",Impact,sans-serif;color:#ffc53a;display:inline-block}.st b,.st span{display:inline-block;font-size:2.7vh;line-height:3.2vh;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom;margin:0 .4vw}.st em{width:100%;margin-top:1.3vh}.s2 div{height:15vh;animation-delay:.5s}.s1 div{height:19vh;animation-delay:1s}.st canvas{animation:hopin .6s both}.s2 canvas{animation-delay:.5s}.s1 canvas{animation-delay:1s}@keyframes rise{0%{transform:translateY(100%)}}@keyframes hopin{0%{transform:translateY(-60vh)}}#conf{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none}#conf[hidden]{display:none}
+/* the buzzer on the phone: red and round, then green when you win it */
+#talk.buzz,#talk.won{transition:none}#talk.buzz #lips{display:none}#talk.buzz #tl{font-size:46px;margin:0}#talk.buzz{flex:0 0 auto;width:250px;height:250px;max-width:70vw;max-height:70vw;border-radius:50%;margin:auto;background:#d92a17;background:radial-gradient(circle at 50% 35%,#ff6a55,#c41f0e 70%);border:8px solid #ffd9d2;box-shadow:0 12px 0 #6d0f05}#talk.buzz:disabled{opacity:1;background:#3a3d63;border-color:#5a5e8c;box-shadow:0 12px 0 #1b1d3a;color:#a9add6}#talk.buzz:disabled #tl{font-size:24px}#talk.buzz:active:not(:disabled),#talk.buzz.hit{transform:translateY(10px);box-shadow:0 2px 0 #6d0f05}
+#talk.won{background:#14803f;background:linear-gradient(#22b45c,#0f6a33);border-color:#8dffb6;box-shadow:0 8px 0 #06391a}#talk.won.down{box-shadow:0 0 0 6px #ffc53a;border-color:#fff;transform:translateY(6px)}
 #score .pod .desk{position:absolute;left:0;right:0;bottom:0;height:7.7vh;max-width:none;margin:0;padding:.5vh .8vw 0;background:#0c0e45;background:linear-gradient(#2731d6,#0c0e45);border:.3vh solid #5b66ff;border-top:1vh solid var(--c);border-bottom:0;border-radius:1vh 1vh 0 0;overflow:hidden;text-align:center}
 #score .pod b{display:inline-block;max-width:58%;vertical-align:middle;font-size:2.9vh;line-height:3.6vh}#score .pod span{display:inline-block;vertical-align:middle;margin-left:.7vw;font-size:3.6vh;line-height:3.6vh}#score .pod span:empty{display:none}#score .pod small{position:static;display:block;font-size:1.9vh;line-height:1}
 #score .up .desk{background:var(--c);border-color:#fff}#score .turn .desk{border-color:#ffc53a}#score .pod.up{background:none}#score.n6 b,#score.n7 b,#score.n8 b{font-size:2.3vh}
@@ -127,7 +133,7 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 <div class="t" id="tvfoot"><span id="net" hidden></span><span id="snd">Press OK on the remote for sound</span></div>
 <main class="t" id="main"></main>
 <div class="t" id="side"><div id="jcard"><canvas id="jqr" aria-label="QR code to join"></canvas><div id="jcode"></div><div id="jurl"></div></div><div id="host"></div></div>
-<div class="t" id="score"></div>
+<div class="t" id="score"></div><canvas id="conf" width="640" height="360" hidden aria-hidden="true"></canvas>
 <form class="p" id="join"><h1>Spit<br>It Out</h1><p>Trivia you answer out loud. Your phone will ask to use the microphone. It only records while you hold the button.</p><label for="nm">Your name</label><input id="nm" maxlength="10" autocomplete="off"><label for="cd">Code on the TV</label><input id="cd" inputmode="numeric" maxlength="4" autocomplete="off"><button class="go" id="go">Join</button><div id="back" hidden></div><p id="err" role="alert"></p></form>
 <div class="p" id="play" hidden><div id="top"><button id="who" aria-label="Change your character"><canvas id="wc" width="96" height="96"></canvas><span id="wn"></span></button><span id="pts"></span><button id="cont" hidden>Contest</button><button id="end" hidden>End game</button></div><div id="say" role="status"></div><button id="talk"><div id="lips"></div><div id="tl"></div></button><div id="foot"></div></div>
 <div class="p" id="sheet" role="dialog" aria-label="Contest" hidden></div>
@@ -1450,7 +1456,7 @@ function lips(g,o,lip,fang){const X0=48,X1=352,N=40,curve=(a,b,z,t)=>a*(1-t)*(1-
   if(fang)[118,262].forEach(x=>{g.fillStyle='#fff';g.beginPath();g.moveTo(x,98);g.lineTo(x+30,98);g.lineTo(x+15,162);g.closePath();g.fill()})}
 function person(c,p,o,m,t){const g=c.getContext('2d'),[SK,SH,EA]=p.sk,[C1,C2,C3]=p.coat,[H1,H2,H3]=p.hc,s=t/1000;
   const E=(x,y,a,b,f,r)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,a,b,r||0,0,7);g.fill()},P=(f,d)=>{g.fillStyle=f;g.beginPath();d();g.closePath();g.fill()},M=(x,y)=>g.moveTo(x,y),L=(x,y)=>g.lineTo(x,y),B=(...a)=>g.bezierCurveTo(...a),Q=(...a)=>g.quadraticCurveTo(...a),S=(col,w,d)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.beginPath();d();g.stroke()};
-  if(m==='loud')o=Math.max(o,.55+.3*Math.sin(t/90));if(m==='yes')o=Math.max(o,.25);o=Math.min(1,o);g.clearRect(0,0,480,600);
+  if(m==='loud')o=Math.max(o,.55+.3*Math.sin(t/90));if(m==='yes')o=Math.max(o,.25);o=Math.min(1,o);if(!p.whole)g.clearRect(0,0,480,600);
   const wob=Math.sin(s*1.1)*.018+(m==='loud'?Math.sin(t/70)*.03:0),shake=m==='no'?Math.sin(t/95)*7:0,bob=Math.sin(s*1.7)*3-o*9-(m==='yes'?Math.abs(Math.sin(t/170))*12:0);
   const headIn=()=>{g.save();g.translate(240+shake,400+bob);g.rotate(wob+(m==='think'?.07:0));g.translate(-240,-400)};
   /* behind everything */
@@ -1563,6 +1569,41 @@ function person(c,p,o,m,t){const g=c.getContext('2d'),[SK,SH,EA]=p.sk,[C1,C2,C3]
   else if(p.prop==='snag'){const y=sw;g.save();g.translate(388,520+y);g.rotate(-.5);E(0,8,62,26,'#f6ead0');E(0,0,70,15,'#9a4a22');S('#e2402f',6,()=>{M(-52,-3);[-36,-20,-4,12,28,44].forEach((x,i)=>Q(x-8,i%2?8:-12,x,-2))});E(0,20,60,20,'#fbf3e0');g.restore();hand(392,558+y)}
   else if(p.prop==='balloon'){const bx=404+sw*2,by=392+sw;S('#fff',3,()=>{M(392,560);Q(420,500,bx,by+54)});E(bx,by,42,52,H2);E(bx-14,by-18,10,15,'#ffffff88',.4);P(H2,()=>{M(bx-9,by+62);L(bx+9,by+62);L(bx,by+48)});hand(392,566)}
   else{S('#c9cde8',7,()=>{M(388,590);L(326,468)});E(322,460,15,17,'#14123a');E(318,455,5,6,'#5b66ff');hand(374,566)}}
+/* ---------- Arms, standing up and dancing ----------
+   Players only. Their arms are ten numbers: left hand, left elbow, right hand, right elbow (x then y), how far they have stood up, and how far they lean. Each move is a target and the arms slide towards it, so nothing jumps */
+const REST=[44,640,26,560,436,640,454,560,0,0];
+const MOVES={
+  rest:()=>REST,
+  /* won the buzz: up on their feet with a fist in the air */
+  up:s=>{const y=Math.abs(Math.sin(s*9))*34;return[44,620,-6,540,478,110+y,500,320+y*.5,74,0]},
+  /* talking: microphone by the mouth, the other hand explaining */
+  mic:s=>[-8+Math.sin(s*5)*26,430+Math.sin(s*7)*22,-28,560,338,424,452,560,74,0],
+  /* fingers crossed while it is marked */
+  hope:s=>[206,452+Math.sin(s*12)*5,70,590,274,452+Math.sin(s*12)*5,410,590,74,0],
+  /* right: both arms waving */
+  wave:s=>{const a=Math.sin(s*11)*58;return[-6+a,40+Math.abs(a)*.4,-34,290,486+a,40+Math.abs(a)*.4,514,290,74+Math.abs(Math.sin(s*9))*16,0]},
+  /* wrong: hands on head */
+  head:s=>{const a=Math.sin(s*10.5)*7;return[166+a,112,2,270,314+a,112,478,270,26,0]},
+  clap:s=>{const d=Math.abs(Math.sin(s*9))*52;return[222-d,500,50,600,258+d,500,430,600,40,Math.sin(s*4.5)*8]},
+  /* the dances */
+  d0:s=>{const u=Math.sin(s*7)>0,b=Math.abs(Math.sin(s*7))*26;return u?[6,76,-20,290,400,560,480,520,b,-14]:[80,560,0,520,474,76,500,290,b,14]},
+  d1:s=>{const u=Math.sin(s*3.5)>0,b=Math.abs(Math.sin(s*7))*20;return u?[120,590,-20,560,540,120,500,330,b,20]:[120,590,-20,560,150,600,470,590,b,-20]},
+  d2:s=>{const a=Math.sin(s*7);return[40+a*90,520-a*30,-20+a*20,470,440+a*90,520+a*30,500+a*20,470,Math.abs(a)*18,-a*26]},
+  d3:s=>{const a=Math.sin(s*7)*40;return[20+a,30,-30,250,460+a,30,510,250,Math.abs(Math.cos(s*7))*40,a*.4]}};
+/* c: 640 by 810, or 640 by 1000 with legs. a: the arms as they are now, moved towards w each time. Says whether they are still moving */
+function figure(c,p,o,m,t,a,w,legs){const g=c.getContext('2d'),k=c.width/640,[SK,SH]=p.sk,[C1,C2,C3]=p.coat,s=t/1000;let far=0;for(let i=0;i<10;i++){const d=w[i]-a[i];a[i]+=d*.42;far=Math.max(far,Math.abs(d))}
+  const S=(col,wd,pts)=>{g.strokeStyle=col;g.lineWidth=wd;g.lineCap='round';g.lineJoin='round';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()};
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);
+  const at=()=>g.setTransform(k,0,0,k,(80+a[9])*k,(90-a[8])*k);at();
+  if(legs){const f=a[8],l=-a[9];[[176,-1],[304,1]].forEach(q=>{const foot=q[0]+q[1]*26+l,up=Math.max(0,l*q[1])*1.4;S('#0b0d33',92,[[q[0],700],[q[0]+q[1]*(20+f*.3)+l*.5,790-up],[foot,876+f-up]]);S('#2a2f74',78,[[q[0],700],[q[0]+q[1]*(20+f*.3)+l*.5,790-up],[foot,866+f-up]]);S('#fff',40,[[foot-q[1]*6,886+f-up],[foot+q[1]*38,886+f-up]])})}
+  /* the jacket carries on down to a belt */
+  g.fillStyle=C1;g.beginPath();g.moveTo(22,598);g.lineTo(458,598);g.bezierCurveTo(460,668,430,706,388,706);g.lineTo(92,706);g.bezierCurveTo(50,706,20,668,22,598);g.fill();S(C2,6,[[240,604],[240,690]]);g.fillStyle='#17151d';g.fillRect(92,684,296,24);g.fillStyle='#ffc53a';g.fillRect(222,682,36,28);
+  p.whole=1;person(c,p,o,m,t);at();
+  [[76,500,0],[404,500,4]].forEach(q=>{const j=q[2],hx=a[j],hy=a[j+1],ex=a[j+2],ey=a[j+3],n=Math.hypot(hx-ex,hy-ey)||1,ux=(hx-ex)/n,uy=(hy-ey)/n,cx=hx-ux*34,cy=hy-uy*34;
+    S(C2,66,[[q[0],q[1]],[ex,ey],[cx,cy]]);S(C1,54,[[q[0],q[1]],[ex,ey],[cx,cy]]);S(C3,56,[[cx-ux*3,cy-uy*3],[cx,cy]]);
+    if(j&&m==='mic'){S('#c9cde8',13,[[hx-6,hy+34],[hx-26,hy-34]]);g.fillStyle='#14123a';g.beginPath();g.ellipse(hx-30,hy-46,22,25,0,0,7);g.fill()}
+    g.fillStyle=SK;g.beginPath();g.ellipse(hx,hy,33,33,0,0,7);g.fill();S(SK,17,[[hx,hy],[hx-uy*(j?-1:1)*-34+ux*6,hy+ux*(j?-1:1)*-34+uy*6]]);[-12,0,12].forEach(i=>S(SH,4,[[hx-uy*i+ux*12,hy+ux*i+uy*12],[hx-uy*i+ux*28,hy+ux*i+uy*28]]))});
+  return far>3}
 
 /* ---------- Your character ----------
    A look is a few small numbers, each one a choice from the lists below, plus a photo if you want one. Nothing is tied to being a man or a woman: everything goes with everything.
@@ -1599,7 +1640,7 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.ge
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
 /* Every build has its own number. A page that finds a newer one reloads itself, so a TV and a phone never run different versions.
    f says if now is a good time to reload. It tries each new number only once, in case the site is still updating */
-const VER='d23938be';
+const VER='0177c13c';
 function fresher(f){const u=new URL(location.href);u.search='';u.hash='';return fetch(u.href.replace(/[^/]*$/,'')+'version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===VER||QS.get('u')===v||(f&&!f()))return false;const q=new URLSearchParams(location.search);q.set('u',v);location.replace(location.pathname+'?'+q);return true}).catch(()=>false)}
 /* a clip is named after its words, so the host can never read a different question from the one on screen */
 function clipName(t){let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
@@ -1618,7 +1659,7 @@ function cloud(o){return new Promise(done=>{setTimeout(()=>done(null),4000);fetc
 const pile=was=>get('sp_seen')!=null?open8(get('sp_seen')):was?oldPile():{};
 /* why someone is contesting: first list if the answer was marked wrong, second if it was marked right */
 const WHY=[['It was the right answer','The AI misheard','More than one answer fits','The clue or answer is wrong'],['That was not the right answer','The AI misheard','They ran out of time','The clue or answer is wrong']];
-const PRE='ccspit-v1-',HOLD=5000;/* how long you get to say it */
+const PRE='ccspit-v1-',HOLD=5000,/* how long you get to say it */START=3000;/* and how long after winning the buzz you get to start */
 function peerOpts(){const o={debug:0};if(LOCAL&&QS.get('peerport')){o.host=location.hostname;o.port=+QS.get('peerport');o.path='/';o.secure=false}return o}
 /* The connection refuses any message over 16 KB, and a photo is bigger than that. So long ones go in pieces, and whole() puts them back together on the other side */
 const tell=(c,m)=>{if(!c||!c.open)return;try{const s=JSON.stringify(m);if(s.length<5000)return void c.send(m);const u=encodeURIComponent(s),n=Math.ceil(u.length/12000),k=Math.random().toString(36).slice(2,8);for(let i=0;i<n;i++)c.send({t:'bit',k:k,i:i,n:n,s:u.slice(i*12000,(i+1)*12000)})}catch(e){}};
@@ -1664,7 +1705,7 @@ function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;i
 /* Full screen. A browser only allows it from a real press on the TV itself, so the same press of OK turns on the sound too */
 const ROOT=document.documentElement,bigOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),goBig=ROOT.requestFullscreen||ROOT.webkitRequestFullscreen||ROOT.webkitRequestFullScreen;
 function big(e){if(e&&e.type==='keydown'&&!(e.key==='Enter'||e.key===' '||e.keyCode===13))return;if(!goBig||bigOn())return;try{const r=goBig.call(ROOT);if(r&&r.catch)r.catch(()=>{})}catch(x){}}
-function prompt_(){const s=!ac||ac.state!=='running',f=goBig&&!bigOn()&&(phase==='lobby'||phase==='over');$('snd').textContent='Press OK on the remote for '+(s&&f?'full screen and sound':s?'sound':'full screen');$('snd').hidden=!s&&!f}
+function prompt_(){const s=!ac||ac.state!=='running',f=goBig&&!bigOn()&&phase==='lobby';$('snd').textContent='Press OK on the remote for '+(s&&f?'full screen and sound':s?'sound':'full screen');$('snd').hidden=!s&&!f}
 ['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>prompt_()));
 /* every line this narrator might need */
 const lineup=()=>Object.keys(SAYS[nar]).reduce((l,f)=>l.concat(SAYS[nar][f][bad?1:0]),[]);
@@ -1702,7 +1743,7 @@ const status=t=>{$('net').textContent=t;$('net').hidden=!t};
 function joinCard(url){const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),c=$('jqr'),x=c.getContext('2d');c.width=c.height=(n+6)*8;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.width);x.fillStyle='#14123a';for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(q.isDark(i,j))x.fillRect((j+3)*8,(i+3)*8,8,8);$('jcode').textContent=code;$('jurl').textContent=LOCAL?location.host:'is.gd/spititout'}
 function gone(c){const p=P.find(q=>q.conn===c);if(p&&p.on){p.on=false;left(p)}}
 /* somebody's phone dropped off: don't leave everyone waiting for it */
-function left(p){if((phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='contest'){if(here().length&&voters().every(q=>claim.votes[q.id]!=null))wait(300,rule)}else if(phase==='vote'){if(here().length&&here().every(q=>ballot[q.id]))wait(300,count)}else if(phase==='dare'){if(p===star){note=p.name+' dropped out';show()}}else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
+function left(p){if((phase==='won'||phase==='hold'||phase==='judge')&&who===p)reopen();else if(phase==='contest'){if(here().length&&voters().every(q=>claim.votes[q.id]!=null))wait(300,rule)}else if(phase==='vote'){if(here().length&&here().every(q=>ballot[q.id]))wait(300,count)}else if(phase==='dare'){if(p===star){note=p.name+' dropped out';show()}}else if(phase==='ask')dry();else if(phase==='choice')enough();else if(phase==='bet'||phase==='final')allIn();draw()}
 setInterval(()=>{const n=Date.now();P.forEach(p=>{if(p.on&&n-p.heard>11000){p.on=false;left(p)}})},2000);
 function hear(c,d){
   if(d.t==='hi'){const id=String(d.id||'').slice(0,40);if(!id)return;let p=P.find(q=>q.id===id);if(!p){if(here().length>=8)return tell(c,{t:'full'});p={id:id,score:0,c:COL[P.length%COL.length]};P.push(p);sfx.pop()}if(p.conn&&p.conn!==c){const o=p.conn;p.conn=null;try{o.close()}catch(e){}}if(d.ver!==VER)check();if(!p.look)dress(p,{v:READY[P.length%READY.length]});p.conn=c;p.name=clean(d.name);p.on=true;p.heard=Date.now();return draw()}
@@ -1712,7 +1753,8 @@ function hear(c,d){
   if(d.t==='seen'){p.seen=open8(d.s);if(phase==='lobby'||phase==='over'){dirty=true;if(phase==='lobby'){nextBoard();if(ac)load(boardClips())}}return}
   if(d.t==='crown'){const q=d.v==null?p:p===lead()?here()[+d.v]:null;if(q){boss=q;draw()}return}
   if(d.t==='pick'&&phase==='board'&&p===chooser())return pick(+d.c,+d.r);
-  if(d.t==='buzz'&&phase==='ask'&&open&&d.k===k&&!tried[p.id]&&(!cur.dd||p===star)){acts++;hush();sfx.buzz();who=p;phase='hold';delete passed[p.id];if(d.typed)wait(15000,slow,1);else wait(HOLD+300,()=>{phase='judge';wait(13000,reopen);draw()},1);return draw()}
+  if(d.t==='buzz'&&phase==='ask'&&open&&d.k===k&&!tried[p.id]&&(!cur.dd||p===star)){acts++;hush();sfx.buzz();who=p;delete passed[p.id];if(d.typed){phase='hold';wait(15000,slow,1)}else if(way==='mic')talking();else{/* a little extra for the message to travel */phase='won';wait(START+400,slow,1)}return draw()}
+  if(d.t==='talk'&&phase==='won'&&who===p&&d.k===k){talking();return draw()}
   if(d.t==='up'&&phase==='hold'&&who===p){phase='judge';wait(13000,reopen);return draw()}
   if(d.t==='ans'&&(phase==='hold'||phase==='judge')&&who===p&&d.k===k)return answered(d);
   if(d.t==='contest')return contest(p,d);
@@ -1726,12 +1768,14 @@ function hear(c,d){
   if(d.t==='fin'&&phase==='final'&&!fans[p.id]){fans[p.id]=String(d.v||'').slice(0,60)||'Nothing';sfx.pop();allIn();return draw()}
   if(p!==lead())return;
   if(d.t==='nar'&&(phase==='lobby'||phase==='over')&&CAST.some(x=>x.id===d.id)){nar=d.id;bad=!!d.bad;put('sp_nar',nar);put('sp_bad',bad?'1':'0');dirty=true;draw();const n=nar+bad;hush();if(ac)load(SAYS[nar].hi[0],1).then(()=>{if(n===nar+bad&&phase!=='vote'){voice('hi');load(lineup())}});return}
+  if(d.t==='way'&&(phase==='lobby'||phase==='over')){way=way==='mic'?'buzz':'mic';put('sp_way',way);sfx.pop();draw()}
   if(d.t==='snd'){sound=!sound;if(!sound)hush();draw()}
   if(d.t==='start'&&(phase==='lobby'||phase==='over'))start();
   if(d.t==='next'&&phase==='show')next();
   if(d.t==='lobby'){stop();hush();phase='lobby';draw()}
 }
 /* ---------- The game ---------- */
+function talking(){phase='hold';wait(HOLD+300,()=>{phase='judge';wait(13000,reopen);draw()},1)}
 const stop=()=>{clearTimeout(T);due=0};
 function wait(ms,f,bar){clearTimeout(T);due=bar?Date.now()+ms:0;span=ms;T=setTimeout(()=>{due=0;f()},ms)}
 const chooser=()=>picker&&picker.on?picker:lead();
@@ -1748,12 +1792,13 @@ function pick(c,r){const q=BOARD[c]&&BOARD[c].qs[r];if(!q||used[c+'-'+r])return;
 /* the Loudmouth: bet first, then answer alone */
 function dared(){phase='ask';listen(voice(cur.q.q),9000)}
 /* nobody can answer until the host has finished talking */
-function listen(ms,t){open=false;wait(ms+80,()=>{open=true;sfx.go();wait(t,help,1);draw()});draw()}
+/* two ways to play, the leader picks: the buzzer first and then talk, or hold and talk in one go */
+let way=get('sp_way')==='mic'?'mic':'buzz',goes=0;function listen(ms,t){open=false;goes++;wait(ms+80,()=>{open=true;sfx.go();wait(t,help,1);draw()});draw()}
 const could=()=>here().filter(p=>!tried[p.id]&&!passed[p.id]&&(!cur.dd||p===star));
 function dry(){if(phase==='ask'&&here().length&&!could().length)help()}
 /* back to an open question after a wrong answer, a dropped phone or a mumble */
 function reopen(line){const w=who;who=null;bubble='';if(typeof line!=='string'&&w){quiet[w.id]=(quiet[w.id]||0)+1;if(quiet[w.id]>1)tried[w.id]=1;line='what'}if(!could().length)return help();phase='ask';listen(voice(line),5000)}
-/* held the button and said nothing, or ran out of time typing: that counts as wrong */
+/* won the buzz but never started, held the button and said nothing, or ran out of time typing: that counts as wrong, or people would buzz just to block the others */
 function slow(){bubble='';late=true;verdict(false)}
 function answered(d){const h=String(d.heard||'').slice(0,90);if(d.slow)return slow();if(d.quiet||(!h&&!d.fail))return reopen();bubble=h;if(d.fail){phase='ref';note=d.fail==='day'?'The AI has used up today\'s free allowance.':'The AI didn\'t answer.';stop();return draw()}phase='heard';const ok=!!d.ok;wait(1300,()=>verdict(ok));draw()}
 const record=(p,h,ok,v,q,a)=>{log.push({id:++logN,p:p,h:h,ok:ok,v:v,q:q,a:a,k:k});log=log.slice(-4)};
@@ -1783,12 +1828,13 @@ function mark(){if(phase==='mark')return;stop();phase='mark';step=-1;const row=h
 function over(){if(claim){phase='over';wait(1500,trial);return draw()}phase='over';sfx.win();voice('win');draw()}
 /* ---------- What each phone is told ---------- */
 function sync(p){
-  const l=lead()===p,m={ver:VER,t:phase,k:k,lead:l,snd:sound,me:p.name,c:p.c,s:p.score,boss:lead()?lead().name:''},w=who?who.name:'';
-  m.nar=nar;m.bad=bad;if(phase==='lobby'){m.ppl=here().map(q=>q.name);m.i=here().indexOf(p)}
+  const l=lead()===p,m={ver:VER,t:phase,k:k,n:goes,lead:l,snd:sound,me:p.name,c:p.c,s:p.score,boss:lead()?lead().name:''},w=who?who.name:'';
+  m.nar=nar;m.bad=bad;m.mic=way==='mic';if(phase==='lobby'){m.ppl=here().map(q=>q.name);m.i=here().indexOf(p)}
   if(phase==='board'){const ch=chooser();m.pick=ch===p;m.who=ch?ch.name:'';if(m.pick){m.cats=BOARD.map(c=>c.name);m.used=used;m.rows=BOARD[0].qs.length;m.mul=round}}
   if(cur){m.cat=cur.cat;m.v=cur.v}
   if(phase==='ask'){m.q=cur.q.q;m.open=open;m.can=!tried[p.id]&&(!cur.dd||p===star);m.dd=cur.dd;m.star=star?star.name:'';m.img=!!cur.q.img;m.passed=!!passed[p.id];m.key=[cur.q.a,cur.q.also]}
-  if(phase==='hold'||phase==='judge'||phase==='heard'||phase==='no'){m.mine=who===p;m.who=w;m.q=cur.q.q;m.late=late}
+  if(phase==='won'&&who===p)m.key=[cur.q.a,cur.q.also];
+  if(phase==='won'||phase==='hold'||phase==='judge'||phase==='heard'||phase==='no'){m.mine=who===p;m.who=w;m.q=cur.q.q;m.late=late}
   if(['lobby','vote','voted','contest','ruled'].indexOf(phase)<0){m.log=log.filter(e=>!e.done).map(e=>({id:e.id,n:e.p===p?'You':e.p.name,h:e.h,ok:e.ok})).reverse();m.wait=!!claim}
   if(phase==='contest'){const e=claim.e;m.by=claim.by.name;m.why=claim.why;m.n=e.p.name;m.h=e.h;m.ok=e.ok;m.cq=e.q;m.a=e.a;m.can=voters().indexOf(p)>=0;m.got=claim.votes[p.id];m.in=voters().filter(q=>claim.votes[q.id]!=null).length;m.of=voters().length}
   if(phase==='ruled'){m.won=claim.won;m.note=note}
@@ -1802,6 +1848,7 @@ function sync(p){
   if(phase==='final'){m.q=FINAL.q;m.got=fans[p.id];m.b=bets[p.id]||0}
   if(phase==='over'){const r=rank();m.place=r.indexOf(p)+1;m.win=r[0]?r[0].name:''}
   tell(p.conn,m)}
+const nth=p=>{const r=rank(),i=r.findIndex(q=>q.score===p.score);return['1st','2nd','3rd'][i]||i+1+'th'};
 const rank=()=>P.slice().sort((a,b)=>b.score-a.score);
 /* ---------- The picture ---------- */
 let seen='';
@@ -1816,7 +1863,8 @@ function draw(){
   if(phase==='voted')h='<h2 class="loud">'+(rounds>1?'Double':'Single')+'!</h2><p class="sub">'+esc(note)+'</p>';
   if(phase==='round')h='<h2 class="loud">Round two</h2><p class="sub">Harder clues. Double points. '+(chooser()?esc(chooser().name)+' is coming last, so picks first.':'')+'</p>';
   if(phase==='dare')h='<h2 class="loud">Loudmouth!</h2><p class="cat" style="margin-top:3vh">'+esc(cur.cat)+'</p><p class="sub"><b class="who" style="background:'+star.c+'">'+esc(star.name)+'</b> is betting. Nobody can steal it.</p>';
-  if(phase==='ask')h=big(tag,cur.q.q,'<p class="sub">'+(!open?'Listen...':cur.dd?'Go, '+esc(star.name)+'! Only you can answer.':'Go! Hold the button and say it.')+'</p>');
+  if(phase==='ask')h=big(tag,cur.q.q,'<p class="sub">'+(!open?'Listen...':cur.dd?'Go, '+esc(star.name)+'! Only you can answer.':way==='mic'?'Go! Hold the button and say it.':'Buzz in!')+'</p>');
+  if(phase==='won')h=big(tag,cur.q.q,'<p class="sub"><b class="who" style="background:'+who.c+'">'+esc(who.name)+'</b> won the buzz! Hold to talk...</p>');
   if(phase==='hold')h=big(tag,cur.q.q,'<p class="sub"><b class="who" style="background:'+who.c+'">'+esc(who.name)+'</b> is answering</p>');
   if(phase==='judge')h=big(tag,cur.q.q,'<p class="sub">Hmm...</p>');
   if(phase==='heard'||phase==='no'||phase==='ref')h=big(tag,cur.q.q,(bubble?'<div class="bub" style="border-color:'+who.c+'"><small>'+esc(who.name)+'</small>'+esc(bubble)+'</div>':'')+(phase==='no'?'<p class="stamp">'+(late?'Too slow':'Nope')+' −'+cur.v+'</p>':phase==='ref'?'<p class="sub">'+esc(note)+' '+(ref()?esc(ref().name)+' decides.':'')+'</p>':''));
@@ -1825,7 +1873,8 @@ function draw(){
   if(phase==='bet')h=big('Final question',FINAL.name,'<p class="sub">Bet on your phone. Keep it secret.</p>');
   if(phase==='final')h=big('Final question: '+FINAL.name,FINAL.q,'<p class="sub">Type your answer on your phone.</p>');
   if(phase==='mark')h='<p class="cat">The answer is</p><h2 class="ans">'+(step<0?'...':esc(FINAL.a))+'</h2>'+(step<0?'':said.slice(0,step+1).map(s=>'<div class="fin" style="border-color:'+s.p.c+'"><b>'+esc(s.p.name)+'</b><span>'+esc(s.h)+'</span><em>'+(s.ok?'+':'−')+s.b+'</em></div>').join(''));
-  if(phase==='over'){const r=rank();h='<p class="cat">Winner</p><h2 class="ans">'+(r[0]?esc(r.filter(p=>p.score===r[0].score).map(p=>p.name).join(' and ')):'')+'</h2>'+r.map((p,i)=>'<div class="fin" style="border-color:'+p.c+'"><b>'+(r.findIndex(q=>q.score===p.score)+1)+'. '+esc(p.name)+'</b><em>'+p.score+'</em></div>').join('')}
+  /* the award ceremony: second, first, third, each on a step as high as their place. They dance in stage() */
+  if(phase==='over'){const r=rank();h='<p class="cat">'+(r.filter(p=>p.score===r[0].score).length>1?'It\'s a tie':'Winner')+'</p><h2 class="ans">'+(r[0]?esc(r.filter(p=>p.score===r[0].score).map(p=>p.name).join(' and ')):'')+'</h2><div class="steps">'+[1,0,2].filter(i=>r[i]).map(i=>{const p=r[i],n=nth(p);return'<div class="st s'+n[0]+'" style="--c:'+p.c+'"><canvas data-p="'+P.indexOf(p)+'" width="320" height="500" aria-hidden="true"></canvas><div><em>'+n+'</em><b>'+esc(p.name)+'</b><span>'+p.score+'</span></div></div>'}).join('')+'</div>'}
   if(h!==seen){seen=h;$('main').innerHTML=h}
   const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:phase==='vote'?ballot:phase==='contest'?claim.votes:{};
   podiums(done);prompt_();
@@ -1834,16 +1883,24 @@ function draw(){
    One per player along the bottom: their character standing behind a desk with their name and score. The desks are kept between draws, so the pictures are not made again each time */
 function dress(p,l){p.look=tidy(l);p.img=null;p.old=1;const q=p.look.p;if(q)faceOf(q,i=>{if(p.look.p===q){p.img=i;p.old=1}})}
 function podiums(done){const box=$('score');box.className='n'+P.length;[].slice.call(box.children).forEach(e=>{if(!P.some(p=>p.el===e))box.removeChild(e)});
-  P.forEach(p=>{if(!p.el){p.el=document.createElement('div');p.el.innerHTML='<canvas width="320" height="400" aria-hidden="true"></canvas><div class="desk"><b></b><span></span><small></small></div>';p.old=1}if(p.el.parentNode!==box)box.appendChild(p.el);
-    const e=p.el,d=e.lastChild,low=phase==='lobby';e.className='pod'+(p.on?'':' off')+(who===p||(phase==='dare'&&star===p)?' up':'')+(phase==='board'&&chooser()===p?' turn':'');e.style.setProperty('--c',p.c);d.children[0].textContent=p.name;d.children[1].textContent=low?'':p.score;d.children[1].className=p.score<0?'neg':'';
-    d.children[2].textContent=!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':low&&p===lead()?'leader':''})}
-/* whoever is answering or has just been right or wrong moves. Everyone else holds still, to go easy on the TV */
-function pods(t){P.forEach((p,i)=>{if(!p.el||!p.look)return;const mood=p.feel&&p.feel.until>t?p.feel.m:'',live=who===p&&(phase==='hold'||phase==='judge')||!!mood;if(!live&&!p.old&&!p.live)return;if(live&&t-(p.at||0)<70)return;p.at=t;p.live=live;p.old=0;
-  bust(p.el.firstChild,p.look,p.img,who===p&&phase==='hold'?.25+.3*Math.abs(Math.sin(t/110)):mood==='yes'?.4:.08,mood||(who===p&&phase==='judge'?'think':''),live?t:1500+i*400,0)})}
+  P.forEach(p=>{if(!p.el){p.el=document.createElement('div');p.el.innerHTML='<canvas width="320" height="405" aria-hidden="true"></canvas><div class="desk"><b></b><span></span><small></small></div>';p.old=1}if(p.el.parentNode!==box)box.appendChild(p.el);
+    const e=p.el,d=e.lastChild,low=phase==='lobby';e.className='pod'+(p.on?'':' off')+(who===p||(phase==='dare'&&star===p)?' up':'')+(phase==='board'&&chooser()===p?' turn':'')+(phase==='over'&&rank().indexOf(p)<3?' away':'');e.style.setProperty('--c',p.c);d.children[0].textContent=p.name;d.children[1].textContent=low?'':p.score;d.children[1].className=p.score<0?'neg':'';
+    d.children[2].textContent=!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='won'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':low&&p===lead()?'leader':phase==='over'?nth(p):''})}
+/* whoever is answering or has just been right or wrong stands up and moves. Everyone else holds still, to go easy on the TV */
+function pods(t){const s=t/1000,end=phase==='over',top=end?rank().slice(0,3):[];P.forEach((p,i)=>{if(!p.el||!p.look||top.indexOf(p)>=0)return;const mood=p.feel&&p.feel.until>t?p.feel.m:'',me=who===p&&{won:'up',hold:'mic',judge:'hope',heard:'hope'}[phase],go=mood?mood==='yes'?'wave':'head':me||(end?'clap':'rest'),live=go!=='rest';if(!live&&!p.old&&!p.live)return;if(t-(p.at||0)<(end?140:60)&&!p.old)return;p.at=t;p.old=0;p.arms=p.arms||REST.slice();
+  const more=figure(p.el.firstChild,recipe(p.look,p.img),go==='mic'?.25+.3*Math.abs(Math.sin(t/110)):go==='wave'||go==='up'?.4:.08,mood||(go==='mic'?'mic':go==='hope'?'think':''),live?t:1500+i*400,p.arms,MOVES[go](s+i*.2));p.live=live||more})}
+/* the dance. A new move every four seconds, and the winner always has a different one */
+let bits=null,party=0;
+function stage(t){if(phase!=='over'){if(party){party=0;bits=null;$('conf').hidden=true}return}
+  if(!party){party=t;$('conf').hidden=false;bits=[];for(let i=0;i<70;i++)bits.push([Math.random()*640,-Math.random()*380,Math.random()*6,1.1+Math.random()*1.6,['#ffc53a','#5fe08a','#ff7a66','#7aa8ff','#ff9cc6','#fff'][i%6]]);tune()}
+  const s=(t-party)/1000;if(t-(stage.at||0)>55){stage.at=t;[].forEach.call($('main').querySelectorAll('.st canvas'),(c,i)=>{const p=P[+c.dataset.p];if(!p||!p.look)return;c.arms=c.arms||REST.slice();figure(c,recipe(p.look,p.img),.45+.2*Math.sin(s*7),'yes',t,c.arms,MOVES['d'+(Math.floor(s/4)+i)%4](s),1)})}
+  if(bits&&t-(stage.b||0)>45){stage.b=t;const c=$('conf'),g=c.getContext('2d');g.clearRect(0,0,640,360);let left=0;bits.forEach(b=>{b[1]+=b[3]*2.2;b[0]+=Math.sin(t/400+b[2])*1.2;if(b[1]>370&&s<14)b[1]=-10;if(b[1]<370)left++;g.fillStyle=b[4];const w=Math.abs(Math.sin(t/170+b[2]))*6+1;g.fillRect(b[0]-w/2,b[1],w,7)});if(!left){bits=null;c.hidden=true}}}
+/* something to dance to: about twelve seconds of a made-up tune, in time with the steps, quiet enough to hear the host over */
+function tune(){const b=Math.PI/7,n=[262,262,349,392,440,392,349,392];for(let i=0;i<28;i++){const d=i*b;tone(130,45,.16,.2,'sine',d);tone(n[Math.floor(i/4)%4]/2,n[Math.floor(i/4)%4]/2,.14,.07,'square',d+b/2);tone(n[i%8]*2,n[i%8]*2,.13,.045,'triangle',d+(i%3===2?b/2:0))}}
 const feel=(p,ok)=>{p.feel={m:ok?'yes':'no',until:Date.now()+3200}};
 /* a clock while everyone thinks, twice as fast in the last three seconds */
-let tk=0;setInterval(()=>{const l=due-Date.now();if(due&&l>0&&((phase==='ask'&&open)||phase==='choice')&&(++tk%2||l<3000)&&!now)sfx.tick(tk>>(l<3000?0:1))},500);
-let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0}const nw=Date.now();if(nw-(frame.at||0)>30){frame.at=nw;person($('host').firstChild,Object.assign({bad:bad},host()),m0,{show:/ get | gets |allow/.test(note)?'yes':'no',no:'no',judge:'think',ref:'think',choice:'think',dare:'loud',voted:'yes',contest:'think',ruled:claim&&claim.won?'yes':'no',round:'yes',over:'yes'}[phase]||'',nw);pods(nw)}
+let tk=0;setInterval(()=>{const l=due-Date.now();if(due&&l>0&&((phase==='ask'&&open)||phase==='won'||phase==='choice')&&(++tk%2||l<3000)&&!now)sfx.tick(tk>>(l<3000?0:1))},500);
+let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0}const nw=Date.now();if(nw-(frame.at||0)>30){frame.at=nw;person($('host').firstChild,Object.assign({bad:bad},host()),m0,{show:/ get | gets |allow/.test(note)?'yes':'no',no:'no',judge:'think',ref:'think',choice:'think',dare:'loud',voted:'yes',contest:'think',ruled:claim&&claim.won?'yes':'no',round:'yes',over:'yes'}[phase]||'',nw);pods(nw);stage(nw)}
   const b=due?Math.max(0,(due-Date.now())/span):0;if(b!==frame.b){frame.b=b;$('bar').style.transform='scaleX('+b+')'}}
 $('host').innerHTML='<canvas width="480" height="600" aria-hidden="true"></canvas>';['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));['click','keydown'].forEach(e=>addEventListener(e,big));wake();prompt_();
 if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
@@ -1886,21 +1943,27 @@ function pack(r){let n=0;r.forEach(a=>n+=a.length);const all=new Float32Array(n)
 let holding=false,granted=false,letgo=false,shot=null,maxT=0,downAt=0,heldFor=0,test='';
 const talk=$('talk');
 function press(e){if(e){e.preventDefault();try{talk.setPointerCapture(e.pointerId)}catch(x){}}if(holding||talk.disabled)return;if(actx&&actx.state!=='running')actx.resume();
-  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t!=='ask'||!st.can||!st.open)return;
-  if(st.t==='ask'){shot={k:st.k,q:st.cat+': '+st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(!micOn)return}else shot=null;
-  holding=true;downAt=Date.now();granted=letgo=false;rec=[];talk.className='down';$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,HOLD)}
-function letGo(){if(!holding)return;holding=false;letgo=true;heldFor=Date.now()-downAt;if(heldFor<300)rec=null;/* a bump, not an answer */clearTimeout(maxT);talk.className='';$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
-function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.className=''}
+  if(st.t==='lobby'){if(!micOn){openMic();return}}else if(st.t==='ask'){/* the buzzer: first one to the TV wins */if(!st.can||!st.open||hit===st.k+'/'+st.n)return;hit=st.k+'/'+st.n;shot={k:st.k,q:st.cat+': '+st.q,key:st.key};send({t:'buzz',k:st.k,typed:!micOn});if(st.mic&&micOn){/* straight to the mic: buzz and talk in one go */talkAt=hit;talkT=Date.now();return record(false)}talk.classList.add('hit');$('tl').textContent='Buzzed!';if(navigator.vibrate)try{navigator.vibrate(40)}catch(x){}return}
+  else if(!((st.t==='won'||st.t==='hold')&&st.mine&&micOn))return;
+  clearTimeout(maxT);if(st.t==='lobby')shot=null;else{if(talkAt!==st.k+'/'+st.n){if(st.t!=='won')return;talkAt=st.k+'/'+st.n;talkT=Date.now();shot={k:st.k,q:st.cat+': '+st.q,key:st.key||shot&&shot.key};send({t:'talk',k:st.k})}if(!shot)return}
+  record(!!shot)}
+function record(won){holding=true;downAt=Date.now();granted=won;letgo=false;rec=[];talk.classList.add('down');$('tl').textContent='Say it';if(navigator.vibrate)try{navigator.vibrate(25)}catch(x){}maxT=setTimeout(letGo,shot?Math.max(300,HOLD-(Date.now()-talkT)):HOLD)}
+let hit='',talkAt='',talkT=0,wonAt=0;
+function letGo(){if(!holding)return;holding=false;heldFor=Date.now()-downAt;clearTimeout(maxT);talk.classList.remove('down');
+  /* a bump, not an answer: they can press again until the 5 seconds are up */
+  const rest=HOLD-(Date.now()-talkT);if(shot&&!st.mic&&heldFor<300&&rest>400){rec=null;$('tl').textContent='Keep holding!';maxT=setTimeout(()=>{const s=shot;if(!s||holding)return;shot=null;send({t:'up'});send({t:'ans',k:s.k,quiet:1,slow:1})},rest);return}
+  letgo=true;if(heldFor<300)rec=null;$('tl').textContent='...';if(!shot)setTimeout(check,220);else if(granted)finish()}
+function drop(){holding=letgo=granted=false;clearTimeout(maxT);rec=null;shot=null;talk.classList.remove('down')}
 /* let go, and the TV said it was my turn: send the recording to the AI, and its verdict to the TV */
 function finish(){const s=shot;send({t:'up'});letgo=granted=false;setTimeout(()=>{const a=rec&&pack(rec);rec=null;shot=null;if(!a)return send({t:'ans',k:s.k,quiet:1,slow:heldFor>1500?1:0});ask({q:s.q,a:s.key[0],also:s.key[1],audio:a}).then(r=>send(Object.assign({t:'ans',k:s.k},r)))},220)}
 function check(){const a=rec&&pack(rec);rec=null;letgo=false;if(!a){test='Couldn\'t hear you. Hold it the whole time you talk.';return render()}test='Listening...';render();ask({audio:a}).then(r=>{test=r.fail?(r.fail==='day'?'The AI has used up today\'s free allowance. You can still play, someone will judge.':'Couldn\'t reach the AI. Check your internet and try again.'):r.heard?'I heard: “'+r.heard+'”':'Couldn\'t make that out. Try again, a bit closer.';render()})}
 talk.addEventListener('pointerdown',press);['pointerup','pointercancel'].forEach(e=>talk.addEventListener(e,letGo));talk.oncontextmenu=e=>e.preventDefault();talk.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 talk.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press()}});talk.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')letGo()});
-$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);if(holding){const n='Say it: '+Math.max(1,Math.ceil((HOLD-Date.now()+downAt)/1000));if($('tl').textContent!==n)$('tl').textContent=n}const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(holding!==frame.h||Math.abs(lo-frame.o)>.008||frame.o==null){frame.h=holding;frame.o=lo;gape($('lips'),lo,holding?'#ffcb1f':'')}})();
+$('lips').innerHTML=MOUTH;let lo=0;(function frame(){requestAnimationFrame(frame);if(holding||st.t==='won'&&st.mine&&micOn){const n=holding?'Say it: '+Math.max(1,Math.ceil((HOLD-Date.now()+(shot?talkT:downAt))/1000)):'Hold to talk: '+Math.max(1,Math.ceil((START-Date.now()+wonAt)/1000));if($('tl').textContent!==n)$('tl').textContent=n}const t=holding?.18+Math.min(.82,level*7):0;lo+=(t-lo)*.35;if(holding!==frame.h||Math.abs(lo-frame.o)>.008||frame.o==null){frame.h=holding;frame.o=lo;gape($('lips'),lo,holding?'#ffcb1f':'')}})();
 /* ---------- What the TV says ---------- */
 function on(m){if(!m||!m.t||m.t==='p')return;if(m.t==='full'){stop('Eight people are already playing.');return}if(m.ver!==VER&&!asked){asked=true;fresher()}joined=true;$('join').hidden=true;$('play').hidden=false;
   const was=st.t,wk=st.k;st=m;document.documentElement.style.setProperty('--me',m.c);
-  if(m.t==='hold'&&m.mine){granted=true;if(letgo)finish()}else if((holding||letgo)&&shot&&!(m.t==='ask'&&m.k===shot.k))drop();
+  if(shot&&!(m.mine&&(m.t==='won'||m.t==='hold')||(m.t==='ask'||m.t==='judge'&&m.mine)&&m.k===shot.k))drop();else if(m.t==='hold'&&m.mine&&!granted&&(holding||letgo)){granted=true;if(letgo)finish()}if(m.t==='won'&&m.mine&&was!=='won'){wonAt=Date.now();if(navigator.vibrate)try{navigator.vibrate([60,40,60])}catch(e){}}
   if(was!==m.t||wk!==m.k){bet=null;}
   if((m.t==='ask'||m.t==='final')&&m.q)spot(m.q);if(m.t==='over'||m.t==='round'||m.t==='lobby')save();
   if(m.t==='ask'&&m.open&&m.can&&!wasOpen&&navigator.vibrate)try{navigator.vibrate(40)}catch(e){}wasOpen=m.t==='ask'&&m.open;
@@ -1950,15 +2013,17 @@ function crop(f){const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{$
 /* if the game needs you while a screen is open over it, say so */
 function newsFlash(m){const n=m.t==='ask'&&m.can||m.t==='board'&&m.pick||m.t==='ref'&&m.ref||['choice','bet','final','vote'].indexOf(m.t)>=0||m.t==='contest'&&m.can||m.t==='dare'&&m.mine;$('lok').textContent=n?(m.t==='board'?'Your pick! Go back':'You\'re needed! Go back'):'Done';$('lok').className=n?'go hot':'go';if(cOpen&&(!m.lead||m.t!=='lobby'&&m.t!=='over')){cOpen=false;$('cast').hidden=true}}
 (function paint(t){requestAnimationFrame(paint);if(lOpen)bust($('lc'),look,face,.12+.08*Math.sin(Date.now()/600),'',Date.now());if(cOpen){const a=Date.now()-cAt;person($('cc'),Object.assign({bad:cb},CAST[ci]),a>250&&a<2300?.15+.45*Math.abs(Math.sin(a/95)*Math.sin(a/210)):0,'',Date.now())}})();
+const wayName=m=>m.mic?'Answers: straight to the mic':'Answers: buzzer first';
 let shown='';
 function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<p>'+b+'</p>':''),btn=(t,a,c)=>'<button data-a="'+a+'" class="'+(c||'')+'">'+t+'</button>';let h='',big=false,label='Hold to answer',can=true,f='';
   if($('wn').textContent!==m.me)$('wn').textContent=m.me;$('pts').textContent=m.t==='lobby'?'':m.s;
   if(m.t==='lobby'){big=true;label=micOn?'Hold to test':'Turn on the mic';h=msg(micNo?'No microphone':micOn?'Test your mic':'You\'re in',micNo?'You can still play by typing. To talk instead, allow the microphone for this site in your browser settings, then refresh.':esc(test||(micOn?'Hold the button, say anything, then let go. It only records while you hold.':'Tap the button and allow the microphone.')));
-    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+'<div class="two">'+btn('Narrator: '+esc(narName(m)),'cast')+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is a surprise.</p>')+btn('Change your character','look')}
+    f='<div class="ppl">'+m.ppl.map((n,i)=>'<button data-a="crown" data-v="'+i+'"'+(i===m.i?' class="me"':'')+(m.lead||i===m.i?'':' disabled')+'>'+esc(n)+'</button>').join('')+'</div>'+(m.lead?btn('Start the game','start','go')+btn(wayName(m),'way')+'<div class="two">'+btn('Narrator: '+esc(narName(m)),'cast')+btn(m.snd?'TV sound on':'TV sound off','snd')+'</div>':'<p>'+esc(m.boss)+' starts the game. Your host is a surprise.</p>')+btn('Change your character','look')}
   if(m.t==='board'){h=m.pick?msg('Your pick'):msg(esc(m.who)+' is picking','Look at the TV.');if(m.cats){f='<div class="grid">'+m.cats.map((c,i)=>'<b>'+esc(c)+'</b>'+Array.from({length:m.rows},(_,r)=>'<button data-a="pick" data-c="'+i+'" data-r="'+r+'"'+(m.used[i+'-'+r]?' disabled':'')+'>'+(m.used[i+'-'+r]?'':(r+1)*100*(m.mul||1))+'</button>').join('')).join('')+'</div>'}}
-  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?'Listen first':micOn?'Hold to answer':'Tap to answer';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
+  if(m.t==='ask'){big=true;can=m.can&&m.open;label=!m.can?(m.dd?'Only '+m.star+' can answer':'You\'ve had a go'):!m.open?(m.mic?'Listen first':'Locked'):m.mic?(micOn?'Hold to answer':'Tap to answer'):hit===m.k+'/'+m.n?'Buzzed!':'Buzz!';h='<p class="cat">'+esc(m.cat)+' for '+m.v+'</p><h3>'+esc(m.q)+'</h3>';f=m.img?'<p>Look at the picture on the TV.</p>':'';if(!m.dd)f+=m.can?m.passed?'<p>You passed. You can still jump in.</p>':btn('No idea, pass','pass'):''}
   if(m.t==='hold'&&m.mine){if(micOn){big=true;label='Say it';h='<p class="cat">You\'re up</p><h3>'+esc(m.q)+'</h3>'}else h='<h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Answer</button></form>'}
-  if(m.t==='hold'&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
+  if(m.t==='won'&&m.mine){big=true;label='Hold to talk';h='<p class="cat">You won the buzz</p><h3>'+esc(m.q)+'</h3>'}
+  if((m.t==='won'||m.t==='hold')&&!m.mine)h=msg(esc(m.who)+' got in first','Get ready. If they\'re wrong, you can steal it.');
   if(m.t==='judge'||m.t==='heard')h=msg(m.mine?'Hmm...':esc(m.who)+' has answered','Look at the TV.');
   if(m.t==='no')h=msg(m.mine?(m.late?'Too slow':'Not that one'):esc(m.who)+(m.late?' was too slow':' got it wrong'),m.mine?'You lose '+m.v+'.':'Get ready to steal it.');
   if(m.t==='ref')h=m.ref?msg('Was '+esc(m.who)+' right?','The AI is out, so you decide. The answer is <b>'+esc(m.a)+'</b>.'+(m.h?' They said “'+esc(m.h)+'”.':''))+'<div class="two">'+btn('Right','ref1','go')+btn('Wrong','ref0')+'</div>':msg(esc(m.by)+' is deciding');
@@ -1973,11 +2038,11 @@ function render(){if(!joined)return;const m=st,msg=(a,b)=>'<h2>'+a+'</h2>'+(b?'<
   if(m.t==='bet'){if(bet==null)bet=Math.round(m.max/2/50)*50;h=m.got!=null?msg('You bet '+m.got,'Waiting for the others.'):msg('Final question','The category is <b>'+esc(m.cat)+'</b>. Get it right to win your bet. Get it wrong and you lose it.')+'<output id="bv">'+bet+'</output><input id="br" type="range" min="0" max="'+m.max+'" step="50" value="'+bet+'" aria-label="Your bet"><div class="two">'+btn('All in','allin')+btn('Bet','bet','go')+'</div>'}
   if(m.t==='final')h=m.got?msg('Locked in','You bet '+m.b+'. Look at the TV.'):'<p class="cat">Your bet: '+m.b+'</p><h3>'+esc(m.q)+'</h3><form id="ty"><input id="tx" maxlength="60" autocomplete="off" aria-label="Your answer"><button class="go">Lock it in</button></form>';
   if(m.t==='mark')h=msg('Look at the TV');
-  if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn('Back to the lobby','lobby')}
+  if(m.t==='over'){h=msg(m.place===1?'You won':esc(m.win)+' won','You finished with '+m.s+'.');if(m.lead)f=btn('Play again','start','go')+btn(wayName(m),'way')+btn('Back to the lobby','lobby')}
   newsFlash(m);
   const L=m.log||[];$('cont').hidden=!L.length&&!m.wait;$('cont').disabled=!!m.wait;$('cont').textContent=m.wait?'Contest next':'Contest';if(sheet&&(!L.length||m.wait))closeSheet();
   $('end').hidden=!m.lead||m.t==='lobby'||m.t==='over';
-  $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;if(!holding&&!letgo)$('tl').textContent=label;
+  $('talk').hidden=!big||(micNo&&m.t==='lobby');talk.disabled=!can;{const d=talk.classList.contains('down');talk.className=(m.t==='ask'&&!m.mic?'buzz'+(hit===m.k+'/'+m.n?' hit':''):(m.t==='won'||m.t==='hold')&&m.mine?'won':'')+(d&&holding?' down':'')}if(!holding&&!letgo)$('tl').textContent=label;
   const s=h+'|'+f;if(s!==shown){shown=s;$('say').innerHTML=h;$('foot').innerHTML=f;const r=$('br');if(r)r.oninput=()=>{bet=+r.value;$('bv').textContent=bet};const t=$('ty');if(t){t.onsubmit=e=>{e.preventDefault();const v=$('tx').value.trim();if(!v)return;if(st.t==='final')return send({t:'fin',v:v});const q=shot;if(!q)return;t.hidden=true;send({t:'up'});ask({q:q.q,a:q.key[0],also:q.key[1],text:v}).then(r=>send(Object.assign({t:'ans',k:q.k,heard:v},r)))};$('tx').focus()}}}
 $('play').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,d=b.dataset;
   if(a==='look')return openLook();if(a==='cast')return openCast();
