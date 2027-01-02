@@ -102,11 +102,12 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 /* podiums */
 #side{height:72.5vh}/* the host stays out of sight until the show starts */
 .at-lobby #host{visibility:hidden}.at-vote #host canvas{animation:enter .6s cubic-bezier(.2,1.4,.4,1)}@keyframes enter{0%{transform:translateY(60%) scale(.6);opacity:0}}
-#score{left:3vw;right:3vw;bottom:1.2vh;height:20.5vh;align-items:flex-end;justify-content:center}
+#main{top:4vh}#side{top:4vh}
+#score{left:3vw;right:3vw;bottom:0;height:27vh;align-items:flex-end;justify-content:center}
 #score div.pod{flex:1;max-width:21vw;height:100%;margin:0 .5vw;padding:0;background:none;border:0;border-radius:0;overflow:visible;text-align:center;position:relative}
-#score .pod canvas{position:absolute;left:50%;top:0;width:15.2vh;height:12vh;margin-left:-7.6vh}
-#score .pod .desk{position:absolute;left:0;right:0;bottom:0;height:9.4vh;max-width:none;margin:0;padding:.7vh .6vw 0;text-align:center;background:#0c0e45;background:linear-gradient(#2731d6,#0c0e45);border:.3vh solid #5b66ff;border-top:1vh solid var(--c);border-bottom:0;border-radius:1vh 1vh 0 0;overflow:hidden}
-#score .pod b{font-size:2.7vh;line-height:1.1}#score .pod span{display:block;font-size:4vh;line-height:1.05}#score .pod small{position:static;display:block;font-size:2vh;line-height:1;margin-top:.1vh}
+#score .pod canvas{position:absolute;left:50%;bottom:6.9vh;width:16vh;height:20vh;margin-left:-8vh}.at-lobby #score .pod canvas{width:21.6vh;height:27vh;margin-left:-10.8vh}
+#score .pod .desk{position:absolute;left:0;right:0;bottom:0;height:7.7vh;max-width:none;margin:0;padding:.5vh .8vw 0;background:#0c0e45;background:linear-gradient(#2731d6,#0c0e45);border:.3vh solid #5b66ff;border-top:1vh solid var(--c);border-bottom:0;border-radius:1vh 1vh 0 0;overflow:hidden;text-align:center}
+#score .pod b{display:inline-block;max-width:58%;vertical-align:middle;font-size:2.9vh;line-height:3.6vh}#score .pod span{display:inline-block;vertical-align:middle;margin-left:.7vw;font-size:3.6vh;line-height:3.6vh}#score .pod span:empty{display:none}#score .pod small{position:static;display:block;font-size:1.9vh;line-height:1}
 #score .up .desk{background:var(--c);border-color:#fff}#score .turn .desk{border-color:#ffc53a}#score .pod.up{background:none}#score.n6 b,#score.n7 b,#score.n8 b{font-size:2.3vh}
 /* choosing a narrator, and your character */
 #who{display:flex;align-items:center;min-height:48px;padding:0 12px 0 4px;color:#fff}#who canvas{width:44px;height:44px;margin-right:6px}#who span{pointer-events:none}

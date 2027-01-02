@@ -28,7 +28,12 @@ const total=16,val=r=>(r+1)*100*round;
 let ac=null,an=null,clip={},now=null,bins=null;
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
   hellos();load(lineup().concat(boardClips()))}
-  if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
+  if(ac.state==='suspended')ac.resume();setTimeout(prompt_,300)}
+/* Full screen. A browser only allows it from a real press on the TV itself, so the same press of OK turns on the sound too */
+const ROOT=document.documentElement,bigOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),goBig=ROOT.requestFullscreen||ROOT.webkitRequestFullscreen||ROOT.webkitRequestFullScreen;
+function big(e){if(e&&e.type==='keydown'&&!(e.key==='Enter'||e.key===' '||e.keyCode===13))return;if(!goBig||bigOn())return;try{const r=goBig.call(ROOT);if(r&&r.catch)r.catch(()=>{})}catch(x){}}
+function prompt_(){const s=!ac||ac.state!=='running',f=goBig&&!bigOn()&&(phase==='lobby'||phase==='over');$('snd').textContent='Press OK on the remote for '+(s&&f?'full screen and sound':s?'sound':'full screen');$('snd').hidden=!s&&!f}
+['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>prompt_()));
 /* every line this narrator might need */
 const lineup=()=>Object.keys(SAYS[nar]).reduce((l,f)=>l.concat(SAYS[nar][f][bad?1:0]),[]);
 const boardClips=()=>{const n=[FINAL.q],f=b=>b.forEach(c=>c.qs.forEach(q=>{n.push(q.q);if(q.img)new Image().src='pics/'+q.img}));f(G1);if(rounds>1)f(G2);return n};
@@ -191,24 +196,24 @@ function draw(){
   if(phase==='over'){const r=rank();h='<p class="cat">Winner</p><h2 class="ans">'+(r[0]?esc(r.filter(p=>p.score===r[0].score).map(p=>p.name).join(' and ')):'')+'</h2>'+r.map((p,i)=>'<div class="fin" style="border-color:'+p.c+'"><b>'+(r.findIndex(q=>q.score===p.score)+1)+'. '+esc(p.name)+'</b><em>'+p.score+'</em></div>').join('')}
   if(h!==seen){seen=h;$('main').innerHTML=h}
   const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:phase==='vote'?ballot:phase==='contest'?claim.votes:{};
-  podiums(done);
+  podiums(done);prompt_();
   here().forEach(sync)}
 /* ---------- Podiums ----------
    One per player along the bottom: their character standing behind a desk with their name and score. The desks are kept between draws, so the pictures are not made again each time */
 function dress(p,l){p.look=tidy(l);p.img=null;p.old=1;const q=p.look.p;if(q)faceOf(q,i=>{if(p.look.p===q){p.img=i;p.old=1}})}
 function podiums(done){const box=$('score');box.className='n'+P.length;[].slice.call(box.children).forEach(e=>{if(!P.some(p=>p.el===e))box.removeChild(e)});
-  P.forEach(p=>{if(!p.el){p.el=document.createElement('div');p.el.innerHTML='<canvas width="240" height="190" aria-hidden="true"></canvas><div class="desk"><b></b><span></span><small></small></div>';p.old=1}if(p.el.parentNode!==box)box.appendChild(p.el);
+  P.forEach(p=>{if(!p.el){p.el=document.createElement('div');p.el.innerHTML='<canvas width="320" height="400" aria-hidden="true"></canvas><div class="desk"><b></b><span></span><small></small></div>';p.old=1}if(p.el.parentNode!==box)box.appendChild(p.el);
     const e=p.el,d=e.lastChild,low=phase==='lobby';e.className='pod'+(p.on?'':' off')+(who===p||(phase==='dare'&&star===p)?' up':'')+(phase==='board'&&chooser()===p?' turn':'');e.style.setProperty('--c',p.c);d.children[0].textContent=p.name;d.children[1].textContent=low?'':p.score;d.children[1].className=p.score<0?'neg':'';
     d.children[2].textContent=!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':low&&p===lead()?'leader':''})}
 /* whoever is answering or has just been right or wrong moves. Everyone else holds still, to go easy on the TV */
 function pods(t){P.forEach((p,i)=>{if(!p.el||!p.look)return;const mood=p.feel&&p.feel.until>t?p.feel.m:'',live=who===p&&(phase==='hold'||phase==='judge')||!!mood;if(!live&&!p.old&&!p.live)return;if(live&&t-(p.at||0)<70)return;p.at=t;p.live=live;p.old=0;
-  bust(p.el.firstChild,p.look,p.img,who===p&&phase==='hold'?.25+.3*Math.abs(Math.sin(t/110)):mood==='yes'?.4:.08,mood||(who===p&&phase==='judge'?'think':''),live?t:1500+i*400,-6)})}
+  bust(p.el.firstChild,p.look,p.img,who===p&&phase==='hold'?.25+.3*Math.abs(Math.sin(t/110)):mood==='yes'?.4:.08,mood||(who===p&&phase==='judge'?'think':''),live?t:1500+i*400,0)})}
 const feel=(p,ok)=>{p.feel={m:ok?'yes':'no',until:Date.now()+3200}};
 /* a clock while everyone thinks, twice as fast in the last three seconds */
 let tk=0;setInterval(()=>{const l=due-Date.now();if(due&&l>0&&((phase==='ask'&&open)||phase==='choice')&&(++tk%2||l<3000)&&!now)sfx.tick(tk>>(l<3000?0:1))},500);
 let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0}const nw=Date.now();if(nw-(frame.at||0)>30){frame.at=nw;person($('host').firstChild,Object.assign({bad:bad},host()),m0,{show:/ get | gets |allow/.test(note)?'yes':'no',no:'no',judge:'think',ref:'think',choice:'think',dare:'loud',voted:'yes',contest:'think',ruled:claim&&claim.won?'yes':'no',round:'yes',over:'yes'}[phase]||'',nw);pods(nw)}
   const b=due?Math.max(0,(due-Date.now())/span):0;if(b!==frame.b){frame.b=b;$('bar').style.transform='scaleX('+b+')'}}
-$('host').innerHTML='<canvas width="480" height="600" aria-hidden="true"></canvas>';['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
+$('host').innerHTML='<canvas width="480" height="600" aria-hidden="true"></canvas>';['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));['click','keydown'].forEach(e=>addEventListener(e,big));wake();prompt_();
 if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
 draw();room(0);frame();
 window.spit={get phase(){return phase},get P(){return P},get nar(){return nar+(bad?' bad':'')},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get N(){return BOARD.map(c=>c.name).join()},get old(){return old},get game(){return{one:G1,two:G2,end:FINAL}},deal:deal,spot:spot,get open(){return open},get dd(){return dd},get round(){return round},set dd(v){dd=v},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};

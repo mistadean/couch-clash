@@ -102,11 +102,12 @@ button:focus-visible,input:focus-visible{outline-color:#ffc53a}input[type=range]
 /* podiums */
 #side{height:72.5vh}/* the host stays out of sight until the show starts */
 .at-lobby #host{visibility:hidden}.at-vote #host canvas{animation:enter .6s cubic-bezier(.2,1.4,.4,1)}@keyframes enter{0%{transform:translateY(60%) scale(.6);opacity:0}}
-#score{left:3vw;right:3vw;bottom:1.2vh;height:20.5vh;align-items:flex-end;justify-content:center}
+#main{top:4vh}#side{top:4vh}
+#score{left:3vw;right:3vw;bottom:0;height:27vh;align-items:flex-end;justify-content:center}
 #score div.pod{flex:1;max-width:21vw;height:100%;margin:0 .5vw;padding:0;background:none;border:0;border-radius:0;overflow:visible;text-align:center;position:relative}
-#score .pod canvas{position:absolute;left:50%;top:0;width:15.2vh;height:12vh;margin-left:-7.6vh}
-#score .pod .desk{position:absolute;left:0;right:0;bottom:0;height:9.4vh;max-width:none;margin:0;padding:.7vh .6vw 0;text-align:center;background:#0c0e45;background:linear-gradient(#2731d6,#0c0e45);border:.3vh solid #5b66ff;border-top:1vh solid var(--c);border-bottom:0;border-radius:1vh 1vh 0 0;overflow:hidden}
-#score .pod b{font-size:2.7vh;line-height:1.1}#score .pod span{display:block;font-size:4vh;line-height:1.05}#score .pod small{position:static;display:block;font-size:2vh;line-height:1;margin-top:.1vh}
+#score .pod canvas{position:absolute;left:50%;bottom:6.9vh;width:16vh;height:20vh;margin-left:-8vh}.at-lobby #score .pod canvas{width:21.6vh;height:27vh;margin-left:-10.8vh}
+#score .pod .desk{position:absolute;left:0;right:0;bottom:0;height:7.7vh;max-width:none;margin:0;padding:.5vh .8vw 0;background:#0c0e45;background:linear-gradient(#2731d6,#0c0e45);border:.3vh solid #5b66ff;border-top:1vh solid var(--c);border-bottom:0;border-radius:1vh 1vh 0 0;overflow:hidden;text-align:center}
+#score .pod b{display:inline-block;max-width:58%;vertical-align:middle;font-size:2.9vh;line-height:3.6vh}#score .pod span{display:inline-block;vertical-align:middle;margin-left:.7vw;font-size:3.6vh;line-height:3.6vh}#score .pod span:empty{display:none}#score .pod small{position:static;display:block;font-size:1.9vh;line-height:1}
 #score .up .desk{background:var(--c);border-color:#fff}#score .turn .desk{border-color:#ffc53a}#score .pod.up{background:none}#score.n6 b,#score.n7 b,#score.n8 b{font-size:2.3vh}
 /* choosing a narrator, and your character */
 #who{display:flex;align-items:center;min-height:48px;padding:0 12px 0 4px;color:#fff}#who canvas{width:44px;height:44px;margin-right:6px}#who span{pointer-events:none}
@@ -1598,7 +1599,7 @@ const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname),AI=LOCAL&&QS.ge
 /* Phones and TV talk over the same free PeerJS link the rest of Couch Clash uses. */
 /* Every build has its own number. A page that finds a newer one reloads itself, so a TV and a phone never run different versions.
    f says if now is a good time to reload. It tries each new number only once, in case the site is still updating */
-const VER='0b26ecfb';
+const VER='d23938be';
 function fresher(f){const u=new URL(location.href);u.search='';u.hash='';return fetch(u.href.replace(/[^/]*$/,'')+'version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():VER).then(v=>{v=v.trim();if(!/^[0-9a-f]{8}$/.test(v)||v===VER||QS.get('u')===v||(f&&!f()))return false;const q=new URLSearchParams(location.search);q.set('u',v);location.replace(location.pathname+'?'+q);return true}).catch(()=>false)}
 /* a clip is named after its words, so the host can never read a different question from the one on screen */
 function clipName(t){let h=5381,g=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=(h*33^c)>>>0;g=(g*31+c)>>>0}return h.toString(36)+g.toString(36)}
@@ -1659,7 +1660,12 @@ const total=16,val=r=>(r+1)*100*round;
 let ac=null,an=null,clip={},now=null,bins=null;
 function wake(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{ac=new A()}catch(e){return}an=ac.createAnalyser();an.fftSize=256;bins=new Uint8Array(128);an.connect(ac.destination);
   hellos();load(lineup().concat(boardClips()))}
-  if(ac.state==='suspended')ac.resume();setTimeout(()=>{$('snd').hidden=ac.state==='running'},300)}
+  if(ac.state==='suspended')ac.resume();setTimeout(prompt_,300)}
+/* Full screen. A browser only allows it from a real press on the TV itself, so the same press of OK turns on the sound too */
+const ROOT=document.documentElement,bigOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),goBig=ROOT.requestFullscreen||ROOT.webkitRequestFullscreen||ROOT.webkitRequestFullScreen;
+function big(e){if(e&&e.type==='keydown'&&!(e.key==='Enter'||e.key===' '||e.keyCode===13))return;if(!goBig||bigOn())return;try{const r=goBig.call(ROOT);if(r&&r.catch)r.catch(()=>{})}catch(x){}}
+function prompt_(){const s=!ac||ac.state!=='running',f=goBig&&!bigOn()&&(phase==='lobby'||phase==='over');$('snd').textContent='Press OK on the remote for '+(s&&f?'full screen and sound':s?'sound':'full screen');$('snd').hidden=!s&&!f}
+['fullscreenchange','webkitfullscreenchange'].forEach(e=>document.addEventListener(e,()=>prompt_()));
 /* every line this narrator might need */
 const lineup=()=>Object.keys(SAYS[nar]).reduce((l,f)=>l.concat(SAYS[nar][f][bad?1:0]),[]);
 const boardClips=()=>{const n=[FINAL.q],f=b=>b.forEach(c=>c.qs.forEach(q=>{n.push(q.q);if(q.img)new Image().src='pics/'+q.img}));f(G1);if(rounds>1)f(G2);return n};
@@ -1822,24 +1828,24 @@ function draw(){
   if(phase==='over'){const r=rank();h='<p class="cat">Winner</p><h2 class="ans">'+(r[0]?esc(r.filter(p=>p.score===r[0].score).map(p=>p.name).join(' and ')):'')+'</h2>'+r.map((p,i)=>'<div class="fin" style="border-color:'+p.c+'"><b>'+(r.findIndex(q=>q.score===p.score)+1)+'. '+esc(p.name)+'</b><em>'+p.score+'</em></div>').join('')}
   if(h!==seen){seen=h;$('main').innerHTML=h}
   const done=phase==='choice'||phase==='final'?fans:phase==='bet'?bets:phase==='vote'?ballot:phase==='contest'?claim.votes:{};
-  podiums(done);
+  podiums(done);prompt_();
   here().forEach(sync)}
 /* ---------- Podiums ----------
    One per player along the bottom: their character standing behind a desk with their name and score. The desks are kept between draws, so the pictures are not made again each time */
 function dress(p,l){p.look=tidy(l);p.img=null;p.old=1;const q=p.look.p;if(q)faceOf(q,i=>{if(p.look.p===q){p.img=i;p.old=1}})}
 function podiums(done){const box=$('score');box.className='n'+P.length;[].slice.call(box.children).forEach(e=>{if(!P.some(p=>p.el===e))box.removeChild(e)});
-  P.forEach(p=>{if(!p.el){p.el=document.createElement('div');p.el.innerHTML='<canvas width="240" height="190" aria-hidden="true"></canvas><div class="desk"><b></b><span></span><small></small></div>';p.old=1}if(p.el.parentNode!==box)box.appendChild(p.el);
+  P.forEach(p=>{if(!p.el){p.el=document.createElement('div');p.el.innerHTML='<canvas width="320" height="400" aria-hidden="true"></canvas><div class="desk"><b></b><span></span><small></small></div>';p.old=1}if(p.el.parentNode!==box)box.appendChild(p.el);
     const e=p.el,d=e.lastChild,low=phase==='lobby';e.className='pod'+(p.on?'':' off')+(who===p||(phase==='dare'&&star===p)?' up':'')+(phase==='board'&&chooser()===p?' turn':'');e.style.setProperty('--c',p.c);d.children[0].textContent=p.name;d.children[1].textContent=low?'':p.score;d.children[1].className=p.score<0?'neg':'';
     d.children[2].textContent=!p.on?'phone lost':done[p.id]!=null?'locked in':tried[p.id]&&(phase==='ask'||phase==='hold')?'had a go':passed[p.id]&&phase==='ask'?'passed':low&&p===lead()?'leader':''})}
 /* whoever is answering or has just been right or wrong moves. Everyone else holds still, to go easy on the TV */
 function pods(t){P.forEach((p,i)=>{if(!p.el||!p.look)return;const mood=p.feel&&p.feel.until>t?p.feel.m:'',live=who===p&&(phase==='hold'||phase==='judge')||!!mood;if(!live&&!p.old&&!p.live)return;if(live&&t-(p.at||0)<70)return;p.at=t;p.live=live;p.old=0;
-  bust(p.el.firstChild,p.look,p.img,who===p&&phase==='hold'?.25+.3*Math.abs(Math.sin(t/110)):mood==='yes'?.4:.08,mood||(who===p&&phase==='judge'?'think':''),live?t:1500+i*400,-6)})}
+  bust(p.el.firstChild,p.look,p.img,who===p&&phase==='hold'?.25+.3*Math.abs(Math.sin(t/110)):mood==='yes'?.4:.08,mood||(who===p&&phase==='judge'?'think':''),live?t:1500+i*400,0)})}
 const feel=(p,ok)=>{p.feel={m:ok?'yes':'no',until:Date.now()+3200}};
 /* a clock while everyone thinks, twice as fast in the last three seconds */
 let tk=0;setInterval(()=>{const l=due-Date.now();if(due&&l>0&&((phase==='ask'&&open)||phase==='choice')&&(++tk%2||l<3000)&&!now)sfx.tick(tk>>(l<3000?0:1))},500);
 let m0=0;function frame(){requestAnimationFrame(frame);let t=0;if(now&&an){an.getByteFrequencyData(bins);for(let i=2;i<40;i++)t+=bins[i];t=Math.min(1,t/38/150)}else if(phase==='judge')t=.12+.08*Math.sin(Date.now()/160);else if(phase==='hold')t=0;m0+=(t-m0)*.45;if(Math.abs(m0-frame.o)>.01||frame.o==null){frame.o=m0}const nw=Date.now();if(nw-(frame.at||0)>30){frame.at=nw;person($('host').firstChild,Object.assign({bad:bad},host()),m0,{show:/ get | gets |allow/.test(note)?'yes':'no',no:'no',judge:'think',ref:'think',choice:'think',dare:'loud',voted:'yes',contest:'think',ruled:claim&&claim.won?'yes':'no',round:'yes',over:'yes'}[phase]||'',nw);pods(nw)}
   const b=due?Math.max(0,(due-Date.now())/span):0;if(b!==frame.b){frame.b=b;$('bar').style.transform='scaleX('+b+')'}}
-$('host').innerHTML='<canvas width="480" height="600" aria-hidden="true"></canvas>';['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));wake();
+$('host').innerHTML='<canvas width="480" height="600" aria-hidden="true"></canvas>';['click','keydown','pointerdown'].forEach(e=>addEventListener(e,wake));['click','keydown'].forEach(e=>addEventListener(e,big));wake();prompt_();
 if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
 draw();room(0);frame();
 window.spit={get phase(){return phase},get P(){return P},get nar(){return nar+(bad?' bad':'')},get code(){return code},get cur(){return cur},get voices(){return Object.keys(clip).length},get N(){return BOARD.map(c=>c.name).join()},get old(){return old},get game(){return{one:G1,two:G2,end:FINAL}},deal:deal,spot:spot,get open(){return open},get dd(){return dd},get round(){return round},set dd(v){dd=v},get picker(){return chooser()},skipTo(n){BOARD.forEach((c,i)=>c.qs.forEach((q,j)=>{if(Object.keys(used).length<n)used[i+'-'+j]=1}));draw()}};
